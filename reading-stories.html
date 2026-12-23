@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- default-src 'none' blocks every request a page can make. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="category" content="Images">
+<title>Reading Stories</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #111418;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #cbd5e1;
+    --panel: #f8fafc;
+    --panel-active: #eff6ff;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0d10;
+      --fg: #e8eaed;
+      --muted: #9aa0a6;
+      --border: #262a30;
+      --border-strong: #3a3f47;
+      --panel: #14171c;
+      --panel-active: #17253f;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1.5rem 2rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { width: 100%; max-width: 820px; }
+
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin: 0 0 0.5rem; }
+  h1 { font-size: 1.75rem; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+  .github-link { color: var(--muted); display: flex; }
+  .github-link:hover { color: var(--fg); text-decoration: none; }
+  p.lead { color: var(--muted); margin: 0 0 2rem; font-size: 0.95rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+  .drop {
+    position: relative;
+    display: block;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+  }
+  .drop:hover, .drop.over, .drop:focus-within { border-color: var(--accent); background: var(--panel-active); }
+  .drop strong { display: block; font-weight: 600; }
+  .drop span { color: var(--muted); font-size: 0.875rem; }
+  .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  .drop.done { padding: 0.6rem 1rem; }
+  .drop.done span { display: none; }
+  .drop.done strong { font-size: 0.9rem; font-weight: 500; }
+  .message { margin: 1rem 0 0; font-size: 0.9rem; color: var(--muted); }
+  .message.problem { color: #dc2626; }
+
+  #studio { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 2rem; margin-top: 2rem; align-items: start; }
+  #studio[hidden] { display: none; }
+  .choices { display: grid; gap: 0.5rem; }
+  .choices button {
+    text-align: left;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--fg);
+    font: inherit;
+    cursor: pointer;
+  }
+  .choices button small { display: block; color: var(--muted); font-size: 0.8rem; }
+  .choices button[aria-pressed="true"] { border-color: var(--accent); background: var(--panel-active); }
+  .field { margin-top: 1.25rem; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.4rem; }
+  .field select {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    font: inherit;
+    font-size: 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--fg);
+  }
+  .steps { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+  .steps button, .save {
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .save { width: 100%; margin-top: 0.75rem; border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 500; }
+  .save:hover { background: var(--accent-hover); }
+  .steps button:disabled, .save:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .preview { position: sticky; top: 1.5rem; }
+  .preview .frame { position: relative; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; background: var(--panel); }
+  .preview img { display: block; width: 100%; height: 100%; transition: opacity 0.15s; }
+  .preview img:not([src]) { visibility: hidden; }
+  .frame.drawing img { opacity: 0.6; }
+  .covered { position: absolute; left: 0; right: 0; background: rgba(0, 0, 0, 0.55); pointer-events: none; }
+  .covered.top { top: 0; height: 14%; }
+  .covered.bottom { bottom: 0; height: 20%; }
+  .frame:not(.showing) .covered { display: none; }
+  .check { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.85rem; color: var(--muted); }
+
+  footer { margin-top: 3rem; color: var(--muted); font-size: 0.8rem; text-align: center; }
+  @media (max-width: 720px) { #studio { grid-template-columns: 1fr; } .preview { position: static; order: -1; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="page-header">
+    <h1>Reading Stories</h1>
+    <!-- SOURCE_LINK_START --><!-- SOURCE_LINK_END -->
+  </div>
+  <p class="lead">Turn a Reading Log backup into pictures for Instagram stories.</p>
+
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".zip,application/zip">
+    <strong>Choose the backup zip, or drop it here</strong>
+    <span>It is read in this page and goes nowhere else.</span>
+  </label>
+  <p class="message" id="message" role="status" hidden></p>
+
+  <section id="studio" hidden>
+    <div>
+      <div class="choices" id="stories" role="group" aria-label="Story"></div>
+      <div class="field">
+        <label for="subject" id="subject-label"></label>
+        <select id="subject"></select>
+        <div class="steps">
+          <button type="button" id="previous">Previous</button>
+          <button type="button" id="next">Next</button>
+        </div>
+      </div>
+    </div>
+    <div class="preview">
+      <div class="frame" id="frame">
+        <img id="picture" alt="">
+        <div class="covered top"></div>
+        <div class="covered bottom"></div>
+      </div>
+      <button type="button" class="save" id="save">Save the picture</button>
+      <label class="check"><input type="checkbox" id="zones"> Shade what Instagram covers</label>
+    </div>
+  </section>
+
+  <footer>
+    All data stays on your device.<br>
+    <!-- TOOL_META_START --><!-- TOOL_META_END -->
+  </footer>
+</main>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+// ---------- the zip ----------
+
+// Unusable: its message is shown on the page.
+class Unusable extends Error {}
+
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
+  for (let bit = 0; bit < 8; bit++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+  return n;
+});
+function crc32(bytes) {
+  let sum = ~0;
+  for (const byte of bytes) sum = CRC_TABLE[(sum ^ byte) & 255] ^ (sum >>> 8);
+  return ~sum >>> 0;
+}
+
+// openZip maps each file name to a function that unpacks the file and checks its crc32.
+async function openZip(file) {
+  try { new DecompressionStream('deflate-raw'); } catch { throw new Unusable('This browser cannot unpack a zip. Use a newer one.'); }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  let end = bytes.length - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Unusable('This is not a zip, or only a part of one. Choose the backup as the app made it.');
+  const files = new Map();
+  let at = view.getUint32(end + 16, true);
+  for (let left = view.getUint16(end + 10, true); left > 0; left--) {
+    const method = view.getUint16(at + 10, true);
+    const sum = view.getUint32(at + 16, true);
+    const size = view.getUint32(at + 20, true);
+    const nameLength = view.getUint16(at + 28, true);
+    const header = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
+    files.set(name, async () => {
+      const start = header + 30 + view.getUint16(header + 26, true) + view.getUint16(header + 28, true);
+      const packed = new Blob([bytes.subarray(start, start + size)]);
+      const file = method === 0 ? packed : await new Response(packed.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      if (crc32(new Uint8Array(await file.arrayBuffer())) !== sum) throw new Error(name + ' is damaged');
+      return file;
+    });
+    at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+  }
+  return files;
+}
+
+// ---------- the record ----------
+
+const integer = (text, otherwise = 0) => { const n = parseInt(text, 10); return Number.isNaN(n) ? otherwise : n; };
+const real = (text, otherwise = null) => { const n = parseFloat(text); return Number.isNaN(n) ? otherwise : n; };
+const baseName = path => path.slice(path.lastIndexOf('/') + 1);
+
+// dayOf('1970-01-02T21:04:11') is 1.
+const dayOf = time => Math.floor(Date.UTC(+time.slice(0, 4), +time.slice(5, 7) - 1, +time.slice(8, 10)) / 864e5);
+const secondOf = time => +time.slice(11, 13) * 3600 + +time.slice(14, 16) * 60 + +time.slice(17, 19);
+const dateOf = day => new Date(day * 864e5);
+const monthOf = day => dateOf(day).toISOString().slice(0, 7);
+
+const unescaped = text => text.replace(/\\([\\tnr])/g, (_, c) => ({ '\\': '\\', t: '\t', n: '\n', r: '\r' })[c]);
+const optional = text => text === undefined || text === '\\N' ? null : unescaped(text);
+
+// LEAST_SECONDS: shorter sittings are not counted.
+const LEAST_SECONDS = 60;
+
+// CERTAINTY ranks field 15 of a book entry. 0 is the surest.
+const CERTAINTY = { c: 0, v: 1, l: 2, s: 3 };
+
+// LAUNCHER matches scripts, which are not books.
+const LAUNCHER = /(?:\.sh|\.run_hotfix|\.run_emergency|\.kual)$/i;
+
+// readRecord parses sessions.tsv: one entry per line, split by tabs, kind first.
+function readRecord(text, coverFiles) {
+  const entries = {};
+  for (const line of text.split('\n')) {
+    if (!line) continue;
+    const [kind, ...fields] = line.split('\t');
+    (entries[kind] ??= []).push(fields);
+  }
+  const all = kind => entries[kind] || [];
+
+  const books = all('b').map(f => ({
+    extent: integer(f[0]),
+    key: f[1],
+    title: f[2],
+    author: f[3],
+    code: f[5] || '',
+    cover: f[8] || '',
+    location: f[9] || '',
+    finished: f[10] === '1' || real(f[6], 0) >= 99.5,
+    certainty: CERTAINTY[f[15]] ?? 0,
+  }));
+  const byExtent = new Map(), byKey = new Map();
+  books.forEach((book, i) => {
+    if (book.extent && !byExtent.has(book.extent)) byExtent.set(book.extent, i);
+    if (!byKey.has(book.key)) byKey.set(book.key, i);
+  });
+
+  const extentOfEnd = new Map(all('e').map(f => [integer(f[0]), integer(f[1])]));
+  const keysOfExtent = new Map();
+  for (const f of all('k')) keysOfExtent.set(integer(f[0]), [...(keysOfExtent.get(integer(f[0])) || []), f[1]]);
+  // findBook looks up extent and key. The match with the lower certainty wins.
+  const findBook = (extent, key) => {
+    const a = extent ? byExtent.get(extent) : undefined;
+    const b = key ? byKey.get(key) : undefined;
+    if (a !== undefined && b !== undefined) return books[b].certainty < books[a].certainty ? b : a;
+    if (a !== undefined || b !== undefined) return a ?? b;
+    const keys = keysOfExtent.get(extent) || [];
+    return keys.length === 1 ? byKey.get(keys[0]) ?? null : null;
+  };
+
+  // seconds gives way to timed or paged when that is at least as long.
+  const sittings = all('s').map(f => {
+    const seconds = integer(f[3]), paged = integer(f[18]), timed = integer(f[20]);
+    const end = integer(f[2]);
+    return {
+      day: dayOf(f[0]),
+      seconds: timed > 0 && timed >= seconds ? timed : paged > 0 && paged >= seconds ? paged : seconds,
+      book: findBook(extentOfEnd.get(end) ?? end, f[7]),
+    };
+  });
+
+  // paper maps the id of a paper book to its place in books.
+  const paper = new Map();
+  for (const f of all('p')) {
+    if (f[2] !== 'live') continue;
+    const copyOf = f[10] ? byKey.get(f[10]) : undefined;
+    let place = copyOf;
+    if (place === undefined) {
+      place = books.length;
+      books.push({
+        extent: 0, key: f[0], title: unescaped(f[4]), author: unescaped(f[5]), code: f[6] || '',
+        cover: unescaped(f[7] || ''), location: '', finished: f[8] === '1', certainty: 0,
+      });
+    }
+    paper.set(f[0], { place, pages: integer(f[3]) });
+  }
+  for (const f of all('q')) {
+    const book = paper.get(f[3]);
+    if (f[2] !== 'live' || !book) continue;
+    const from = dayOf(f[4]) * 86400 + secondOf(f[4]), to = dayOf(f[5]) * 86400 + secondOf(f[5]);
+    // from and to are split at every midnight between them.
+    for (let start = from; start < to;) {
+      const stop = Math.min(to, (Math.floor(start / 86400) + 1) * 86400);
+      sittings.push({ day: Math.floor(start / 86400), seconds: stop - start, book: book.place });
+      start = stop;
+    }
+    if (book.pages && integer(f[7]) / book.pages >= 0.995) books[book.place].finished = true;
+  }
+
+  // corrections[key or extent][field] holds the value with the latest edited.
+  const corrections = {};
+  for (const [edited, key, extent, field, value] of all('d')) {
+    const fields = (corrections[key || String(integer(extent))] ??= {});
+    if (!fields[field] || edited > fields[field].edited) fields[field] = { edited, value: optional(value) };
+  }
+  for (const book of books) {
+    const fixed = corrections[book.key] || corrections[book.extent] || {};
+    book.title = fixed.title?.value || book.title;
+    book.author = fixed.authors?.value || book.author;
+    const tags = (fixed.tags?.value || '').split('\n').map(tag => tag.split('\t'));
+    book.language = languageOf(tags.find(([type]) => type === 'Language')?.[1] || book.code, book.title);
+    book.real = !book.key.startsWith('*') || !(baseName(book.location) === 'My Clippings.txt' || LAUNCHER.test(book.location));
+    const named = book.cover && 'covers/' + baseName(book.cover);
+    const guessed = 'covers/' + book.key.replace(/[^A-Za-z0-9]/g, '_') + '.jpg';
+    book.coverFile = [named, guessed].find(name => name && coverFiles.has(name)) || null;
+    book.seconds = 0;
+    book.days = new Set();
+  }
+
+  for (const sitting of sittings) {
+    if (sitting.seconds < LEAST_SECONDS || sitting.book === null) continue;
+    const book = books[sitting.book];
+    book.seconds += sitting.seconds;
+    book.days.add(sitting.day);
+  }
+  for (const book of books) {
+    book.firstDay = Math.min(...book.days);
+    book.lastDay = Math.max(...book.days);
+  }
+
+  const highlights = all('a')
+    .filter(f => f[2] === 'highlight' && f[4] !== 'retired' && f[10]?.trim())
+    .map(f => ({ at: f[3], colour: f[9] || '', text: unescaped(f[10]).trim(), book: books[findBook(integer(f[0]), '')] || { title: f[1], author: '', language: languageOf('', f[1]) } }))
+    .sort((a, b) => b.at.localeCompare(a.at));
+
+  const counted = sittings.filter(s => s.seconds >= LEAST_SECONDS);
+  return {
+    books: books.filter(book => book.real),
+    finished: books.filter(book => book.real && book.finished && book.days.size).sort((a, b) => b.lastDay - a.lastDay),
+    highlights,
+    sittings: counted,
+    firstDay: counted.length ? Math.min(...counted.map(s => s.day)) : 0,
+  };
+}
+
+// ---------- languages ----------
+
+const LANGUAGE_NAMES = {
+  日本語: 'ja', Japanese: 'ja', English: 'en', Deutsch: 'de', German: 'de', Français: 'fr', French: 'fr',
+  Español: 'es', Spanish: 'es', Italiano: 'it', Italian: 'it', Português: 'pt', Portuguese: 'pt',
+  한국어: 'ko', Korean: 'ko', 繁体中文: 'zh-Hant', 繁體中文: 'zh-Hant', 简体中文: 'zh-Hans', 中文: 'zh-Hans', Chinese: 'zh-Hans',
+};
+
+// languageOf goes by name as a language, then as a code, then by the letters of title.
+function languageOf(name, title) {
+  if (LANGUAGE_NAMES[name]) return LANGUAGE_NAMES[name];
+  if (/^zh.*(?:tw|hk|mo|hant)/i.test(name)) return 'zh-Hant';
+  if (/^zh/i.test(name)) return 'zh-Hans';
+  const code = name.slice(0, 2).toLowerCase();
+  if (/^[a-z]{2}(?:$|[-_])/i.test(name)) return code;
+  if (/[\u3040-\u30ff]/.test(title)) return 'ja';
+  if (/[\uac00-\ud7af]/.test(title)) return 'ko';
+  return /[\u4e00-\u9fff]/.test(title) ? 'zh-Hans' : 'en';
+}
+
+// ---------- drawing ----------
+
+const WIDTH = 1080, HEIGHT = 1920;
+
+// SAFE is the part of a story that Instagram does not cover.
+const SAFE = { left: 66, right: 1014, top: 270, bottom: 1536 };
+
+const surface = (width, height) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(width);
+  canvas.height = Math.round(height);
+  return canvas.getContext('2d', { willReadFrequently: width * height < 2e5 });
+};
+const between = (low, value, high) => Math.min(high, Math.max(low, value));
+const mix = (a, b, share) => a + (b - a) * share;
+
+// dice returns a random() that repeats for the same text.
+function dice(text) {
+  let a = 2166136261;
+  for (const c of text) a = Math.imul(a ^ c.codePointAt(0), 16777619);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// --- colour ---
+
+const css = ([r, g, b], alpha = 1) => `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha})`;
+const toLinear = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+const fromLinear = v => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * between(0, v, 1) ** (1 / 2.4) - 0.055);
+const luminance = ([r, g, b]) => 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+// toLch and fromLch convert sRGB to OKLCH and back.
+function toLch(rgb) {
+  const [r, g, b] = rgb.map(toLinear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const c = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(a, c), Math.atan2(c, a)];
+}
+function fromLch([light, chroma, hue]) {
+  const a = chroma * Math.cos(hue), b = chroma * Math.sin(hue);
+  const l = (light + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (light - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (light - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map(fromLinear).map(v => between(0, v, 255));
+}
+const apart = (a, b) => {
+  const [l1, c1, h1] = toLch(a), [l2, c2, h2] = toLch(b);
+  return Math.hypot(l1 - l2, c1 * Math.cos(h1) - c2 * Math.cos(h2), c1 * Math.sin(h1) - c2 * Math.sin(h2));
+};
+
+// coloursOf returns the main colours of picture, the largest area first.
+function coloursOf(picture, count = 6) {
+  const small = surface(36, 54);
+  small.drawImage(picture, 0, 0, 36, 54);
+  const { data } = small.getImageData(0, 0, 36, 54);
+  const groups = [];
+  for (let i = 0; i < data.length; i += 4) {
+    const pixel = [data[i], data[i + 1], data[i + 2]];
+    const group = groups.find(g => apart(g.colour, pixel) < 0.09);
+    if (!group) { groups.push({ colour: pixel, size: 1 }); continue; }
+    group.size++;
+    group.colour = group.colour.map((v, k) => v + (pixel[k] - v) / group.size);
+  }
+  return groups.sort((a, b) => b.size - a.size).slice(0, count).map(g => g.colour);
+}
+
+// --- light and film ---
+
+// outOfFocus spreads every point of picture into a disc of radius. level is the
+// brightness of the result. dull is 0 for vivid colours and 1 for grey.
+function outOfFocus(picture, radius, level, random) {
+  const scale = 5, w = WIDTH / scale, h = HEIGHT / scale, r = Math.round(radius / scale);
+  const small = surface(w, h);
+  const zoom = Math.max(w / picture.width, h / picture.height) * 1.12;
+  const spareX = picture.width * zoom - w, spareY = picture.height * zoom - h;
+  small.drawImage(picture, -spareX * random(), -spareY * random(), picture.width * zoom, picture.height * zoom);
+  const image = small.getImageData(0, 0, w, h);
+  const sums = [0, 1, 2].map(() => new Float64Array(h * (w + 2 * r + 2)));
+  const row = w + 2 * r + 2;
+  for (let y = 0; y < h; y++) {
+    const total = [0, 0, 0];
+    for (let x = 0; x < row - 1; x++) {
+      const at = (y * w + between(0, x - r, w - 1)) * 4;
+      const light = [0, 1, 2].map(k => toLinear(image.data[at + k]));
+      const shine = 1 + 5 * Math.max(0, Math.max(...light) - 0.55);
+      for (let k = 0; k < 3; k++) sums[k][y * row + x + 1] = total[k] += light[k] * shine;
+    }
+  }
+  const reach = Array.from({ length: 2 * r + 1 }, (_, i) => Math.floor(Math.sqrt(r * r - (i - r) ** 2 + 0.5)));
+  const area = reach.reduce((sum, n) => sum + 2 * n + 1, 0);
+  const light = new Float32Array(w * h * 3);
+  let average = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
+    let sum = 0;
+    for (let i = 0; i <= 2 * r; i++) {
+      const from = between(0, y + i - r, h - 1) * row + x + r;
+      sum += sums[k][from + reach[i] + 1] - sums[k][from - reach[i]];
+    }
+    light[(y * w + x) * 3 + k] = sum / area;
+    average += sum / area;
+  }
+  average = Math.max(average / light.length, 0.004);
+  const gain = level / average, greyOf = i => 0.2126 * light[i] + 0.7152 * light[i + 1] + 0.0722 * light[i + 2];
+  let spread = 0;
+  for (let i = 0; i < light.length; i += 3) spread += (Math.max(light[i], light[i + 1], light[i + 2]) - Math.min(light[i], light[i + 1], light[i + 2])) / average;
+  // rich multiplies saturation, more for a low spread.
+  const rich = between(1.15, 1.9 / Math.max(0.35, (spread / (w * h)) * 1.3), 2.6);
+  for (let i = 0; i < w * h; i++) {
+    const grey = greyOf(i * 3) * gain, curve = Math.sqrt(grey / level) || 0;
+    for (let k = 0; k < 3; k++) {
+      const v = Math.max(0, mix(grey, light[i * 3 + k] * gain, rich)) * mix(1, curve, 0.55);
+      image.data[i * 4 + k] = fromLinear(v * (1 + v / 0.8) / (1 + v));
+    }
+  }
+  small.putImageData(image, 0, 0);
+  return { canvas: small.canvas, dull: between(0, 1.25 - (spread / (w * h)) * 1.6, 1) };
+}
+
+// lightLeak adds a red and yellow glow from the left or the right edge.
+function lightLeak(ctx, strength, random) {
+  const right = random() < 0.5, x = right ? WIDTH * 1.08 : -WIDTH * 0.08, y = HEIGHT * (0.12 + random() * 0.3);
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  for (const [reach, colour, share] of [[HEIGHT * 0.72, [214, 38, 6], 0.75], [HEIGHT * 0.42, [255, 122, 20], 0.7], [HEIGHT * 0.2, [255, 214, 120], 0.55]]) {
+    const leak = ctx.createRadialGradient(x, y, 0, x, y, reach);
+    leak.addColorStop(0, css(colour, share * strength));
+    leak.addColorStop(0.45, css(colour, share * strength * 0.42));
+    leak.addColorStop(1, css(colour, 0));
+    ctx.fillStyle = leak;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  }
+  ctx.restore();
+}
+
+// vignette darkens the frame towards its edges.
+function vignette(ctx, strength) {
+  const fade = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.45, WIDTH * 0.35, WIDTH / 2, HEIGHT * 0.5, HEIGHT * 0.68);
+  fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  fade.addColorStop(1, `rgba(0, 0, 0, ${strength})`);
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+}
+
+// grain overlays noise in squares of size px.
+function grain(ctx, strength, random, size = 1.5) {
+  const w = Math.ceil(WIDTH / size), h = Math.ceil(HEIGHT / size);
+  const noise = surface(w, h), image = noise.createImageData(w, h);
+  for (let i = 0; i < image.data.length; i += 4) {
+    image.data[i] = image.data[i + 1] = image.data[i + 2] = 255 * (random() + random() + random()) / 3;
+    image.data[i + 3] = 255;
+  }
+  noise.putImageData(image, 0, 0);
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.globalAlpha = strength;
+  ctx.drawImage(noise.canvas, 0, 0, w * size, h * size);
+  ctx.restore();
+}
+
+// --- type ---
+
+const isEast = language => /^(?:ja|zh|ko)/.test(language);
+
+// NOT_FIRST may not begin a line. NOT_LAST may not end one.
+const NOT_FIRST = /^[、。，．」』）】〉》〕］｝ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々ゝゞ・：；！？〜～…‥!?,.;:)\]}’”%]/;
+const NOT_LAST = /[「『（【〈《〔［｛(\[{‘“]$/;
+
+// pieces cuts text where a line may break.
+function pieces(text, language) {
+  if (!isEast(language)) return text.split(/(?<=\s)(?=\S)|(?<=[—–])(?=\S)/);
+  const words = Intl.Segmenter
+    ? [...new Intl.Segmenter(language, { granularity: 'word' }).segment(text)].map(s => s.segment)
+    : [...text];
+  const joined = [];
+  for (const word of words) {
+    if (joined.length && (NOT_FIRST.test(word) || NOT_LAST.test(joined.at(-1)))) joined[joined.length - 1] += word;
+    else joined.push(word);
+  }
+  return joined;
+}
+
+// breakLines joins parts into the fewest lines of at most width, of similar length.
+function breakLines(parts, width, widthOf) {
+  const best = [{ lines: 0, waste: 0 }];
+  for (let end = 1; end <= parts.length; end++) {
+    best[end] = { lines: Infinity };
+    for (let start = end - 1; start >= 0; start--) {
+      const size = widthOf(parts.slice(start, end).join('').trim());
+      if (size > width && start < end - 1) break;
+      const lines = best[start].lines + 1, waste = best[start].waste + (width - size) ** 2;
+      if (lines < best[end].lines || (lines === best[end].lines && waste < best[end].waste)) best[end] = { lines, waste, start };
+    }
+  }
+  const lines = [];
+  for (let end = parts.length; end > 0; end = best[end].start) lines.unshift(parts.slice(best[end].start, end).join('').trim());
+  return lines;
+}
+
+// fitText returns the largest size, from most to least, at which text fits width by
+// height. At least, lines beyond height give way to '…'.
+function fitText(ctx, text, language, { font, width, height, leading, most, least, parts = pieces(text, language) }) {
+  ctx.font = font(100);
+  const known = new Map();
+  const widthOf = line => known.get(line) ?? (known.set(line, ctx.measureText(line).width / 100), known.get(line));
+  for (let size = most; ; size -= 2) {
+    const lines = breakLines(parts, width / size, widthOf);
+    const fits = lines.length * size * leading <= height && lines.every(line => widthOf(line) * size <= width);
+    if (!fits && size > least) continue;
+    const room = Math.max(1, Math.floor(height / (size * leading)));
+    if (lines.length > room) lines.splice(room - 1, Infinity, lines[room - 1].replace(/[\s,.;:、。]*$/, '…'));
+    return { size, lines, widthOf: line => widthOf(line) * size };
+  }
+}
+
+// fitLine returns the smaller of most and the size at which line fills width.
+function fitLine(ctx, line, { font, width, most }) {
+  ctx.font = font(100);
+  return Math.min(most, 100 * width / ctx.measureText(line).width);
+}
+
+// fitTitle breaks title at its spaces when that keeps size over 0.62 of most.
+function fitTitle(ctx, title, language, box) {
+  if (!isEast(language)) return fitText(ctx, title, language, box);
+  const whole = fitText(ctx, title, language, { ...box, parts: title.split(/(?<=\s)|(?=[〜～](?!$|\s))/) });
+  const fits = whole.lines.every(line => whole.widthOf(line) <= box.width) && whole.lines.length * whole.size * box.leading <= box.height;
+  return fits && whole.size >= box.most * 0.62 ? whole : fitText(ctx, title, language, box);
+}
+
+// --- vertical type ---
+
+const TURNED = /[ー－‐–—―…‥〜～：；＝（）［］｛｝〈〉《》「」『』【】〔〕<>()\[\]{}|~\-]/;
+const SMALL_KANA = /[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
+const OPENING = /[「『（【〈《〔［｛]/, CLOSING = /[」』）】〉》〕］｝]/, STOPS = /[、。，．]/;
+
+// verticalSigns cuts text into signs, with length in squares. lying signs are turned
+// by 90 degrees.
+function verticalSigns(ctx, text) {
+  const signs = [];
+  for (const [part] of text.matchAll(/[\u0021-\u024f\u2018-\u201d][\u0020-\u024f\u2018-\u201d]*[\u0021-\u024f\u2018-\u201d]|\s|[^\s]/gu)) {
+    const last = signs.at(-1);
+    if (/^\s$/.test(part)) {
+      // STOPS swallow the space after them.
+      if (!last || !STOPS.test(last.text)) signs.push({ text: '', length: part === '\u3000' ? 0.6 : 0.4 });
+    }
+    else if (/^[!?]{2}$|^\d{2}$/.test(part) || /^[\u0021-\u024f]$/.test(part)) signs.push({ text: part, length: 1 });
+    else if (part.length > 1) signs.push({ text: part, length: ctx.measureText(part).width / parseFloat(ctx.font.match(/([\d.]+)px/)[1]) + 0.15, lying: true });
+    else {
+      // tight: two marks in a row take one and a half squares.
+      const tight = last && ((STOPS.test(last.text) || CLOSING.test(last.text)) && (OPENING.test(part) || CLOSING.test(part)));
+      if (tight) last.length -= 0.5;
+      signs.push({ text: part, length: 1 });
+    }
+  }
+  return signs;
+}
+
+// breakColumns fills columns of length squares. STOPS may hang below.
+function breakColumns(signs, length) {
+  const columns = [[]];
+  let used = 0;
+  signs.forEach((sign, i) => {
+    let column = columns.at(-1);
+    if (used + sign.length > length + 0.01 && column.length && !(STOPS.test(sign.text) && used <= length + 0.01)) {
+      const moved = [];
+      while (column.length > 1 && (NOT_FIRST.test((moved[0] || sign).text) || NOT_LAST.test(column.at(-1).text)) && moved.length < 3) moved.unshift(column.pop());
+      columns.push(column = moved);
+      used = moved.reduce((sum, s) => sum + s.length, 0);
+    }
+    if (!column.length && !sign.text) return;
+    // OPENING takes half a square at the head of a column.
+    if (!column.length && OPENING.test(sign.text)) sign = { ...sign, length: 0.5, raised: 0.5 };
+    column.push(sign);
+    used += sign.length;
+  });
+  return columns.filter(column => column.length);
+}
+const lengthOf = column => column.reduce((sum, sign) => sum + sign.length, 0);
+
+// drawColumn draws signs in squares of size, centred on x, down from y.
+function drawColumn(ctx, column, x, y, size, language) {
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  const rise = 0.38 * size;
+  for (const sign of column) {
+    const middle = y + sign.length * size / 2;
+    const wide = /[^\u0021-\u024f\u2018-\u201d]/.test(sign.text);
+    if (sign.lying || TURNED.test(sign.text)) {
+      ctx.save();
+      ctx.translate(x, wide ? y + size / 2 - (sign.raised || 0) * size : middle);
+      ctx.rotate(Math.PI / 2);
+      if (/[ー〜～]/.test(sign.text)) ctx.scale(1, -1);
+      ctx.fillText(sign.text, 0, wide ? rise : 0.34 * size);
+      ctx.restore();
+    } else if (STOPS.test(sign.text) && language !== 'zh-Hant') {
+      ctx.fillText(sign.text, x + 0.62 * size, y + size / 2 + rise - 0.62 * size);
+    } else if (SMALL_KANA.test(sign.text)) {
+      ctx.fillText(sign.text, x + 0.1 * size, y + size / 2 + rise - 0.1 * size);
+    } else if (/^\d\d$|^[!?]{2}$/.test(sign.text)) {
+      ctx.save();
+      ctx.translate(x, y + size / 2);
+      ctx.scale(Math.min(1, 0.95 * size / ctx.measureText(sign.text).width), 1);
+      ctx.fillText(sign.text, 0, 0.36 * size);
+      ctx.restore();
+    } else if (sign.text) ctx.fillText(sign.text, x, y + size / 2 + (wide ? rise : 0.36 * size));
+    y += sign.length * size;
+  }
+  ctx.restore();
+}
+
+// ---------- the stories ----------
+
+const FACES = {
+  script: '"Snell Roundhand", "Savoye LET", "Edwardian Script ITC", "Brush Script MT", cursive',
+  credits: 'Futura, "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif',
+  book: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
+  mincho: '"Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP", serif',
+  heading: '"Toppan Bunkyu Midashi Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif',
+  song: '"Songti TC", "Songti SC", "Noto Serif CJK TC", SimSun, serif',
+  brush: '"Xingkai TC", "Xingkai SC", STXingkai, "Kaiti TC", KaiTi, serif',
+};
+const textFace = language => language === 'ja' ? FACES.mincho : /^zh/.test(language) ? FACES.song : FACES.book;
+
+const FULL_WIDTH = /[\uff10-\uff19\uff21-\uff3a\uff41-\uff5a\uff0e]/g;
+// tidyTitle drops a series or an edition in brackets at the end. A number stays.
+function tidyTitle(title) {
+  let text = title.replace(FULL_WIDTH, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).trim();
+  for (let before; before !== text;) {
+    before = text;
+    text = text.replace(/\s*[（(\[【]([^（）()\[\]【】]*)[）)\]】]$/, (_, inside) => /^\d+$/.test(inside) ? ' ' + inside : '');
+  }
+  return text.replace(/: (?:A|An) .*(?:Novel|Mystery|Thriller|Memoir)$/i, '').replace(/[\s\u3000]+/g, ' ').trim();
+}
+
+// count(2, 'day') is '2 days'.
+const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const list = (...parts) => parts.filter(Boolean).join(' ');
+// CLOSING_CARD holds the words of theEnd by language. time gets hours, minutes, days.
+const CLOSING_CARD = {
+  en: { end: ['The', 'End'], time: (h, m, d) => `${list(h && count(h, 'hour'), m && count(m, 'minute'))}, ${d === 1 ? 'in one day' : `over ${d} days`}` },
+  de: { end: ['Ende'], time: (h, m, d) => `${list(h && count(h, 'Stunde', 'Stunden'), m && count(m, 'Minute', 'Minuten'))} an ${d === 1 ? 'einem Tag' : `${d} Tagen`}` },
+  fr: { end: ['Fin'], time: (h, m, d) => `${list(h && count(h, 'heure'), m && count(m, 'minute'))} en ${count(d, 'jour')}` },
+  es: { end: ['Fin'], time: (h, m, d) => `${list(h && count(h, 'hora'), m && count(m, 'minuto'))} en ${count(d, 'día')}` },
+  it: { end: ['Fine'], time: (h, m, d) => `${list(h && count(h, 'ora', 'ore'), m && count(m, 'minuto', 'minuti'))} in ${count(d, 'giorno', 'giorni')}` },
+  ja: { end: ['完'], time: (h, m, d) => `${d}日間、${h ? h + '時間' : ''}${m ? m + '分' : ''}` },
+  'zh-Hant': { end: ['劇', '終'], time: (h, m, d) => `${d}天，${h ? h + '小時' : ''}${m ? m + '分鐘' : ''}` },
+  'zh-Hans': { end: ['剧', '终'], time: (h, m, d) => `${d}天，${h ? h + '小时' : ''}${m ? m + '分钟' : ''}` },
+};
+
+// theEnd draws the closing card of a film over the blurred cover.
+function theEnd(book, cover) {
+  const random = dice(book.key || book.title);
+  const ctx = surface(WIDTH, HEIGHT);
+  const card = CLOSING_CARD[book.language] || CLOSING_CARD.en;
+  ctx.imageSmoothingQuality = 'high';
+  const scene = outOfFocus(cover, 95, 0.16, random);
+  ctx.drawImage(scene.canvas, 0, 0, WIDTH, HEIGHT);
+  vignette(ctx, 0.5);
+  lightLeak(ctx, 0.12 + 0.75 * scene.dull, random);
+
+  const east = isEast(book.language);
+  const face = !east ? FACES.script : /^zh/.test(book.language) ? FACES.brush : FACES.heading;
+  const leading = east ? 1 : 0.86, font = s => `900 ${s}px ${face}`;
+  ctx.font = font(100);
+  // left, right, up and down are the reach of the ink of word at size 1.
+  const words = card.end.map((word, i) => {
+    const m = ctx.measureText(word);
+    return { word, left: m.actualBoundingBoxLeft / 100, right: m.actualBoundingBoxRight / 100, up: m.actualBoundingBoxAscent / 100, down: m.actualBoundingBoxDescent / 100,
+      lean: east || card.end.length === 1 ? 0 : i ? 0.14 : -0.14 };
+  });
+  const leftmost = Math.min(...words.map(w => w.lean - (w.left + w.right) / 2)), rightmost = Math.max(...words.map(w => w.lean + (w.left + w.right) / 2));
+  const tall = words[0].up + leading * (words.length - 1) + words.at(-1).down;
+  const size = Math.min(900 / (rightmost - leftmost), (words.length > 1 && east ? 980 : 760) / tall);
+  const top = SAFE.top + 40 + (900 - tall * size) / 2;
+  const letters = colour => {
+    ctx.font = font(size);
+    ctx.fillStyle = colour;
+    words.forEach((w, i) => ctx.fillText(w.word, WIDTH / 2 + (w.lean - (leftmost + rightmost) / 2 + (w.left - w.right) / 2) * size, top + (words[0].up + i * leading) * size));
+  };
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  // blur and glow: rings of light around letters, from wide and red to narrow and pale.
+  for (const [blur, glow] of [[190, 'rgba(255, 86, 30, 0.6)'], [70, 'rgba(255, 150, 90, 0.55)'], [22, 'rgba(255, 220, 190, 0.6)']]) {
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = blur;
+    letters(glow);
+  }
+  ctx.restore();
+  letters('#fff8ec');
+
+  const text = east ? textFace(book.language) : FACES.credits;
+  ctx.textAlign = 'center';
+  const title = fitTitle(ctx, tidyTitle(book.title), book.language, { font: s => `600 ${s}px ${text}`, width: 800, height: 190, leading: 1.3, most: east ? 54 : 56, least: 34 });
+  const minutes = Math.round(book.seconds / 60);
+  const lines = [
+    ...title.lines.map(line => [line, title.size, 600, 1.3]),
+    [book.author || '', fitLine(ctx, book.author || ' ', { font: s => `500 ${s}px ${text}`, width: 860, most: 38 }), 500, 1.75],
+    [card.time(Math.floor(minutes / 60), minutes % 60, book.days.size), 34, 500, 2.3],
+  ];
+  let y = SAFE.bottom - 8 - lines.slice(1).reduce((sum, [, s, , l]) => sum + s * l, 0);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+  ctx.shadowBlur = 14;
+  lines.forEach(([line, s, weight, l], i) => {
+    if (i) y += s * l;
+    ctx.font = `${weight} ${s}px ${text}`;
+    ctx.fillStyle = i < title.lines.length ? '#fff8ec' : 'rgba(255, 248, 236, 0.82)';
+    ctx.fillText(line, WIDTH / 2, y);
+  });
+  ctx.shadowColor = 'transparent';
+  grain(ctx, 0.26, random);
+  return ctx.canvas;
+}
+
+// PENS: the inks by the colour of a highlight.
+const PENS = { yellow: [244, 255, 40], orange: [255, 176, 66], pink: [255, 122, 184], blue: [104, 222, 255] };
+
+// paper fills the frame with paper. showThrough draws its faint, mirrored print.
+function paper(ctx, random, showThrough) {
+  const sheet = [241, 241, 236];
+  ctx.fillStyle = css(sheet);
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.save();
+  ctx.translate(WIDTH, 0);
+  ctx.scale(-1, 1);
+  ctx.globalAlpha = 0.035;
+  ctx.fillStyle = '#000';
+  showThrough();
+  ctx.restore();
+}
+
+// markerStroke draws from (x, y) to the right, length long and width thick.
+function markerStroke(ctx, x, y, length, width, colour, random) {
+  const ends = [random() * 14 - 7, random() * 14 - 7], tilt = (random() - 0.5) * 9, slant = width * 0.09;
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.beginPath();
+  const steps = 24, edge = side => {
+    const bow = (random() - 0.5) * 5;
+    return Array.from({ length: steps + 1 }, (_, i) => [
+      mix(x + ends[0], x + length + ends[1], i / steps) - side * slant / 2,
+      y + side * width / 2 + tilt * (i / steps - 0.5) + bow * Math.sin(Math.PI * i / steps) + (random() - 0.5) * 0.9,
+    ]);
+  };
+  ctx.lineJoin = 'round';
+  [...edge(-1), ...edge(1).reverse()].forEach(([px, py]) => ctx.lineTo(px, py));
+  ctx.closePath();
+  ctx.fillStyle = css(colour, 0.94);
+  ctx.fill();
+  ctx.clip();
+  // pool darkens both ends of the stroke.
+  for (const [from, to] of [[x - 14, x + 26], [x + length + 14, x + length - 26]]) {
+    const pool = ctx.createLinearGradient(from, 0, to, 0);
+    pool.addColorStop(0, css(colour.map(v => v * 0.88), 0.4));
+    pool.addColorStop(1, css(colour, 0));
+    ctx.fillStyle = pool;
+    ctx.fillRect(x - 40, y - width, length + 80, width * 2);
+  }
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = css(colour.map(v => v * 0.92), 0.04 + random() * 0.07);
+    ctx.fillRect(x - 30, y - width / 2 + random() * width, length + 60, width * (0.05 + random() * 0.16));
+  }
+  ctx.restore();
+}
+
+// quote draws a highlight as marked print on paper.
+function quote(highlight) {
+  const { book } = highlight, { language } = book;
+  const random = dice(highlight.at + highlight.text);
+  const ctx = surface(WIDTH, HEIGHT);
+  const text = highlight.text.replace(/\s+/g, ' ').trim();
+  const face = textFace(language), pen = PENS[highlight.colour] || PENS.yellow;
+  const vertical = /^(?:ja|zh)/.test(language);
+  const title = tidyTitle(book.title || ''), author = book.author || '';
+  const ink = '#16130f';
+
+  if (vertical) {
+    const font = s => `600 ${s}px ${face}`, small = 36, tallest = 32;
+    ctx.font = font(small);
+    const both = verticalSigns(ctx, [title, author].filter(Boolean).join('\u3000'));
+    // credit holds title and author in one column, or in one each above tallest.
+    const credit = lengthOf(both) <= tallest ? [both] : [title, author].flatMap(part => breakColumns(verticalSigns(ctx, part), tallest));
+    const beside = (credit.length - 1) * small * 1.5;
+
+    const top = SAFE.top + 26, height = 1130, width = 850 - beside;
+    let size = 176, columns;
+    for (; ; size -= 2) {
+      ctx.font = font(size);
+      columns = breakColumns(verticalSigns(ctx, text), Math.floor(height / size));
+      if (columns.length * size * 1.62 <= width) break;
+      if (size > 26) continue;
+      columns.length = Math.floor(width / (size * 1.62));
+      columns.at(-1).splice(-1, 1, { text: '…', length: 1 });
+      break;
+    }
+    const pitch = size * 1.62, right = WIDTH / 2 + (columns.length * pitch) / 2 - pitch / 2 + 20 + beside / 2;
+    paper(ctx, random, () => {
+      ctx.font = font(size);
+      for (let i = -3; i < 14; i++) drawColumn(ctx, columns[(i + 30) % columns.length], right - i * pitch + 20, top - 160 + (i % 2) * 90, size, language);
+    });
+    ctx.save();
+    ctx.translate(WIDTH / 2, HEIGHT / 2);
+    ctx.rotate(0.012);
+    ctx.translate(-WIDTH / 2, -HEIGHT / 2);
+    columns.forEach((column, i) => {
+      ctx.save();
+      ctx.translate(right - i * pitch, top);
+      ctx.rotate(Math.PI / 2);
+      const hanging = STOPS.test(column.at(-1).text) || CLOSING.test(column.at(-1).text) ? 0.45 : 0;
+      markerStroke(ctx, -size * 0.16, 0, (lengthOf(column) - hanging) * size + size * 0.32, size * 1.3, pen, random);
+      ctx.restore();
+    });
+    ctx.font = font(size);
+    ctx.fillStyle = ink;
+    columns.forEach((column, i) => drawColumn(ctx, column, right - i * pitch, top, size, language));
+    ctx.font = font(small);
+    const x = Math.max(SAFE.left + 30 + beside, right - columns.length * pitch + pitch * 0.12 - 10);
+    credit.forEach((column, i) => drawColumn(ctx, column, x - i * small * 1.5, SAFE.bottom - 20 - lengthOf(column) * small, small, language));
+    ctx.restore();
+  } else {
+    const font = s => `700 ${s}px ${face}`;
+    const curly = text.replace(/(^|[\s([{—–])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s([{—–“])'/g, '$1‘').replace(/'/g, '’');
+    const names = fitText(ctx, title, language, { font: s => `700 ${s}px ${face}`, width: 880, height: 110, leading: 1.35, most: 40, least: 34 });
+    const byline = fitLine(ctx, author || ' ', { font: s => `italic 400 ${s}px ${face}`, width: 880, most: names.size });
+    const height = SAFE.bottom - SAFE.top - 20 - 86 - (names.lines.length - 1 + (author ? 1 : 0)) * names.size * 1.35;
+    const { size, lines, widthOf } = fitText(ctx, curly, language, { font, width: 900, height, leading: 1.42, most: 170, least: 30 });
+    const pitch = size * 1.42, left = SAFE.left + 26, top = SAFE.top + 20 + (height - lines.length * pitch) * 0.42;
+    paper(ctx, random, () => {
+      ctx.font = font(size);
+      for (let y = top - 6 * pitch, i = 0; y < HEIGHT + pitch; y += pitch, i++) ctx.fillText(lines[(i * 2 + 1) % lines.length], left + 50, y + size * 0.4);
+    });
+    ctx.save();
+    ctx.translate(WIDTH / 2, HEIGHT / 2);
+    ctx.rotate(-0.022);
+    ctx.translate(-WIDTH / 2, -HEIGHT / 2);
+    lines.forEach((line, i) => markerStroke(ctx, left - size * 0.14, top + (i + 0.56) * pitch, widthOf(line) + size * 0.3, size * 1.2, pen, random));
+    ctx.font = font(size);
+    ctx.fillStyle = ink;
+    lines.forEach((line, i) => ctx.fillText(line, left, top + (i + 0.56) * pitch + size * 0.33));
+    let y = top + lines.length * pitch + 74;
+    ctx.font = `700 ${names.size}px ${face}`;
+    for (const line of names.lines) { ctx.fillText(line, left, y); y += names.size * 1.35; }
+    ctx.font = `italic 400 ${byline}px ${face}`;
+    ctx.fillText(author, left, y);
+    ctx.restore();
+  }
+  // light brightens the upper left and darkens the lower right.
+  const light = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
+  light.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+  light.addColorStop(0.45, 'rgba(255, 255, 255, 0)');
+  light.addColorStop(1, 'rgba(60, 48, 40, 0.24)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  grain(ctx, 0.16, random, 1.2);
+  return ctx.canvas;
+}
+
+// digitLines returns the centre lines of a digit w wide and h high, for strokes t thick.
+function digitLines(digit, w, h, t) {
+  const p = new Path2D();
+  const l = t / 2, r = w - t / 2, top = t / 2, foot = h - t / 2, turn = Math.min((r - l) / 2, h * 0.17);
+  const bowl = (y0, y1, bend) => { p.moveTo(l, y0 + bend); p.arcTo(l, y0, l + bend, y0, bend); p.lineTo(r - bend, y0); p.arcTo(r, y0, r, y0 + bend, bend); p.lineTo(r, y1 - bend); p.arcTo(r, y1, r - bend, y1, bend); p.lineTo(l + bend, y1); p.arcTo(l, y1, l, y1 - bend, bend); p.closePath(); };
+  if (digit === '0') bowl(top, foot, turn);
+  if (digit === '1') { p.moveTo(r, 0); p.lineTo(r, h); p.moveTo(0, h * 0.16); p.quadraticCurveTo(w * 0.45, h * 0.15, r, h * 0.02); }
+  if (digit === '2') {
+    p.moveTo(l, h * 0.31); p.lineTo(l, top + turn); p.arcTo(l, top, l + turn, top, turn); p.lineTo(r - turn, top); p.arcTo(r, top, r, top + turn, turn);
+    p.lineTo(r, h * 0.33); p.bezierCurveTo(r, h * 0.55, l, h * 0.56, l, h * 0.8); p.lineTo(l, foot); p.lineTo(w, foot);
+  }
+  if (digit === '3') {
+    const middle = h * 0.485, bend = Math.min(turn, h * 0.11);
+    p.moveTo(l, h * 0.3); p.lineTo(l, top + turn); p.arcTo(l, top, l + turn, top, turn); p.lineTo(r - turn, top); p.arcTo(r, top, r, top + turn, turn);
+    p.lineTo(r, middle - bend); p.arcTo(r, middle, r - bend, middle, bend); p.lineTo(w * 0.36, middle);
+    p.moveTo(w * 0.36, middle); p.lineTo(r - bend, middle); p.arcTo(r, middle, r, middle + bend, bend);
+    p.lineTo(r, foot - turn); p.arcTo(r, foot, r - turn, foot, turn); p.lineTo(l + turn, foot); p.arcTo(l, foot, l, foot - turn, turn); p.lineTo(l, h * 0.7);
+  }
+  if (digit === '4') { p.moveTo(w * 0.7, h); p.lineTo(w * 0.7, 0); p.moveTo(w * 0.56, 0); p.lineTo(l * 0.9, h * 0.7 - l * 0.2); p.moveTo(0, h * 0.7); p.lineTo(w, h * 0.7); }
+  if (digit === '5') {
+    const waist = Math.max(h * 0.3, t * 1.35) + t / 2;
+    p.moveTo(w * 0.96, top); p.lineTo(l, top); p.lineTo(l, h * 0.54);
+    p.moveTo(l, waist); p.lineTo(r - turn, waist); p.arcTo(r, waist, r, waist + turn, turn); p.lineTo(r, foot - turn);
+    p.arcTo(r, foot, r - turn, foot, turn); p.lineTo(l + turn, foot); p.arcTo(l, foot, l, foot - turn, turn); p.lineTo(l, h * 0.68);
+  }
+  if (digit === '6' || digit === '9') {
+    const waist = h * 0.33 + t / 2;
+    p.moveTo(r, h * 0.3); p.lineTo(r, top + turn); p.arcTo(r, top, r - turn, top, turn); p.lineTo(l + turn, top); p.arcTo(l, top, l, top + turn, turn);
+    p.lineTo(l, foot - turn); p.arcTo(l, foot, l + turn, foot, turn); p.lineTo(r - turn, foot); p.arcTo(r, foot, r, foot - turn, turn);
+    p.lineTo(r, waist + turn); p.arcTo(r, waist, r - turn, waist, turn); p.lineTo(l, waist);
+  }
+  if (digit === '7') { p.moveTo(0, top); p.lineTo(r, top); p.lineTo(r, h * 0.2); p.bezierCurveTo(r, h * 0.5, w * 0.42, h * 0.55, w * 0.42, h); }
+  if (digit === '8') { const middle = h * 0.485; bowl(top, middle, Math.min(turn, (middle - top) / 2)); bowl(middle, foot, Math.min(turn, (foot - middle) / 2)); }
+  return p;
+}
+
+// drawNumber fills a box with number. unit, the width of a digit, is at most 0.92 of height.
+function drawNumber(ctx, number, x, y, width, height) {
+  const digits = [...String(number)], share = d => (d === '1' ? 0.62 : 1);
+  const units = digits.reduce((sum, d) => sum + share(d), 0), gap = digits.length > 1 ? width * 0.035 : 0;
+  const unit = Math.min((width - gap * (digits.length - 1)) / units, height * 0.92), t = Math.min(unit * 0.41, height * 0.25);
+  ctx.save();
+  ctx.lineWidth = t;
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'miter';
+  for (const digit of digits) {
+    const w = unit * share(digit);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.rect(0, 0, w, height);
+    ctx.clip();
+    if (digit === '9') { ctx.translate(w, height); ctx.rotate(Math.PI); }
+    ctx.stroke(digitLines(digit, w, height, t));
+    ctx.restore();
+    x += w + gap;
+  }
+  ctx.restore();
+}
+
+// SHEETS: the paper colours of theNumber.
+const SHEETS = [[255, 74, 43], [255, 205, 0], [18, 86, 255], [0, 148, 96], [255, 134, 182], [18, 18, 20], [120, 72, 220]];
+
+// sheetFor picks one of the three SHEETS least like covers, by turn.
+function sheetFor(covers, turn) {
+  const seen = covers.flatMap(cover => coloursOf(cover, 3));
+  const distance = sheet => { const all = seen.map(c => apart(c, sheet)).sort((a, b) => a - b); return all[Math.floor(all.length * 0.12)]; };
+  return SHEETS.map(sheet => [distance(sheet), sheet]).sort((a, b) => b[0] - a[0])[turn % 3][1];
+}
+
+// theNumber cuts books.length out of a coloured sheet that lies on covers.
+function theNumber({ books, month, name }, covers) {
+  const random = dice(name + books.length), ctx = surface(WIDTH, HEIGHT);
+  const sheet = sheetFor(covers, month);
+  const box = [SAFE.left - 6, SAFE.top + 10, SAFE.right - SAFE.left + 12, 1075];
+
+  const small = 8, holes = surface(WIDTH / small, HEIGHT / small);
+  holes.scale(1 / small, 1 / small);
+  drawNumber(holes, books.length, ...box);
+  const open = holes.getImageData(0, 0, WIDTH / small, HEIGHT / small).data;
+
+  const turn = -0.12, cos = Math.cos(turn), sin = Math.sin(turn);
+  // placesFor lays a turned grid of covers. seen is the part of a place inside the digits.
+  const placesFor = width => {
+    const height = width * 1.46, places = [], rows = Math.ceil(700 / height), columns = Math.ceil(700 / width);
+    for (let row = -rows; row <= rows; row++) for (let column = -columns; column <= columns; column++) {
+      const u = (column + (row % 2 ? 0.5 : 0)) * width, v = row * height;
+      const x = WIDTH / 2 + u * cos - v * sin, y = box[1] + box[3] / 2 + u * sin + v * cos;
+      let seen = 0;
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) {
+        const du = ((i + 0.5) / 6 - 0.5) * width, dv = ((j + 0.5) / 8 - 0.5) * height;
+        const px = Math.floor((x + du * cos - dv * sin) / small), py = Math.floor((y + du * sin + dv * cos) / small);
+        if (px >= 0 && py >= 0 && px < WIDTH / small && py < HEIGHT / small && open[(py * Math.ceil(WIDTH / small) + px) * 4 + 3] > 127) seen++;
+      }
+      if (seen) places.push({ x, y, seen: seen / 48 });
+    }
+    return { width, height, places: places.sort((a, b) => b.seen - a.seen) };
+  };
+  // laid is the widest grid with a place over 0.6 seen for every book.
+  let laid;
+  for (let width = 250; width >= 34; width -= 4) {
+    laid = placesFor(width);
+    if (laid.places.filter(place => place.seen > 0.6).length >= books.length) break;
+  }
+
+  ctx.fillStyle = '#1b1b1d';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  laid.places.forEach((place, i) => {
+    const away = c => Math.min(...laid.places.slice(0, i).filter(p => p.cover === c).map(p => Math.hypot(p.x - place.x, p.y - place.y)));
+    // place.cover: every cover once, then the one whose nearest copy is farthest away.
+    place.cover = i < covers.length ? covers[i] : covers.map(c => [away(c) * (0.8 + random() * 0.4), c]).sort((a, b) => b[0] - a[0])[0][1];
+    const { cover } = place;
+    const zoom = Math.max(laid.width / cover.width, laid.height / cover.height);
+    ctx.save();
+    ctx.translate(place.x, place.y);
+    ctx.rotate(turn);
+    ctx.beginPath();
+    ctx.rect(-laid.width / 2 + 1.5, -laid.height / 2 + 1.5, laid.width - 3, laid.height - 3);
+    ctx.clip();
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(cover, -cover.width * zoom / 2, -cover.height * zoom / 2, cover.width * zoom, cover.height * zoom);
+    ctx.restore();
+  });
+
+  const cut = colour => {
+    const layer = surface(WIDTH, HEIGHT);
+    layer.fillStyle = css(colour);
+    layer.fillRect(0, 0, WIDTH, HEIGHT);
+    layer.globalCompositeOperation = 'destination-out';
+    drawNumber(layer, books.length, ...box);
+    return layer.canvas;
+  };
+  // cut(sheet) lies on a darker copy that drops a shadow.
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+  ctx.shadowBlur = 46;
+  ctx.shadowOffsetX = 10;
+  ctx.shadowOffsetY = 20;
+  ctx.drawImage(cut(sheet.map(v => v * 0.6)), 3, 5);
+  ctx.restore();
+  ctx.drawImage(cut(sheet), 0, 0);
+
+  const ink = contrast(sheet, [18, 18, 20]) > contrast(sheet, [255, 255, 255]) ? '#121214' : '#ffffff';
+  ctx.fillStyle = ink;
+  ctx.font = `700 74px "Avenir Next Condensed", "Helvetica Neue", "Arial Narrow", Arial, sans-serif`;
+  ctx.fillText(books.length === 1 ? 'book finished' : 'books finished', SAFE.left, 1438);
+  ctx.globalAlpha = 0.72;
+  ctx.fillText(month ? `in ${name}` : name.replace('Since', 'since'), SAFE.left, 1514);
+  ctx.globalAlpha = 1;
+  grain(ctx, 0.12, random, 1.2);
+  return ctx.canvas;
+}
+
+// --- a pile of books ---
+
+const SPINE_FACES = {
+  east: [[600, FACES.mincho], [800, FACES.heading], [700, '"Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif'], [600, '"Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif']],
+  west: [[700, FACES.credits], [400, 'Didot, "Bodoni 72", "Bodoni MT", Georgia, serif'], [700, 'Baskerville, "Times New Roman", serif'], [600, '"Gill Sans", "Gill Sans MT", sans-serif'], [700, '"Avenir Next Condensed", "Arial Narrow", sans-serif'], [700, FACES.book]],
+};
+
+// edgeOf returns the middle colour of one edge of cover, and that edge as a strip.
+function edgeOf(cover, right) {
+  const strip = surface(24, 1), width = cover.width * 0.035;
+  strip.imageSmoothingQuality = 'high';
+  strip.drawImage(cover, right ? cover.width - width - 1 : 1, 0, width, cover.height, 0, 0, 24, 1);
+  const tall = surface(1, 24);
+  tall.drawImage(cover, right ? cover.width - width - 1 : 1, 0, width, cover.height, 0, 0, 1, 24);
+  const { data } = tall.getImageData(0, 0, 1, 24);
+  const colours = Array.from({ length: 24 }, (_, i) => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]]);
+  const middle = k => colours.map(c => c[k]).sort((a, b) => a - b)[12];
+  return { colour: [0, 1, 2].map(middle), strip: tall.canvas };
+}
+
+// spine draws the spine of a book that lies on its back, length by thick.
+// opensRight puts its head on the right.
+function spine(book, cover, length, thick, random) {
+  const ctx = surface(length, thick), opensRight = /^(?:ja|zh-Hant)/.test(book.language);
+  const east = isEast(book.language);
+  const { colour, strip } = edgeOf(cover, opensRight);
+  ctx.fillStyle = css(colour);
+  ctx.fillRect(0, 0, length, thick);
+  ctx.save();
+  ctx.globalAlpha = 0.4;
+  ctx.imageSmoothingQuality = 'high';
+  if (opensRight) { ctx.translate(length, 0); ctx.rotate(Math.PI / 2); } else { ctx.translate(0, thick); ctx.rotate(-Math.PI / 2); }
+  ctx.drawImage(strip, 0, 0, 1, 24, 0, 0, thick, length);
+  ctx.restore();
+
+  const bold = coloursOf(cover, 6).filter(c => contrast(c, colour) > 4 && toLch(c)[0] > 0.4 && toLch(c)[1] > 0.09);
+  const plain = contrast(colour, [255, 255, 255]) > 3 ? [255, 255, 255] : [22, 20, 18];
+  const ink = css(bold.length && random() < 0.55 ? bold[0] : plain);
+  const faces = SPINE_FACES[east ? 'east' : 'west'], [weight, face] = faces[Math.floor(random() * faces.length)];
+  const [whole] = tidyTitle(book.title).split(': ');
+  const parts = whole.match(/^(.{2,}?) ?[〜～―].{7,}[〜～―] ?(\d[\d.]*巻?)?$/);
+  const title = parts ? list(parts[1], parts[2]) : whole;
+  const author = book.author || '';
+
+  if (opensRight) { ctx.translate(length, 0); ctx.rotate(Math.PI / 2); } else if (east) { ctx.translate(0, thick); ctx.rotate(-Math.PI / 2); }
+  if (east) {
+    // ctx is turned here: thick runs across and length down.
+    const font = s => `${weight} ${s}px ${face}`;
+    ctx.font = font(100);
+    const squares = line => lengthOf(verticalSigns(ctx, line)), room = length * 0.66;
+    let halves = [title];
+    for (let long = squares(title) / 2; halves.length !== 2 && long < squares(title); long += 0.5) halves = breakLines(pieces(title, book.language), long, squares);
+    const best = [[title], halves.slice(0, 2)].map((lines, i) => ({
+      columns: lines.map(line => verticalSigns(ctx, line)),
+      size: Math.min(thick * (i ? 0.37 : 0.62), 76, room / Math.max(...lines.map(squares))),
+    })).sort((a, b) => b.size - a.size)[0];
+    ctx.fillStyle = ink;
+    ctx.font = font(best.size);
+    const pitch = best.size * 1.12;
+    best.columns.forEach((column, i) => drawColumn(ctx, column, thick / 2 + ((best.columns.length - 1) / 2 - i) * pitch, length * 0.045, best.size, book.language));
+    const small = between(Math.min(13, thick * 0.4), thick * 0.3, 27);
+    ctx.font = `600 ${small}px ${face}`;
+    const name = verticalSigns(ctx, author.replace(/\s/g, ''));
+    ctx.globalAlpha = 0.85;
+    drawColumn(ctx, name, thick / 2, length * 0.925 - lengthOf(name) * small, small, book.language);
+    ctx.globalAlpha = 1;
+    ctx.fillRect(thick / 2 - small * 0.5, length * 0.95, small, 3);
+  } else {
+    const upper = random() < 0.45, full = upper ? author.toUpperCase() : author, text = upper ? title.toUpperCase() : title;
+    const font = s => `${weight} ${s}px ${face}`;
+    const small = between(Math.min(14, thick * 0.4), thick * 0.3, 30);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = ink;
+    ctx.font = `${weight === 400 ? 400 : 600} ${small}px ${face}`;
+    // name is the last word of full when full is over 0.38 of length.
+    const name = ctx.measureText(full).width > length * 0.38 ? full.split(' ').at(-1) : full;
+    const nameWidth = ctx.measureText(name).width;
+    ctx.globalAlpha = 0.88;
+    ctx.fillText(name, length * 0.045, thick * 0.52);
+    ctx.globalAlpha = 1;
+    const from = length * 0.045 + nameWidth + length * 0.05;
+    const { size, lines } = fitText(ctx, text, 'en', { font, width: length * 0.93 - from, height: thick * 0.84, leading: 1.06, most: Math.min(thick * 0.6, 84), least: 8 });
+    ctx.font = font(size);
+    lines.forEach((line, i) => ctx.fillText(line, from, thick * 0.52 + (i - (lines.length - 1) / 2) * size * 1.06));
+    ctx.fillRect(length * 0.965, thick * 0.3, 4, thick * 0.4);
+  }
+  return ctx.canvas;
+}
+
+// theStack piles books up, each as thick as the hours it took.
+function theStack({ books, name }, covers) {
+  const random = dice(name), ctx = surface(WIDTH, HEIGHT);
+  const seen = covers.flatMap(cover => coloursOf(cover, 2)).map(toLch);
+  const hue = Math.atan2(seen.reduce((s, [, c, h]) => s + c * Math.sin(h), 0), seen.reduce((s, [, c, h]) => s + c * Math.cos(h), 0)) + Math.PI;
+  const wall = (light, chroma = 0.085) => css(fromLch([light, chroma, hue]));
+
+  const floor = SAFE.bottom - 6, corner = floor - 46;
+  const back = ctx.createLinearGradient(0, 0, 0, floor);
+  back.addColorStop(0, wall(0.56));
+  back.addColorStop(1, wall(0.66));
+  ctx.fillStyle = back;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const ground = ctx.createLinearGradient(0, corner - 40, 0, HEIGHT);
+  ground.addColorStop(0, wall(0.655));
+  ground.addColorStop(0.16, wall(0.73, 0.075));
+  ground.addColorStop(1, wall(0.62));
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, corner - 40, WIDTH, HEIGHT);
+
+  // sun: four window panes of light on the wall.
+  const sun = surface(WIDTH / 4, HEIGHT / 4);
+  sun.scale(1 / 4, 1 / 4);
+  sun.shadowColor = 'rgba(255, 236, 190, 0.9)';
+  sun.shadowBlur = 9;
+  sun.fillStyle = 'rgba(255, 236, 190, 0.9)';
+  sun.transform(1, 0.34, -0.16, 1, 210, 60);
+  for (const [x, y] of [[0, 0], [390, 0], [0, 560], [390, 560]]) sun.fillRect(x, y, 350, 520);
+  ctx.save();
+  ctx.globalCompositeOperation = 'soft-light';
+  ctx.globalAlpha = 0.85;
+  ctx.drawImage(sun.canvas, 0, 0, WIDTH, HEIGHT);
+  ctx.restore();
+
+  // order starts with the oldest book, at the bottom of a pile.
+  const order = books.map((book, i) => ({ book, cover: covers[i] })).reverse();
+  const piles = order.length <= 14 ? 1 : order.length <= 32 ? 2 : 3;
+  const each = Math.ceil(order.length / piles), long = [800, 455, 316][piles - 1];
+  const room = floor - 575, least = Math.min([54, 44, 36][piles - 1], room / each);
+  const hours = order.map(({ book }) => book.seconds / 3600);
+  const heightAt = scale => Math.max(...Array.from({ length: piles }, (_, p) => hours.slice(p * each, (p + 1) * each).reduce((sum, h) => sum + Math.max(least, h * scale), 0)));
+  let scale = long * [0.2, 0.26, 0.34][piles - 1] / Math.max(...hours);
+  while (heightAt(scale) > room + 1) scale *= 0.98;
+  const placed = [];
+  for (let p = 0; p < piles; p++) {
+    let y = floor, x = WIDTH / 2 + (p - (piles - 1) / 2) * long * 1.07;
+    order.slice(p * each, (p + 1) * each).forEach(({ book, cover }, i) => {
+      const thick = Math.max(least, hours[p * each + i] * scale);
+      const length = long * (/^(?:ja|zh)/.test(book.language) ? 0.84 + random() * 0.08 : 0.92 + random() * 0.08);
+      y -= thick;
+      placed.push({ book, cover, x: x + (random() - 0.5) * long * 0.06, y, length, thick, tilt: (random() - 0.5) * 0.012 });
+    });
+  }
+  const inPlace = ({ x, y, thick, tilt }, draw) => { ctx.save(); ctx.translate(x, y + thick / 2); ctx.rotate(tilt); draw(); ctx.restore(); };
+
+  // shade: the shadow of placed on the floor and up the wall.
+  const shade = surface(WIDTH / 6, HEIGHT / 6);
+  shade.scale(1 / 6, 1 / 6);
+  shade.shadowColor = '#000';
+  shade.shadowBlur = 6;
+  const shift = 78, drop = floor - corner;
+  for (const { x, y, length, thick } of placed) {
+    const left = x - length / 2;
+    shade.fillRect(left + shift, y - drop + 60, length, Math.min(thick + 4, corner - (y - drop + 60)));
+    if (y + thick < floor - 2) continue;
+    shade.beginPath();
+    for (const [px, py] of [[left, floor], [left + length, floor], [left + length + shift, corner], [left + shift, corner]]) shade.lineTo(px, py);
+    shade.fill();
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.36;
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.drawImage(shade.canvas, 0, 0, WIDTH, HEIGHT);
+  ctx.restore();
+
+  for (const place of placed) {
+    const { book, cover, length, thick } = place;
+    inPlace(place, () => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
+      ctx.beginPath();
+      ctx.roundRect(-length / 2, -thick / 2, length, thick - 1.5, 4);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-length / 2, -thick / 2, length, thick - 1.5, 4);
+      ctx.clip();
+      ctx.drawImage(spine(book, cover, length, thick, random), -length / 2, -thick / 2);
+      const round = ctx.createLinearGradient(0, -thick / 2, 0, thick / 2);
+      round.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+      round.addColorStop(0.14, 'rgba(255, 255, 255, 0.1)');
+      round.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
+      round.addColorStop(0.86, 'rgba(0, 0, 0, 0.2)');
+      round.addColorStop(1, 'rgba(0, 0, 0, 0.5)');
+      ctx.fillStyle = round;
+      ctx.fillRect(-length / 2, -thick / 2, length, thick);
+      const along = ctx.createLinearGradient(-length / 2, 0, length / 2, 0);
+      along.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
+      along.addColorStop(0.03, 'rgba(255, 255, 255, 0)');
+      along.addColorStop(0.7, 'rgba(0, 0, 0, 0)');
+      along.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+      ctx.fillStyle = along;
+      ctx.fillRect(-length / 2, -thick / 2, length, thick);
+      ctx.restore();
+    });
+  }
+
+  ctx.fillStyle = '#fffaf0';
+  ctx.textAlign = 'center';
+  const heading = fitText(ctx, name, 'en', { font: s => `400 ${s}px Didot, "Bodoni 72", "Bodoni MT", Georgia, serif`, width: 900, height: 200, leading: 1, most: 150, least: 60, parts: [name] });
+  ctx.font = `400 ${heading.size}px Didot, "Bodoni 72", "Bodoni MT", Georgia, serif`;
+  ctx.fillText(name, WIDTH / 2, SAFE.top + 130);
+  const total = Math.round(books.reduce((sum, book) => sum + book.seconds, 0) / 3600);
+  ctx.font = `500 42px ${FACES.credits}`;
+  ctx.fillText(`${count(books.length, 'book')}, ${count(total, 'hour')}`, WIDTH / 2, SAFE.top + 238);
+  grain(ctx, 0.13, random, 1.3);
+  return ctx.canvas;
+}
+
+// ---------- the page ----------
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+let backup = null, record = null, summary = '';
+let story = null, subjects = [], picture = null;
+
+const covers = new Map();
+function coverOf(book) {
+  if (!covers.has(book)) {
+    covers.set(book, book.coverFile
+      ? backup.get(book.coverFile)().then(createImageBitmap).catch(() => plainCover(book))
+      : Promise.resolve(plainCover(book)));
+  }
+  return covers.get(book);
+}
+
+// plainCover draws a cover for a book without coverFile.
+function plainCover(book) {
+  const random = dice(book.title), ctx = surface(400, 600), hue = random() * Math.PI * 2;
+  ctx.fillStyle = css(fromLch([0.5, 0.11, hue]));
+  ctx.fillRect(0, 0, 400, 600);
+  ctx.fillStyle = css(fromLch([0.95, 0.03, hue]));
+  const face = textFace(book.language), font = s => `600 ${s}px ${face}`;
+  const title = fitTitle(ctx, tidyTitle(book.title), book.language, { font, width: 320, height: 330, leading: 1.25, most: 58, least: 20 });
+  ctx.font = font(title.size);
+  title.lines.forEach((line, i) => ctx.fillText(line, 40, 60 + title.size + i * title.size * 1.25));
+  ctx.font = font(24);
+  ctx.fillText(book.author || '', 40, 550, 320);
+  return ctx.canvas;
+}
+
+// periods returns the whole record, then the months with a finished book, latest first.
+function periods() {
+  const name = (day, latest) => MONTHS[+monthOf(day).slice(5) - 1] + (latest - day > 330 ? ' ' + monthOf(day).slice(0, 4) : '');
+  const latest = record.finished[0]?.lastDay, months = new Map();
+  for (const book of record.finished) {
+    const key = monthOf(book.lastDay);
+    if (!months.has(key)) months.set(key, { name: name(book.lastDay, latest), month: +key.slice(5), books: [] });
+    months.get(key).books.push(book);
+  }
+  const whole = { name: 'Since ' + name(record.firstDay, latest), month: 0, books: record.finished };
+  return latest === undefined ? [] : [whole, ...months.values()].map(period => ({ ...period, text: `${period.name} (${period.books.length})` }));
+}
+
+const clipped = (text, length) => text.length > length ? text.slice(0, length).trimEnd() + '…' : text;
+
+const STORIES = [
+  {
+    name: 'The End', about: 'The last card of a film, for a book you finished.', label: 'Book', none: 'No book is finished yet.',
+    list: () => record.finished.map(book => ({ book, text: tidyTitle(book.title) })),
+    first: () => 0,
+    draw: async ({ book }) => theEnd(book, await coverOf(book)),
+  },
+  {
+    name: 'Quote', about: 'A highlight, marked on the page.', label: 'Highlight', none: 'There is no highlight in this backup.',
+    list: () => {
+      const byBook = new Map();
+      for (const highlight of record.highlights) byBook.set(highlight.book, [...(byBook.get(highlight.book) || []), highlight]);
+      return [...byBook].flatMap(([book, all]) => all.map(highlight => ({ highlight, group: tidyTitle(book.title), text: clipped(highlight.text, 60) })));
+    },
+    first: list => Math.max(0, list.findIndex(({ highlight }) => highlight.text.length > 15 && highlight.text.length < 160)),
+    draw: async ({ highlight }) => quote(highlight),
+  },
+  {
+    name: 'The stack', about: 'The books you finished, piled up. Each is as thick as the hours it took.', label: 'Finished', none: 'No book is finished yet.',
+    list: periods,
+    first: list => Math.min(1, list.length - 1),
+    draw: async period => theStack(period, await Promise.all(period.books.map(coverOf))),
+  },
+  {
+    name: 'The number', about: 'How many you finished, cut out over their covers.', label: 'Finished', none: 'No book is finished yet.',
+    list: periods,
+    first: () => 0,
+    draw: async period => theNumber(period, await Promise.all(period.books.map(coverOf))),
+  },
+];
+
+const say = (text, problem = false) => {
+  $('message').hidden = !text;
+  $('message').classList.toggle('problem', problem);
+  $('message').textContent = text;
+};
+
+async function open(file) {
+  say('Reading the backup.');
+  try {
+    const files = await openZip(file);
+    const name = [...files.keys()].find(path => baseName(path) === 'sessions.tsv');
+    if (!name) throw new Unusable('There is no reading record in this zip. Choose a backup made by Reading Log.');
+    const folder = name.slice(0, -'sessions.tsv'.length);
+    backup = new Map([...files].filter(([path]) => path.startsWith(folder)).map(([path, unpack]) => [path.slice(folder.length), unpack]));
+    record = readRecord(await (await backup.get('sessions.tsv')()).text(), backup);
+    covers.clear();
+    summary = `${count(record.finished.length, 'finished book')} and ${count(record.highlights.length, 'highlight')} in ${file.name}.`;
+    $('drop').classList.add('done');
+    $('drop').querySelector('strong').textContent = 'Choose another backup';
+    $('studio').hidden = false;
+    choose(STORIES[0]);
+  } catch (error) {
+    console.error(error);
+    say(error instanceof Unusable ? error.message : 'This backup is damaged. Make a new one in the app and choose that.', true);
+  }
+}
+
+function choose(next) {
+  story = next;
+  for (const { button } of STORIES) button.setAttribute('aria-pressed', button === story.button);
+  subjects = story.list();
+  $('subject-label').textContent = story.label;
+  const options = subjects.map(({ text }, i) => new Option(text, i)), groups = new Map();
+  subjects.forEach(({ group }, i) => {
+    if (!group) return;
+    if (!groups.has(group)) groups.set(group, Object.assign(document.createElement('optgroup'), { label: group }));
+    groups.get(group).append(options[i]);
+  });
+  $('subject').replaceChildren(...(groups.size ? groups.values() : options));
+  $('subject').value = subjects.length ? story.first(subjects) : '';
+  show();
+}
+
+const repainted = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+
+// drawing counts the choices made. A turn below it is out of date.
+let drawing = 0;
+async function show() {
+  const subject = subjects[$('subject').value], turn = ++drawing;
+  for (const id of ['subject', 'previous', 'next']) $(id).disabled = !subject;
+  $('save').disabled = true;
+  say(subject ? summary : story.none);
+  if (!subject) return $('picture').removeAttribute('src');
+  $('frame').classList.add('drawing');
+  await repainted();
+  if (turn !== drawing) return;
+  const canvas = await story.draw(subject);
+  const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
+  if (turn !== drawing) return;
+  $('frame').classList.remove('drawing');
+  // before.url stays valid for 10 seconds, for a download in progress.
+  const before = picture;
+  if (before) setTimeout(() => URL.revokeObjectURL(before.url), 10_000);
+  picture = { url: URL.createObjectURL(blob), name: `${story.name} - ${clipped(subject.group || subject.text, 60).replace(/[\\/:*?"<>|]/g, ' ')}.png` };
+  $('picture').src = picture.url;
+  $('picture').alt = `${story.name}: ${subject.group ? subject.group + ', ' : ''}${subject.text}`;
+  $('save').disabled = false;
+}
+
+function step(by) {
+  $('subject').value = (+$('subject').value + by + subjects.length) % subjects.length;
+  show();
+}
+
+for (const item of STORIES) {
+  item.button = Object.assign(document.createElement('button'), { type: 'button' });
+  item.button.append(item.name, Object.assign(document.createElement('small'), { textContent: item.about }));
+  item.button.addEventListener('click', () => choose(item));
+  $('stories').append(item.button);
+}
+$('subject').addEventListener('change', show);
+$('previous').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('zones').addEventListener('change', event => $('frame').classList.toggle('showing', event.target.checked));
+$('save').addEventListener('click', () => {
+  const link = Object.assign(document.createElement('a'), { href: picture.url, download: picture.name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+});
+$('file').addEventListener('change', event => {
+  if (event.target.files[0]) open(event.target.files[0]);
+  event.target.value = '';
+});
+for (const type of ['dragover', 'dragleave', 'drop']) {
+  document.addEventListener(type, event => {
+    event.preventDefault();
+    $('drop').classList.toggle('over', type === 'dragover');
+    if (type === 'drop' && event.dataTransfer.files[0]) open(event.dataTransfer.files[0]);
+  });
+}
+</script>
+</body>
+</html>
