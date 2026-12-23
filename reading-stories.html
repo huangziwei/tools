@@ -517,7 +517,7 @@ const $ = id => document.getElementById(id);
 
 // ---------- the zip ----------
 
-// Unusable: its message is shown on the page.
+// Unusable carries a message for the page.
 class Unusable extends Error {}
 
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
@@ -612,8 +612,7 @@ const narrow = text => text.replace(/[\uff01-\uff5e]/g, c => String.fromCharCode
 // plain gives one form to the spellings of a name that differ in spaces, width or case.
 const plain = name => narrow(name.trim().replace(/\s+/g, ' ')).toLowerCase();
 
-// SIMPLIFIED maps a Traditional Chinese character to its Simplified form.
-// The pairs are TSCharacters.txt of OpenCC, under the Apache License 2.0.
+// SIMPLIFIED: Traditional to Simplified Chinese, from TSCharacters.txt of OpenCC, Apache License 2.0.
 const SIMPLIFIED = new Map(('㑯㑔㑳㑇㑶㐹㓨刾㗲𠵾㘚㘎㜄㚯㜏㛣㜢𡞱㠏㟆㠣𫵷㥮㤘㩜㨫㩳㧐㩵擜㺏𤠋䁪𥇢䁻䀥䃮鿎䊷䌶䋙䌺䋚䌻䋹䌿䋻䌾䍦䍠䎱䎬䓣𬜯䙡䙌䜀䜧䝼䞍䡵𫟦䥇䦂䥑鿏䥕𬭯䥱䥾䦛䦶䦟䦷䧢𨸟䮄𫠊䯀䯅䰾鲃䱷䲣䱽䲝䲁鳚䲘鳤䴉鹮丟丢並并乾干亂乱亙亘亞亚佇伫佈布佔占併并來来侖仑侶侣侷局俁俣係系俔伣俠侠俥伡俬私倀伥倆俩倈俫倉仓個个們们倖幸倫伦倲㑈偉伟偑㐽側侧偵侦偽伪傌㐷傑杰傖伧傘伞備备傢家傭佣傯偬傳传傴伛債债傷伤傾倾僂偻僅仅僉佥僑侨僕仆僞伪僤𫢸僥侥僨偾僱雇價价儀仪儁俊儂侬億亿儈侩儉俭儎傤儐傧儔俦儕侪儘尽償偿優优儲储儷俪儸㑩儺傩儻傥儼俨兇凶兌兑兒儿兗兖內内兩两冊册冑胄冪幂凈净凍冻凜凛凱凯別别刪删剄刭則则剋克剎刹剗刬剛刚剝剥剮剐剴剀創创剷铲劃划劄札劇剧劉刘劊刽劌刿劍剑劏㓥劑剂劚㔉勁劲動动務务勛勋勝胜勞劳勢势勣𪟝勩勚勱劢勳勋勵励勸劝勻匀匭匦匯汇匱匮區区協协卹恤卻却卽即厙厍厠厕厤历厭厌厲厉厴厣參参叄叁叢丛吒咤吳吴吶呐呂吕咼呙員员唄呗唸念問问啓启啞哑啟启啢唡喎㖞喚唤喪丧喫吃喬乔單单喲哟嗆呛嗇啬嗊唝嗎吗嗚呜嗩唢嗰𠮶嗶哔嘆叹嘍喽嘓啯嘔呕嘖啧嘗尝嘜唛嘩哗嘮唠嘯啸嘰叽嘵哓嘸呒嘽啴噁恶噓嘘噚㖊噝咝噠哒噥哝噦哕噯嗳噲哙噴喷噸吨噹当嚀咛嚇吓嚌哜嚐尝嚕噜嚙啮嚥咽嚦呖嚧𠰷嚨咙嚮向嚲亸嚳喾嚴严嚶嘤囀啭囁嗫囂嚣囅冁囈呓囉啰囌苏囑嘱囪囱圇囵國国圍围園园圓圆圖图團团垻坝埡垭埨𫭢埰采執执堅坚堊垩堖垴堝埚堯尧報报場场塊块塋茔塏垲塒埘塗涂塚冢塢坞塤埙塵尘塸𫭟塹堑塿𪣻墊垫墜坠墠𫮃墮堕墰坛墳坟墶垯墻墙墾垦壇坛壋垱壎埙壓压壗𡋤壘垒壙圹壚垆壜坛壞坏壟垄壠垅壢坜壩坝壪塆壯壮壺壶壼壸壽寿夠够夢梦夥伙夾夹奐奂奧奥奩奁奪夺奬奖奮奋奼姹妝妆姍姗姦奸娙𫰛娛娱婁娄婦妇婭娅媧娲媯妫媰㛀媼媪媽妈嫋袅嫗妪嫵妩嫺娴嫻娴嫿婳嬀妫嬃媭嬈娆嬋婵嬌娇嬙嫱嬡嫒嬤嬷嬪嫔嬰婴嬸婶孃娘孋㛤孌娈孫孙學学孻𡥧孿孪宮宫寀采寢寝實实寧宁審审寫写寬宽寵宠寶宝將将專专尋寻對对導导尷尴屆届屍尸屓屃屜屉屢屡層层屨屦屬属岡冈峯峰峴岘島岛峽峡崍崃崑昆崗岗崙仑崢峥崬岽嵐岚嵗岁嵽𫶇嵾㟥嶁嵝嶄崭嶇岖嶔嵚嶗崂嶠峤嶢峣嶧峄嶨峃嶮崄嶸嵘嶺岭嶼屿嶽岳巋岿巒峦巔巅巖岩巘𪩘巰巯巹卺帥帅師师帳帐帶带幀帧幃帏幓㡎幗帼幘帻幟帜幣币幫帮幬帱幷并幹干幾几庫库廁厕廂厢廄厩廈厦廎庼廕荫廚厨廝厮廞𫷷廟庙廠厂廡庑廢废廣广廩廪廬庐廳厅弒弑弔吊弳弪張张強强彄𫸩彆别彈弹彌弥彎弯彔录彙汇彠彟彥彦彫雕彲彨彿佛後后徑径從从徠徕復复徵征徹彻恆恒恥耻悅悦悞悮悵怅悶闷悽凄惡恶惱恼惲恽惻恻愛爱愜惬愨悫愴怆愷恺愾忾慄栗態态慍愠慘惨慚惭慟恸慣惯慤悫慪怄慫怂慮虑慳悭慶庆慺㥪慼戚慾欲憂忧憊惫憐怜憑凭憒愦憖慭憚惮憤愤憫悯憮怃憲宪憶忆懇恳應应懌怿懍懔懞蒙懟怼懣懑懤㤽懨恹懲惩懶懒懷怀懸悬懺忏懼惧懾慑戀恋戇戆戔戋戧戗戩戬戰战戱戯戲戏戶户扞捍拋抛拚拼挩捝挱挲挾挟捨舍捫扪捱挨捲卷掃扫掄抡掆㧏掗挜掙挣掛挂採采揀拣揚扬換换揮挥揯搄損损搖摇搗捣搧扇搵揾搶抢摑掴摜掼摟搂摯挚摳抠摶抟摺折摻掺撈捞撏挦撐撑撓挠撝㧑撟挢撣掸撥拨撫抚撲扑撳揿撻挞撾挝撿捡擁拥擄掳擇择擊击擋挡擓㧟擔担據据擠挤擡抬擣捣擬拟擯摈擰拧擱搁擲掷擴扩擷撷擺摆擻擞擼撸擽㧰擾扰攄摅攆撵攏拢攔拦攖撄攙搀攛撺攜携攝摄攢攒攣挛攤摊攪搅攬揽敎教敓敚敗败敘叙敵敌數数斂敛斃毙斆敩斕斓斬斩斷断於于旂旗旣既昇升時时晉晋晛𬀪晝昼暈晕暉晖暐𬀩暘旸暢畅暫暂曄晔曆历曇昙曉晓曏向曖暧曠旷曥𣆐曨昽曬晒書书會会朥𦛨朧胧朮术東东枴拐柵栅柺拐査查桱𣐕桿杆梔栀梘枧梜𬂩條条梟枭梲棁棄弃棊棋棖枨棗枣棟栋棡㭎棧栈棲栖棶梾椏桠椲㭏楊杨楓枫楨桢業业極极榘矩榦干榪杩榮荣榲榅榿桤構构槍枪槓杠槤梿槧椠槨椁槮椮槳桨槶椢槼椝樁桩樂乐樅枞樑梁樓楼標标樞枢樢㭤樣样樧榝樫㭴樳桪樸朴樹树樺桦樿椫橈桡橋桥機机橢椭橫横橯𣓿檁檩檉柽檔档檜桧檟槚檢检檣樯檮梼檯台檳槟檸柠檻槛櫃柜櫍𬃊櫓橹櫚榈櫛栉櫝椟櫞橼櫟栎櫥橱櫧槠櫨栌櫪枥櫫橥櫬榇櫱蘖櫳栊櫸榉櫻樱欄栏欅榉權权欏椤欒栾欓𣗋欖榄欞棂欽钦歎叹歐欧歟欤歡欢歲岁歷历歸归歿殁殘残殞殒殤殇殨㱮殫殚殭僵殮殓殯殡殰㱩殲歼殺杀殻壳殼壳毀毁毆殴毿毵氂牦氈毡氌氇氣气氫氢氬氩氳氲氾泛汎泛汙污決决沒没沖冲況况泝溯洩泄洶汹浹浃浿𬇙涇泾涗涚涼凉淒凄淚泪淥渌淨净淩凌淪沦淵渊淶涞淺浅渙涣減减渢沨渦涡測测渾浑湊凑湋𣲗湞浈湧涌湯汤溈沩準准溝沟溫温溮浉溳涢溼湿滄沧滅灭滌涤滎荥滙汇滬沪滯滞滲渗滷卤滸浒滻浐滾滚滿满漁渔漊溇漍𬇹漚沤漢汉漣涟漬渍漲涨漵溆漸渐漿浆潁颍潑泼潔洁潕𣲘潙沩潚㴋潛潜潤润潯浔潰溃潷滗潿涠澀涩澆浇澇涝澐沄澗涧澠渑澤泽澦滪澩泶澫𬇕澮浍澱淀澾㳠濁浊濃浓濄㳡濆𣸣濕湿濘泞濚溁濛蒙濜浕濟济濤涛濧㳔濫滥濰潍濱滨濺溅濼泺濾滤瀂澛瀅滢瀆渎瀇㲿瀉泻瀋沈瀏浏瀕濒瀘泸瀝沥瀟潇瀠潆瀦潴瀧泷瀨濑瀰弥瀲潋瀾澜灃沣灄滠灑洒灒𪷽灕漓灘滩灙𣺼灝灏灡㳕灣湾灤滦灧滟灩滟災灾為为烏乌烴烃無无煉炼煒炜煙烟煢茕煥焕煩烦煬炀煱㶽熅煴熒荧熗炝熰𬉼熱热熲颎熾炽燀𬊤燁烨燈灯燉炖燒烧燖𬊈燙烫燜焖營营燦灿燬毁燭烛燴烩燶㶶燻熏燼烬燾焘爍烁爐炉爛烂爭争爲为爺爷爾尔牀床牆墙牘牍牴抵牽牵犖荦犛牦犢犊犧牺狀状狹狭狽狈猙狰猶犹猻狲獁犸獃呆獄狱獅狮獎奖獨独獪狯獫猃獮狝獰狞獱㺍獲获獵猎獷犷獸兽獺獭獻献獼猕玀猡現现琱雕琺珐琿珲瑋玮瑒玚瑣琐瑤瑶瑩莹瑪玛瑲玱璉琏璊𫞩璕𬍤璗𬍡璡琎璣玑璦瑷璫珰璯㻅環环璵玙璸瑸璽玺璿璇瓅𬍛瓊琼瓏珑瓔璎瓚瓒瓛𤩽甌瓯甕瓮產产産产畝亩畢毕畫画異异畵画當当疇畴疊叠痙痉痠酸痾疴瘂痖瘋疯瘍疡瘓痪瘞瘗瘡疮瘧疟瘮瘆瘲疭瘺瘘瘻瘘療疗癆痨癇痫癉瘅癒愈癘疠癟瘪癡痴癢痒癤疖癥症癧疬癩癞癬癣癭瘿癮瘾癰痈癱瘫癲癫發发皁皂皚皑皰疱皸皲皺皱盃杯盜盗盞盏盡尽監监盤盘盧卢盪荡眞真眥眦眾众睍𪾢睏困睜睁睞睐瞘眍瞜䁖瞞瞒瞶瞆瞼睑矇蒙矓眬矚瞩矯矫硃朱硜硁硤硖硨砗硯砚碕埼碩硕碭砀碸砜確确碼码碽䂵磑硙磚砖磠硵磣碜磧碛磯矶磽硗磾䃅礄硚礎础礐𬒈礙碍礦矿礪砺礫砾礬矾礱砻祕秘祿禄禍祸禎祯禕祎禡祃禦御禪禅禮礼禰祢禱祷禿秃秈籼稅税稈秆稏䅉稜棱稟禀種种稱称穀谷穇䅟穌稣積积穎颖穠秾穡穑穢秽穩稳穫获穭穞窩窝窪洼窮穷窯窑窵窎窶窭窺窥竄窜竅窍竇窦竈灶竊窃竪竖競竞筆笔筍笋筧笕筴䇲箇个箋笺箏筝箚札節节範范築筑篋箧篔筼篠筿篢𬕂篤笃篩筛篳筚篸𥮾簀箦簍篓簑蓑簞箪簡简簣篑簫箫簹筜簽签簾帘籃篮籅𥫣籌筹籔䉤籙箓籛篯籜箨籟籁籠笼籤签籩笾籪簖籬篱籮箩籲吁粵粤糉粽糝糁糞粪糧粮糰团糲粝糴籴糶粜糹纟糾纠紀纪紂纣紃𬘓約约紅红紆纡紇纥紈纨紉纫紋纹納纳紐纽紓纾純纯紕纰紖纼紗纱紘纮紙纸級级紛纷紜纭紝纴紞𬘘紡纺紬䌷紮扎細细紱绂紲绁紳绅紵纻紹绍紺绀紼绋紿绐絀绌終终絃弦組组絅䌹絆绊絎绗結结絕绝絛绦絝绔絞绞絡络絢绚給给絨绒絪𬘡絰绖統统絲丝絳绛絶绝絹绢絺𫄨綁绑綃绡綄𬘫綆绠綈绨綉绣綌绤綎𬘩綏绥綐䌼綑捆經经綖𫄧綜综綝𬘭綞缍綠绿綡𫟅綢绸綣绻綧𬘯綪𬘬綫线綬绶維维綯绹綰绾綱纲網网綳绷綴缀綵彩綸纶綹绺綺绮綻绽綽绰綾绫綿绵緄绲緇缁緊紧緋绯緑绿緒绪緓绬緔绱緗缃緘缄緙缂線线緝缉緞缎締缔緡缗緣缘緦缌編编緩缓緬缅緯纬緱缑緲缈練练緶缏緹缇緻致緼缊縈萦縉缙縊缢縋缒縐绉縑缣縕缊縗缞縛缚縝缜縞缟縟缛縣县縧绦縫缝縭缡縮缩縯𬙂縱纵縲缧縳䌸縴纤縵缦縶絷縷缕縹缥總总績绩繃绷繅缫繆缪繒缯織织繕缮繚缭繞绕繡绣繢缋繩绳繪绘繫系繭茧繮缰繯缳繰缲繳缴繶𫄷繸䍁繹绎繻𦈡繼继繽缤繾缱繿䍀纁𫄸纆𬙊纇颣纈缬纊纩續续纍累纏缠纓缨纔才纕𬙋纖纤纘缵纜缆缽钵罃䓨罈坛罌罂罎坛罰罚罵骂罷罢羅罗羆罴羈羁羋芈羣群羥羟羨羡義义羶膻習习翫玩翬翚翹翘翽翙耬耧耮耢聖圣聞闻聯联聰聪聲声聳耸聵聩聶聂職职聹聍聽听聾聋肅肃脅胁脈脉脛胫脣唇脩修脫脱脹胀腎肾腖胨腡脶腦脑腫肿腳脚腸肠膃腽膕腘膚肤膞䏝膠胶膢𦝼膩腻膽胆膾脍膿脓臉脸臍脐臏膑臘腊臚胪臟脏臠脔臢臜臥卧臨临臺台與与興兴舉举舊旧舖铺舘馆艙舱艤舣艦舰艫舻艱艰艷艳芻刍苧苎茲兹荊荆莊庄莖茎莢荚莧苋華华菴庵菸烟萇苌萊莱萬万萴荝萵莴葉叶葒荭葤荮葦苇葯药葷荤蒍𫇭蒐搜蒓莼蒔莳蒕蒀蒞莅蒼苍蓀荪蓆席蓋盖蓮莲蓯苁蓴莼蓽荜蔄𬜬蔔卜蔘参蔞蒌蔣蒋蔥葱蔦茑蔭荫蔯𫈟蔿𫇭蕁荨蕆蒇蕎荞蕒荬蕓芸蕕莸蕘荛蕢蒉蕩荡蕪芜蕭萧蕷蓣薀蕰薈荟薊蓟薌芗薑姜薔蔷薘荙薟莶薦荐薩萨薳䓕薴苧薵䓓薹苔薺荠藍蓝藎荩藝艺藥药藪薮藭䓖藴蕴藶苈藹蔼藺蔺蘀萚蘄蕲蘆芦蘇苏蘊蕴蘋苹蘚藓蘞蔹蘟𦻕蘢茏蘭兰蘺蓠蘿萝虆蔂虉𬟁處处虛虚虜虏號号虧亏虯虬蛺蛱蛻蜕蜆蚬蝀𬟽蝕蚀蝟猬蝦虾蝨虱蝸蜗螄蛳螞蚂螢萤螮䗖螻蝼螿螀蟄蛰蟈蝈蟎螨蟣虮蟬蝉蟯蛲蟲虫蟳𫊻蟶蛏蟻蚁蠁蚃蠅蝇蠆虿蠍蝎蠐蛴蠑蝾蠔蚝蠟蜡蠣蛎蠨蟏蠱蛊蠶蚕蠻蛮衆众衊蔑術术衕同衚胡衛卫衝冲袞衮袷夹裊袅裏里補补裝装裡里製制複复褌裈褘袆褲裤褳裢褸褛褻亵襀𫌀襇裥襉裥襏袯襖袄襝裣襠裆襤褴襪袜襬摆襯衬襲袭襴襕覈核見见覎觃規规覓觅視视覘觇覡觋覥觍覦觎親亲覬觊覯觏覲觐覷觑覺觉覽览覿觌觀观觴觞觶觯觸触訁讠訂订訃讣計计訊讯訌讧討讨訏𬣙訐讦訒讱訓训訕讪訖讫託托記记訛讹訝讶訟讼訢䜣訣诀訥讷訩讻訪访設设許许訴诉訶诃診诊註注証证詀𧮪詁诂詆诋詎讵詐诈詒诒詔诏評评詖诐詗诇詘诎詛诅詝𬣞詞词詠咏詡诩詢询詣诣試试詩诗詪𬣳詫诧詬诟詭诡詮诠詰诘話话該该詳详詵诜詷𫍣詼诙詿诖誄诔誅诛誆诓誇夸誌志認认誑诳誒诶誕诞誘诱誚诮語语誠诚誡诫誣诬誤误誥诰誦诵誨诲說说説说誰谁課课誶谇誹诽誼谊誾訚調调諂谄諄谆談谈諉诿請请諍诤諏诹諑诼諒谅諓𬣡論论諗谂諛谀諜谍諝谞諞谝諟𬤊諡谥諢诨諤谔諦谛諧谐諫谏諭谕諮咨諱讳諲𬤇諳谙諴𫍯諶谌諷讽諸诸諺谚諼谖諾诺謀谋謁谒謂谓謄誊謅诌謊谎謎谜謏𫍲謐谧謔谑謖谡謗谤謙谦謚谥講讲謝谢謠谣謡谣謨谟謫谪謬谬謭谫謳讴謹谨謾谩譁哗證证譎谲譏讥譓𬤝譖谮識识譙谯譚谭譜谱譞𫍽譟噪譫谵譭毁譯译議议譴谴護护譸诪譽誉譾谫讀读讅谉變变讋詟讌䜩讎雠讒谗讓让讕谰讖谶讚赞讜谠讞谳谿溪豈岂豎竖豐丰豔艳豬猪豶豮貍狸貓猫貙䝙貝贝貞贞貟贠負负財财貢贡貧贫貨货販贩貪贪貫贯責责貯贮貰贳貲赀貳贰貴贵貶贬買买貸贷貺贶費费貼贴貽贻貿贸賀贺賁贲賂赂賃赁賄贿賅赅資资賈贾賊贼賑赈賒赊賓宾賕赇賙赒賚赉賜赐賞赏賠赔賡赓賢贤賣卖賤贱賦赋賧赕質质賫赍賬账賭赌賰䞐賴赖賵赗賺赚賻赙購购賽赛賾赜贄贽贅赘贇赟贈赠贊赞贋赝贍赡贏赢贐赆贓赃贔赑贖赎贗赝贛赣贜赃赬赪趕赶趙赵趨趋趲趱跡迹踐践踰逾踴踊蹌跄蹕跸蹟迹蹠跖蹣蹒蹤踪蹺跷躂跶躉趸躊踌躋跻躍跃躎䟢躑踯躒跞躓踬躕蹰躚跹躡蹑躥蹿躦躜躪躏軀躯車车軋轧軌轨軍军軏𫐄軑轪軒轩軔轫軛轭軝𬨂軟软軤轷軫轸軲轱軸轴軹轵軺轺軻轲軼轶軾轼較较輄𨐈輅辂輇辁輈辀載载輊轾輋𪨶輒辄輓挽輔辅輕轻輗𫐐輛辆輜辎輝辉輞辋輟辍輥辊輦辇輩辈輪轮輬辌輮𫐓輯辑輳辏輶𬨎輸输輻辐輼辒輾辗輿舆轀辒轂毂轄辖轅辕轆辘轉转轍辙轎轿轔辚轟轰轡辔轢轹轤轳辦办辭辞辮辫辯辩農农迴回逕径這这連连週周進进遊游運运過过達达違违遙遥遜逊遞递遠远遡溯適适遲迟遶绕遷迁選选遺遗遼辽邁迈還还邇迩邊边邏逻邐逦郟郏郵邮鄆郓鄉乡鄒邹鄔邬鄖郧鄧邓鄩𬩽鄭郑鄰邻鄲郸鄳𫑡鄴邺鄶郐鄺邝酇酂酈郦醃腌醖酝醜丑醞酝醟蒏醣糖醫医醬酱醱酦醲𬪩釀酿釁衅釃酾釅酽釋释釐厘釒钅釓钆釔钇釕钌釗钊釘钉釙钋針针釣钓釤钐釦扣釧钏釩钒釴𬬩釵钗釷钍釹钕釺钎釾䥺釿𬬱鈀钯鈁钫鈃钘鈄钭鈅钥鈇𫓧鈈钚鈉钠鈍钝鈎钩鈐钤鈑钣鈒钑鈔钞鈕钮鈞钧鈡钟鈣钙鈥钬鈦钛鈧钪鈮铌鈰铈鈳钶鈴铃鈷钴鈸钹鈹铍鈺钰鈽钸鈾铀鈿钿鉀钾鉅巨鉆钻鉈铊鉉铉鉊𬬿鉋铇鉍铋鉑铂鉕钷鉗钳鉚铆鉛铅鉝𫟷鉞钺鉢钵鉤钩鉥𬬸鉦钲鉧𬭁鉬钼鉭钽鉮𬬹鉳锫鉶铏鉷𫟹鉸铰鉺铒鉻铬鉿铪銀银銃铳銅铜銈𫓯銍铚銑铣銓铨銖铢銘铭銚铫銛铦銜衔銠铑銣铷銥铱銦铟銨铵銩铥銪铕銫铯銬铐銱铞銳锐銶𨱇銷销銹锈銻锑銼锉鋁铝鋃锒鋅锌鋇钡鋌铤鋏铗鋐𬭎鋒锋鋗𫓶鋙铻鋝锊鋟锓鋣铘鋤锄鋥锃鋦锔鋨锇鋩铓鋪铺鋭锐鋮铖鋯锆鋰锂鋱铽鋶锍鋸锯鋹𬬮鋼钢錀𬬭錁锞錄录錆锖錇锫錈锩錏铔錐锥錒锕錕锟錘锤錙锱錚铮錛锛錞𬭚錟锬錠锭錡锜錢钱錤𫓹錦锦錨锚錩锠錫锡錮锢錯错録录錳锰錶表錸铼錼镎鍀锝鍁锨鍃锪鍅钫鍆钔鍇锴鍈锳鍊炼鍋锅鍍镀鍔锷鍘铡鍚钖鍛锻鍠锽鍤锸鍥锲鍩锘鍬锹鍭𬭤鍰锾鍵键鍶锶鍺锗鍼针鍾钟鎂镁鎄锿鎇镅鎊镑鎌镰鎓𬭩鎔镕鎖锁鎘镉鎚锤鎛镈鎝𨱏鎡镃鎢钨鎣蓥鎦镏鎧铠鎩铩鎪锼鎬镐鎭镇鎮镇鎰镒鎲镋鎳镍鎵镓鎶鿔鎸镌鎿镎鏃镞鏇旋鏈链鏌镆鏍镙鏏𬭬鏐镠鏑镝鏗铿鏘锵鏜镗鏝镘鏞镛鏟铲鏡镜鏢镖鏤镂鏨錾鏰镚鏵铧鏷镤鏹镪鏺䥽鏻𬭸鏽锈鐃铙鐄𨱑鐇𫔍鐋铴鐍𫔎鐏𨱔鐐镣鐒铹鐓镦鐔镡鐘钟鐙镫鐝镢鐠镨鐥䦅鐦锎鐧锏鐨镄鐩𬭼鐫镌鐮镰鐯䦃鐲镯鐳镭鐵铁鐶镮鐸铎鐺铛鐽𫟼鐿镱鑄铸鑊镬鑌镔鑑鉴鑒鉴鑔镲鑕锧鑞镴鑠铄鑣镳鑥镥鑪𬬻鑭镧鑰钥鑱镵鑲镶鑷镊鑹镩鑼锣鑽钻鑾銮鑿凿钁镢钂镋長长門门閂闩閃闪閆闫閈闬閉闭開开閌闶閎闳閏闰閑闲閒闲間间閔闵閘闸閡阂閣阁閤合閥阀閨闺閩闽閫阃閬阆閭闾閱阅閲阅閶阊閹阉閻阎閼阏閽阍閾阈閿阌闃阒闆板闇暗闈闱闉𬮱闊阔闋阕闌阑闍阇闐阗闑𫔶闒阘闓闿闔阖闕阙闖闯關关闞阚闠阓闡阐闢辟闤阛闥闼陘陉陝陕陞升陣阵陰阴陳陈陸陆陽阳隉陧隊队階阶隑𬮿隕陨際际隤𬯎隨随險险隮𬯀隯陦隱隐隴陇隸隶隻只雋隽雖虽雙双雛雏雜杂雞鸡離离難难雲云電电霑沾霢霡霧雾霽霁靂雳靄霭靆叇靈灵靉叆靚靓靜静靝靔靦腼靨靥鞏巩鞝绱鞦秋鞽鞒韁缰韃鞑韆千韉鞯韋韦韌韧韍韨韓韩韙韪韜韬韝鞲韞韫韻韵響响頁页頂顶頃顷項项順顺頇顸須须頊顼頌颂頍𫠆頎颀頏颃預预頑顽頒颁頓顿頔𬱖頗颇領领頜颌頠𬱟頡颉頤颐頦颏頫𫖯頭头頮颒頰颊頲颋頴颕頵𫖳頷颔頸颈頹颓頻频頽颓顆颗題题額额顎颚顏颜顒颙顓颛顔颜顗𫖮願愿顙颡顛颠類类顢颟顥颢顧顾顫颤顬颥顯显顰颦顱颅顳颞顴颧風风颭飐颮飑颯飒颱台颳刮颶飓颸飔颺飏颻飖颼飕飀飗飄飘飆飙飈飚飛飞飠饣飢饥飣饤飥饦飩饨飪饪飫饫飭饬飯饭飱飧飲饮飴饴飼饲飽饱飾饰飿饳餃饺餄饸餅饼餈糍餉饷養养餌饵餎饹餏饻餑饽餒馁餓饿餕馂餖饾餗𫗧餘余餚肴餛馄餜馃餞饯餡馅館馆餬糊餱糇餳饧餵喂餶馉餷馇餸𩠌餺馎餼饩餾馏餿馊饁馌饃馍饅馒饈馐饉馑饊馓饋馈饌馔饑饥饒饶饗飨饘𫗴饜餍饞馋饢馕馬马馭驭馮冯馱驮馳驰馴驯馹驲馼𫘜駁驳駃𫘝駉𬳶駐驻駑驽駒驹駓𬳵駔驵駕驾駘骀駙驸駛驶駝驼駟驷駡骂駢骈駪𬳽駭骇駰骃駱骆駸骎駼𬳿駿骏騁骋騂骍騄𫘧騅骓騊𫘦騌骔騍骒騎骑騏骐騑𬴂騖骛騙骗騞𬴃騠𫘨騤骙騧䯄騫骞騭骘騮骝騰腾騱𫘬騵𫘪騶驺騷骚騸骟騾骡驀蓦驁骜驂骖驃骠驄骢驅驱驊骅驌骕驍骁驎𬴊驏骣驕骄驗验驚惊驛驿驟骤驢驴驤骧驥骥驦骦驪骊驫骉骯肮髏髅髒脏體体髕髌髖髋髮发鬆松鬍胡鬚须鬢鬓鬥斗鬧闹鬨哄鬩阋鬮阄鬱郁鬹鬶魎魉魘魇魚鱼魛鱽魟𫚉魢鱾魨鲀魯鲁魴鲂魷鱿魺鲄鮀𬶍鮁鲅鮃鲆鮆𫚖鮈𬶋鮊鲌鮋鲉鮍鲏鮎鲇鮐鲐鮑鲍鮒鲋鮓鲊鮚鲒鮜鲘鮝鲞鮞鲕鮟𩽾鮠𬶏鮡𬶐鮣䲟鮦鲖鮪鲔鮫鲛鮭鲑鮮鲜鮳鲓鮶鲪鮸𩾃鮺鲝鯀鲧鯁鲠鯇鲩鯉鲤鯊鲨鯒鲬鯔鲻鯕鲯鯖鲭鯗鲞鯛鲷鯝鲴鯡鲱鯢鲵鯤鲲鯧鲳鯨鲸鯪鲮鯫鲰鯰鲶鯴鲺鯷鳀鯻𬶟鯽鲫鯿鳊鰁鳈鰂鲗鰃鳂鰆䲠鰈鲽鰉鳇鰊𬶠鰌䲡鰍鳅鰏鲾鰐鳄鰒鳆鰓鳃鰛鳁鰜鳒鰟鳑鰠鳋鰣鲥鰤𫚕鰥鳏鰧䲢鰨鳎鰩鳐鰭鳍鰮鳁鰱鲢鰲鳌鰳鳓鰵鳘鰶𬶭鰷鲦鰹鲣鰺鲹鰻鳗鰼鳛鰾鳔鱀𬶨鱂鳉鱅鳙鱇𩾌鱈鳕鱉鳖鱒鳟鱔鳝鱖鳜鱗鳞鱘鲟鱚𬶮鱝鲼鱟鲎鱠鲙鱣鳣鱤鳡鱧鳢鱨鲿鱭鲚鱯鳠鱲𫚭鱷鳄鱸鲈鱺鲡鳥鸟鳧凫鳩鸠鳬凫鳲鸤鳳凤鳴鸣鳶鸢鳾䴓鴆鸩鴇鸨鴉鸦鴒鸰鴕鸵鴛鸳鴝鸲鴞鸮鴟鸱鴣鸪鴦鸯鴨鸭鴯鸸鴰鸹鴴鸻鴷䴕鴻鸿鴿鸽鵁䴔鵂鸺鵃鸼鵏𬷕鵐鹀鵑鹃鵒鹆鵓鹁鵜鹈鵝鹅鵟𫛭鵠鹄鵡鹉鵪鹌鵬鹏鵮鹐鵯鹎鵰雕鵲鹊鵷鹓鵾鹍鶄䴖鶇鸫鶉鹑鶊鹒鶓鹋鶖鹙鶘鹕鶚鹗鶠𬸘鶡鹖鶥鹛鶩鹜鶪䴗鶬鸧鶯莺鶱𬸣鶲鹟鶴鹤鶹鹠鶺鹡鶻鹘鶼鹣鶿鹚鷀鹚鷁鹢鷂鹞鷄鸡鷉䴘鷊鹝鷓鹧鷖鹥鷗鸥鷙鸷鷚鹨鷟𬸦鷥鸶鷦鹪鷫鹔鷭𬸪鷯鹩鷲鹫鷳鹇鷴鹇鷸鹬鷹鹰鷺鹭鷽鸴鸂㶉鸇鹯鸊䴙鸌鹱鸏鹲鸑𬸚鸕鸬鸘鹴鸚鹦鸛鹳鸝鹂鸞鸾鹵卤鹹咸鹺鹾鹼碱鹽盐麗丽麥麦麩麸麪面麫面麬𤿲麯曲麳𪎌麴曲麵面麼么麽么黃黄黌黉點点黨党黲黪黴霉黶黡黷黩黽黾黿鼋鼂鼌鼉鼍鼕冬鼴鼹齊齐齋斋齎赍齏齑齒齿齔龀齕龁齗龂齘𬹼齙龅齜龇齟龃齠龆齡龄齣出齦龈齧啮齪龊齬龉齮𬺈齯𫠜齲龋齶腭齷龌齼𬺓龍龙龎厐龐庞龑䶮龔龚龕龛龜龟鿁䜤鿓鿒𠁞𠀾𠗣㓆𡃕𠴛𡅏𠲥𡑍𫭼𡑭𡋗𡓾𡋀𡔖𡍣𡞵㛟𡠹㛿𡢃㛠𡮉𡭜𡮣𡭬𡳳𡳃𡻕岁𡾱㟜𢣚𢘝𢶫𢫞𢹿𢬦𣈶暅𣙎㭣𣞻𣘓𣠩𣞎𣠲𣑶𣯶毶𣾷㳢𤁣𣺽𤅶𣷷𤓩𤊰𤪺㻘𤫩㻏𤳸𤳄𥊝𥅿𥌃𥅘𥕥𥐰𥖅𥐯𥗽𬒗𥢢䅪𥸠𥮋𥼽𥹥𦘧𡳒𦣎𦟗𦪙䑽𧜗䘞𧜵䙊𧝞䘛𧟀𧝧𧩙䜥𧵳䞌𧶧䞎𨊰䢀𨊸䢁𨋢䢂𨤻𨤰𨦫䦀𨧀𬭊𨧜䦁𨨏𬭛𨭆𬭶𨭎𬭳𨯅䥿𩞯䭪𩠴𩠠𩣑䯃𩶘䲞𰻞𰻝').match(/../gu).map(pair => [...pair]));
 
 // searchable gives one form to the texts that a search holds equal.
@@ -679,13 +678,14 @@ function languageOf(code, title) {
 
 const EASTERN_NAME = /[\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af\u{20000}-\u{2fa1f}]/u;
 
-// authorsOf cuts line at & and 、. A comma cuts it between two EASTERN_NAMEs.
+// authorsOf cuts line at & and 、, and at a comma between two EASTERN_NAMEs.
 const authorsOf = line => line.split(/[&、]/).flatMap(part => {
   const names = part.split(/[,，]/).map(name => name.trim()).filter(Boolean);
   return names.every(name => EASTERN_NAME.test(name)) ? names : [part.trim()];
 }).filter(Boolean);
 
-// Names holds the values of one field. A value is a Map of its names, each with the books using it.
+// Names holds the values of one field. values maps a name to the Map of its value: every name of
+// that value, with the number of books using it.
 class Names {
   constructor(keyOf = plain) { this.keyOf = keyOf; this.values = new Map(); }
   value(name) {
@@ -735,7 +735,7 @@ const midnightAfter = at => (Math.floor(at / DAY) + 1) * DAY;
 const unescaped = (text = '') => text.replace(/\\([\\tnr])/g, (_, c) => ({ '\\': '\\', t: '\t', n: '\n', r: '\r' })[c]);
 const optional = text => text === undefined || text === '\\N' ? null : unescaped(text);
 
-// LEAST_SECONDS: shorter sittings are not counted.
+// LEAST_SECONDS is the length of the shortest sitting that counts.
 const LEAST_SECONDS = 60;
 const FINISHED_PERCENT = 99.5;
 
@@ -762,8 +762,8 @@ function latest(rows, idOf, editedOf) {
   return [...kept.values()];
 }
 
-// hoursOf shares seconds out among the 24 hours of a day, as stated or evenly. The seconds that
-// are over go to the longest hour stated, or to the hour of from.
+// hoursOf shares seconds out among the 24 hours of a day, as stated or evenly. hours gets what is
+// over at the longest hour stated, or at the hour of from.
 function hoursOf(stated, seconds, from, to) {
   const hours = new Array(24).fill(0), hourOf = moment => Math.min(23, Math.floor((moment - Math.floor(from / DAY) * DAY) / 3600));
   const isStated = sum(stated, ([, share]) => share) > 0;
@@ -784,12 +784,13 @@ function hoursOf(stated, seconds, from, to) {
 class Rows {
   constructor(text) { this.kinds = groupBy(text.split('\n').map(line => line.split('\t')), ([kind]) => kind); }
   all(kind) { return (this.kinds.get(kind) || []).map(([, ...fields]) => fields); }
-  // live drops the rows that are deleted. state is the place of that word.
+  // live keeps the rows with 'live' in the field at state.
   live(kind, state = 2) { return latest(this.all(kind), f => f[0], f => f[1]).filter(f => f[state] === 'live'); }
 }
 
 // readRecord reads the books that have a title and one of covers, and what was read of them.
-// written is the day of the backup, and 0 for none.
+// written is the day of the backup, and 0 for none. restarts holds when each reading of a book
+// after the first one begins.
 function readRecord(text, covers, written = 0) {
   const rows = new Rows(text);
   const books = rows.all('b').map(([extent, key = '', title = '', author = '', , code = '', percent, , , location = '', finished, , , , kept, identifiedBy, , , , restarted = '']) => ({
@@ -798,7 +799,7 @@ function readRecord(text, covers, written = 0) {
     finished: finished === '1' || real(percent) >= FINISHED_PERCENT,
     kept: kept === '1',
     certainty: CERTAINTY[identifiedBy] ?? 0,
-    restarted: restarted.split(';').filter(Boolean).map(Number),
+    restarts: restarted.split(';').filter(Boolean).map(day => day * DAY),
     coverFile: 'covers/' + key.replace(/[^A-Za-z0-9]/g, '_') + '.jpg',
   }));
   const sittings = readSittings(rows, books);
@@ -842,8 +843,8 @@ function readRecord(text, covers, written = 0) {
 }
 const byLast = (a, b) => (b.last > a.last) - (b.last < a.last) || b.seconds - a.seconds;
 
-// readSittings finds the book of each sitting. Its seconds give way to timed or paged
-// when that is at least as long.
+// readSittings finds the book of each sitting. timed or paged takes the place of its seconds
+// when at least as long.
 function readSittings(rows, books) {
   const byExtent = new Map(), byKey = new Map();
   for (const book of books) {
@@ -872,7 +873,7 @@ function readSittings(rows, books) {
 // that a paper copy joins. paperBooks holds each book by the time it was added.
 function addPaperBooks(rows, books, sittings) {
   const paperBooks = new Map(), readings = groupBy(rows.live('q'), f => f[3]);
-  for (const [added, , , pageCount, title, author, code, cover, marked, restarts, copyOf] of rows.live('p')) {
+  for (const [added, , , pageCount, title, author, code, cover, marked, restarted, copyOf] of rows.live('p')) {
     const pages = integer(pageCount);
     const twin = books.find(book => copyOf && book.key === copyOf && book.extent && isBook(book));
     const onKindle = twin ? sittings.filter(sitting => sitting.book === twin) : [];
@@ -881,8 +882,8 @@ function addPaperBooks(rows, books, sittings) {
       .filter(({ from, to }) => to > from).sort((a, b) => a.from - b.from || a.to - b.to);
 
     // current drops the sittings before the last restart. percent and finished follow from the rest.
-    const restarted = unescaped(restarts).split(';').filter(Boolean).map(momentOf);
-    const paperStart = greatest(restarted), kindleStart = greatest((twin?.restarted || []).map(day => day * DAY));
+    const paperStarts = unescaped(restarted).split(';').filter(Boolean).map(momentOf), kindleStarts = twin ? twin.restarts : [];
+    const [paperStart, kindleStart] = [paperStarts, kindleStarts].map(greatest), restarts = [...paperStarts, ...kindleStarts].sort((a, b) => a - b);
     const current = list => list.filter(({ from }) => from >= Math.max(paperStart, kindleStart));
     const reading = current(onPaper), beside = current(onKindle);
     const finished = reading.some(({ last }) => pages && last / pages * 100 >= FINISHED_PERCENT)
@@ -894,11 +895,11 @@ function addPaperBooks(rows, books, sittings) {
       const closed = list => greatest(list.map(({ to }) => to));
       if (closed(reading) > closed(beside)) twin.percent = percent;
       else if (!beside.length && paperStart > kindleStart) twin.percent = 0;
-      twin.finished = finished;
+      Object.assign(twin, { finished, restarts });
     } else {
       book = {
         extent: -momentOf(added), key: paperKey(added), title: unescaped(title), author: unescaped(author), code: unescaped(code), location: '',
-        percent, finished, kept: true, certainty: 0, coverFile: 'covers/' + baseName(unescaped(cover)),
+        percent, finished, restarts, kept: true, certainty: 0, coverFile: 'covers/' + baseName(unescaped(cover)),
       };
       books.push(book);
     }
@@ -923,11 +924,11 @@ const paperKey = added => 'paper-' + added.replace(/\W/g, '');
 // highlight and those of the notes on it, and loose the days of the notes on none.
 function addMarks(rows, listed, books, paperBooks) {
   const marks = rows.all('a').filter(f => PASSAGES.has(f[2]) && f[4] !== 'retired').map(f => ({
-    extent: integer(f[0]), title: f[1], kind: f[2], at: f[3], start: integer(f[5], -1), end: integer(f[6], -1), location: integer(f[7], -1), colour: f[9] || '', text: f[10] || '', notes: [],
+    extent: integer(f[0]), title: f[1], kind: f[2], at: f[3], start: integer(f[5], -1), end: integer(f[6], -1), location: integer(f[7], -1), page: unescaped(f[8]), colour: f[9] || '', text: f[10] || '', notes: [],
   }));
-  for (const [made, , , added, , words] of rows.live('h')) {
+  for (const [made, , , added, page, words] of rows.live('h')) {
     const book = paperBooks.get(added);
-    if (book) marks.push({ extent: book.extent, title: book.title, kind: 'highlight', at: made, start: -1, end: -1, location: -1, colour: '', text: unescaped(words), notes: [] });
+    if (book) marks.push({ extent: book.extent, title: book.title, kind: 'highlight', at: made, start: -1, end: -1, location: -1, page: unescaped(page), colour: '', text: unescaped(words), notes: [] });
   }
 
   const idOf = (at, kind, title, location, start) => [at, kind, title, location, location < 0 ? start : -1].join('\n');
@@ -982,7 +983,7 @@ function addNames(rows, listed) {
     if (!tagsByType.has(value)) tagsByType.set(value, new Names(isLanguage(type) ? tag => codeOf(tag) || plain(tag) : plain));
     return tagsByType.get(value);
   };
-  // links go from the last edited to the first: a name belongs to the last link that has it.
+  // links go from the last edited to the first, and the first with a name gets it.
   const links = latest(rows.all('l'), ([, field, type, first]) => [field, plain(type), plain(first)].join('\t'), f => f[0])
     .filter(f => optional(f[4])).sort((a, b) => a[0] < b[0] ? 1 : -1)
     .map(([, field, type, first, others]) => ({ field, type: optional(type) || '', names: [unescaped(first), ...optional(others).split('\n').filter(Boolean)] }));
@@ -1030,7 +1031,32 @@ function addNames(rows, listed) {
   }
 }
 
-// wholePercent rounds as the app does: a half goes to the even number.
+// NEAR_END is the share of a book that a complete reading gets to.
+const NEAR_END = 0.95;
+
+// readingOf gives the sittings of the latest reading of book, or, for one that is finished, of the
+// latest reading that got to NEAR_END.
+function readingOf(book) {
+  const starts = [-Infinity, ...book.restarts, Infinity], inOrder = [...book.sittings].sort((a, b) => a.to - b.to);
+  const readings = starts.slice(1).map((end, i) => inOrder.filter(({ from }) => from >= starts[i] && from < end)).filter(own => own.length);
+  const ended = readings.filter(own => own.some(({ progress }) => progress >= NEAR_END));
+  return (book.finished && ended.at(-1)) || readings.at(-1) || [];
+}
+
+// stopsOf lists where readingOf(book) stopped, in per cent: at the end of each day, or of each
+// sitting of a single day. percent never falls, and ends at 100 or at book.percent.
+function stopsOf(book) {
+  const sittings = readingOf(book), byDay = [...groupBy(sittings, ({ day }) => day).values()];
+  const stops = (byDay.length > 1 ? byDay : sittings.map(sitting => [sitting])).map(own => {
+    const { day, to } = own.at(-1), { progress } = own.filter(sitting => sitting.progress !== null).at(-1) || {};
+    return { day, at: to, percent: progress * 100 };
+  });
+  if (stops.length) stops.at(-1).percent = book.finished ? 100 : book.percent;
+  let least = 100;
+  return stops.reverse().filter(({ percent }) => percent >= 0).map(stop => ({ ...stop, percent: least = Math.min(least, stop.percent) })).reverse();
+}
+
+// wholePercent rounds a half to the even number.
 const wholePercent = percent => { const low = Math.floor(percent); return percent - low === 0.5 ? low + low % 2 : Math.round(percent); };
 
 // ---------- the time ----------
@@ -1160,8 +1186,8 @@ function booksOn(sittings) {
   return [...own.keys()].sort((a, b) => spent(b) - spent(a));
 }
 
-// lanesOf gives each day of a week its books in depth lanes. A book read on days in a row is one
-// run, { book, start, span }, that keeps its lane.
+// lanesOf gives each day of a week its books in depth lanes. run, { book, start, span }, is a book
+// read on days in a row, and keeps its lane.
 function lanesOf(week, depth) {
   const lanes = [];
   for (const [start, books] of week.entries()) {
@@ -1275,72 +1301,6 @@ function coloursOf(picture, count = 6) {
 
 // --- light and film ---
 
-// outOfFocus spreads every point of picture into a disc of radius. level is the
-// brightness of the result. dull is 0 for vivid colours and 1 for grey.
-function outOfFocus(picture, radius, level, random) {
-  const scale = 5, w = WIDTH / scale, h = HEIGHT / scale, r = Math.round(radius / scale);
-  const small = surface(w, h);
-  const zoom = Math.max(w / picture.width, h / picture.height) * 1.12;
-  const spareX = picture.width * zoom - w, spareY = picture.height * zoom - h;
-  small.drawImage(picture, -spareX * random(), -spareY * random(), picture.width * zoom, picture.height * zoom);
-  const image = small.getImageData(0, 0, w, h);
-  const sums = [0, 1, 2].map(() => new Float64Array(h * (w + 2 * r + 2)));
-  const row = w + 2 * r + 2;
-  for (let y = 0; y < h; y++) {
-    const total = [0, 0, 0];
-    for (let x = 0; x < row - 1; x++) {
-      const at = (y * w + between(0, x - r, w - 1)) * 4;
-      const light = [0, 1, 2].map(k => toLinear(image.data[at + k]));
-      const shine = 1 + 5 * Math.max(0, Math.max(...light) - 0.55);
-      for (let k = 0; k < 3; k++) sums[k][y * row + x + 1] = total[k] += light[k] * shine;
-    }
-  }
-  const reach = Array.from({ length: 2 * r + 1 }, (_, i) => Math.floor(Math.sqrt(r * r - (i - r) ** 2 + 0.5)));
-  const area = reach.reduce((sum, n) => sum + 2 * n + 1, 0);
-  const light = new Float32Array(w * h * 3);
-  let average = 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
-    let sum = 0;
-    for (let i = 0; i <= 2 * r; i++) {
-      const from = between(0, y + i - r, h - 1) * row + x + r;
-      sum += sums[k][from + reach[i] + 1] - sums[k][from - reach[i]];
-    }
-    light[(y * w + x) * 3 + k] = sum / area;
-    average += sum / area;
-  }
-  average = Math.max(average / light.length, 0.004);
-  const gain = level / average, greyOf = i => 0.2126 * light[i] + 0.7152 * light[i + 1] + 0.0722 * light[i + 2];
-  let spread = 0;
-  for (let i = 0; i < light.length; i += 3) spread += (Math.max(light[i], light[i + 1], light[i + 2]) - Math.min(light[i], light[i + 1], light[i + 2])) / average;
-  // rich multiplies saturation, more for a low spread.
-  const rich = between(1.15, 1.9 / Math.max(0.35, (spread / (w * h)) * 1.3), 2.6);
-  for (let i = 0; i < w * h; i++) {
-    const grey = greyOf(i * 3) * gain, curve = Math.sqrt(grey / level) || 0;
-    for (let k = 0; k < 3; k++) {
-      const v = Math.max(0, mix(grey, light[i * 3 + k] * gain, rich)) * mix(1, curve, 0.55);
-      image.data[i * 4 + k] = fromLinear(v * (1 + v / 0.8) / (1 + v));
-    }
-  }
-  small.putImageData(image, 0, 0);
-  return { canvas: small.canvas, dull: between(0, 1.25 - (spread / (w * h)) * 1.6, 1) };
-}
-
-// lightLeak adds a red and yellow glow from the left or the right edge.
-function lightLeak(ctx, strength, random) {
-  const right = random() < 0.5, x = right ? WIDTH * 1.08 : -WIDTH * 0.08, y = HEIGHT * (0.12 + random() * 0.3);
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  for (const [reach, colour, share] of [[HEIGHT * 0.72, [214, 38, 6], 0.75], [HEIGHT * 0.42, [255, 122, 20], 0.7], [HEIGHT * 0.2, [255, 214, 120], 0.55]]) {
-    const leak = ctx.createRadialGradient(x, y, 0, x, y, reach);
-    leak.addColorStop(0, css(colour, share * strength));
-    leak.addColorStop(0.45, css(colour, share * strength * 0.42));
-    leak.addColorStop(1, css(colour, 0));
-    ctx.fillStyle = leak;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  }
-  ctx.restore();
-}
-
 // vignette darkens the frame towards its edges.
 function vignette(ctx, strength) {
   const fade = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.45, WIDTH * 0.35, WIDTH / 2, HEIGHT * 0.5, HEIGHT * 0.68);
@@ -1369,6 +1329,7 @@ function grain(ctx, strength, random, size = 1.5) {
 // --- type ---
 
 const isEast = language => /^(?:ja|zh|ko)/.test(language);
+const isBoundRight = language => /^(?:ja|zh-Hant)/.test(language);
 
 // NOT_FIRST may not begin a line. NOT_LAST may not end one.
 const NOT_FIRST = /^[、。，．」』）】〉》〕］｝ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々ゝゞ・：；！？〜～…‥!?,.;:)\]}’”%]/;
@@ -1406,7 +1367,7 @@ function breakLines(parts, width, widthOf) {
 }
 
 // fitText returns the largest size, from most to least, at which text fits width by
-// height. At least, lines beyond height give way to '…'.
+// height. lines beyond height at the size least give way to '…'.
 function fitText(ctx, text, language, { font, width, height, leading, most, least, parts = pieces(text, language) }) {
   ctx.font = font(100);
   const known = new Map();
@@ -1477,7 +1438,7 @@ function verticalSigns(ctx, text) {
       signs.at(-1).length += 0.15;
     }
     else {
-      // tight: two marks in a row take one and a half squares.
+      // tight is true for two marks in a row, which take one and a half squares.
       const tight = last && ((STOPS.test(last.text) || CLOSING.test(last.text)) && (OPENING.test(part) || CLOSING.test(part)));
       if (tight) last.length -= 0.5;
       signs.push({ text: part, length: 1 });
@@ -1543,13 +1504,11 @@ function drawColumn(ctx, column, x, y, size, language) {
 // ---------- the stories ----------
 
 const FACES = {
-  script: '"Snell Roundhand", "Savoye LET", "Edwardian Script ITC", "Brush Script MT", cursive',
   credits: 'Futura, "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif',
   book: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
   mincho: '"Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP", serif',
   heading: '"Toppan Bunkyu Midashi Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif',
   song: '"Songti TC", "Songti SC", "Noto Serif CJK TC", SimSun, serif',
-  brush: '"Xingkai TC", "Xingkai SC", STXingkai, "Kaiti TC", KaiTi, serif',
   narrow: '"Avenir Next Condensed", "Helvetica Neue", "Arial Narrow", Arial, sans-serif',
   thin: 'Didot, "Bodoni 72", "Bodoni MT", Georgia, serif',
 };
@@ -1570,78 +1529,31 @@ function tidyTitle(title) {
 
 const join = (...parts) => parts.filter(Boolean).join(' ');
 
-// SPEECH holds the words of a picture of one book, in the language of the book.
-const worded = (hour, hours, minute, minutes) => (h, m) => join(h && count(h, hour, hours), m && count(m, minute, minutes));
-const SPEECH = {
-  en: { end: 'The End', time: worded('hour', 'hours', 'minute', 'minutes'), over: (time, d) => `${time}, ${d === 1 ? 'in one day' : `over ${d} days`}`, read: time => `${time} in`, left: time => `${time} to go`, night: ['One more chapter.', 'It’s just getting good.', 'You can sleep tomorrow.'] },
-  de: { end: 'Ende', time: worded('Stunde', 'Stunden', 'Minute', 'Minuten'), over: (time, d) => `${time} an ${d === 1 ? 'einem Tag' : `${d} Tagen`}`, read: time => `${time} gelesen`, left: time => `noch ${time}`, night: ['Nur noch ein Kapitel.', 'Jetzt wird es spannend.', 'Schlafen kannst du morgen.'] },
-  fr: { end: 'Fin', time: worded('heure', 'heures', 'minute', 'minutes'), over: (time, d) => `${time} en ${count(d, 'jour')}`, read: time => `${time} de lecture`, left: time => `encore ${time}`, night: ['Encore un chapitre.', 'Ça devient intéressant.', 'Tu dormiras demain.'] },
-  es: { end: 'Fin', time: worded('hora', 'horas', 'minuto', 'minutos'), over: (time, d) => `${time} en ${count(d, 'día')}`, read: time => `${time} de lectura`, left: time => `quedan ${time}`, night: ['Un capítulo más.', 'Ahora viene lo bueno.', 'Ya dormirás mañana.'] },
-  it: { end: 'Fine', time: worded('ora', 'ore', 'minuto', 'minuti'), over: (time, d) => `${time} in ${count(d, 'giorno', 'giorni')}`, read: time => `${time} di lettura`, left: time => `ancora ${time}`, night: ['Ancora un capitolo.', 'Adesso viene il bello.', 'Dormirai domani.'] },
-  pt: { end: 'Fim', time: worded('hora', 'horas', 'minuto', 'minutos'), over: (time, d) => `${time} em ${count(d, 'dia')}`, read: time => `${time} de leitura`, left: time => `faltam ${time}`, night: ['Só mais um capítulo.', 'Agora é que fica bom.', 'Dormes amanhã.'] },
-  ko: { end: '끝', time: (h, m) => join(h && `${h}시간`, m && `${m}분`), over: (time, d) => `${d}일, ${time}`, read: time => `${time} 읽음`, left: time => `${time} 남음`, night: ['한 챕터만 더.', '이제부터 재미있어.', '잠은 내일 자자.'] },
-  ja: { end: '完', time: (h, m) => `${h ? h + '時間' : ''}${m ? m + '分' : ''}`, over: (time, d) => `${d}日間、${time}`, read: (time, more) => `${time}${more ? '読んで' : '読んだ'}`, left: time => `残り${time}`, night: ['あと一章だけ。', 'ここからがいいところ。', '寝るのは明日でいい。'] },
-  'zh-Hant': { end: '劇終', time: (h, m) => `${h ? h + '小時' : ''}${m ? m + '分鐘' : ''}`, over: (time, d) => `${d}天，${time}`, read: time => `已讀${time}`, left: time => `還剩${time}`, night: ['再看一章就好。', '正精彩呢。', '明天再睡吧。'] },
-  'zh-Hans': { end: '剧终', time: (h, m) => `${h ? h + '小时' : ''}${m ? m + '分钟' : ''}`, over: (time, d) => `${d}天，${time}`, read: time => `已读${time}`, left: time => `还剩${time}`, night: ['再看一章就好。', '正精彩呢。', '明天再睡吧。'] },
+// NIGHT holds three messages of a book at night, in the language of the book.
+const NIGHT = {
+  en: ['One more chapter.', 'It’s just getting good.', 'You can sleep tomorrow.'],
+  de: ['Nur noch ein Kapitel.', 'Jetzt wird es spannend.', 'Schlafen kannst du morgen.'],
+  fr: ['Encore un chapitre.', 'Ça devient intéressant.', 'Tu dormiras demain.'],
+  es: ['Un capítulo más.', 'Ahora viene lo bueno.', 'Ya dormirás mañana.'],
+  it: ['Ancora un capitolo.', 'Adesso viene il bello.', 'Dormirai domani.'],
+  pt: ['Só mais um capítulo.', 'Agora é que fica bom.', 'Dormes amanhã.'],
+  ko: ['한 챕터만 더.', '이제부터 재미있어.', '잠은 내일 자자.'],
+  ja: ['あと一章だけ。', 'ここからがいいところ。', '寝るのは明日でいい。'],
+  'zh-Hant': ['再看一章就好。', '正精彩呢。', '明天再睡吧。'],
+  'zh-Hans': ['再看一章就好。', '正精彩呢。', '明天再睡吧。'],
 };
-const speechOf = book => SPEECH[book.language] || SPEECH.en;
-const timeIn = (speech, seconds) => { const minutes = Math.max(1, Math.round(seconds / 60)); return speech.time(Math.floor(minutes / 60), minutes % 60); };
 
-// theEnd draws the closing card of a film over the blurred cover.
-function theEnd({ books: [book], words, random }, [cover]) {
-  const ctx = surface(WIDTH, HEIGHT);
-  ctx.imageSmoothingQuality = 'high';
-  const scene = outOfFocus(cover, 95, 0.16, random);
-  ctx.drawImage(scene.canvas, 0, 0, WIDTH, HEIGHT);
-  vignette(ctx, 0.5);
-  lightLeak(ctx, 0.12 + 0.75 * scene.dull, random);
-
-  const east = isEast(book.language) && EASTERN.test(words.ending);
-  const face = !east ? FACES.script : /^zh/.test(book.language) ? FACES.brush : FACES.heading;
-  const leading = east ? 1 : 0.86, font = s => `900 ${s}px ${face}`;
-  ctx.font = font(200);
-  const signs = (east ? [...words.ending.replace(/\s/g, '')] : words.ending.split(/\s+/)).filter(Boolean);
-  const letters = signs.map((word, i) => ({ word, ...inkOf(ctx, word), lean: east || signs.length === 1 ? 0 : (i / (signs.length - 1) - 0.5) * 0.28 }));
-  const leftmost = Math.min(...letters.map(w => w.lean - (w.left + w.right) / 2)), rightmost = Math.max(...letters.map(w => w.lean + (w.left + w.right) / 2));
-  const tall = letters.length && letters[0].up + leading * (letters.length - 1) + letters.at(-1).down;
-  const size = Math.min(900 / (rightmost - leftmost), (letters.length > 1 && east ? 980 : 760) / tall);
-  const top = SAFE.top + 40 + (900 - tall * size) / 2;
-  const write = colour => {
-    ctx.font = font(size);
-    ctx.fillStyle = colour;
-    letters.forEach((w, i) => ctx.fillText(w.word, WIDTH / 2 + (w.lean - (leftmost + rightmost) / 2 + (w.left - w.right) / 2) * size, top + (letters[0].up + i * leading) * size));
-  };
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  // blur and glow: rings of light around letters, from wide and red to narrow and pale.
-  for (const [blur, glow] of [[190, 'rgba(255, 86, 30, 0.6)'], [70, 'rgba(255, 150, 90, 0.55)'], [22, 'rgba(255, 220, 190, 0.6)']]) {
-    ctx.shadowColor = glow;
-    ctx.shadowBlur = blur;
-    write(glow);
-  }
-  ctx.restore();
-  write('#fff8ec');
-
-  const text = isEast(book.language) ? textFace(book.language) : FACES.credits;
-  ctx.textAlign = 'center';
-  const title = fitTitle(ctx, words.title, book.language, { font: s => `600 ${s}px ${text}`, width: 800, height: 190, leading: 1.3, most: isEast(book.language) ? 54 : 56, least: 34 });
-  const lines = [
-    ...title.lines.map(line => [line, title.size, 600, 1.3]),
-    [words.author, fitLine(ctx, words.author || ' ', { font: s => `500 ${s}px ${text}`, width: 860, most: 38 }), 500, 1.75],
-    [words.time, fitLine(ctx, words.time || ' ', { font: s => `500 ${s}px ${text}`, width: 860, most: 34 }), 500, 2.3],
-  ].filter(([line]) => line);
-  let y = SAFE.bottom - 8 - lines.slice(1).reduce((sum, [, s, , l]) => sum + s * l, 0);
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-  ctx.shadowBlur = 14;
-  lines.forEach(([line, s, weight, l], i) => {
-    if (i) y += s * l;
-    ctx.font = `${weight} ${s}px ${text}`;
-    ctx.fillStyle = i < title.lines.length ? '#fff8ec' : 'rgba(255, 248, 236, 0.82)';
-    ctx.fillText(line, WIDTH / 2, y);
-  });
-  ctx.shadowColor = 'transparent';
-  grain(ctx, 0.26, random);
-  return ctx.canvas;
+// PLACES names a page and a location, in the language of a book.
+const PLACES = {
+  en: ['page #', 'location #'], de: ['Seite #', 'Position #'], fr: ['page #', 'emplacement #'], es: ['página #', 'posición #'],
+  it: ['pagina #', 'posizione #'], pt: ['página #', 'posição #'], ko: ['#쪽', '위치 #'], ja: ['#ページ', '位置#'],
+  'zh-Hant': ['第#頁', '位置#'], 'zh-Hans': ['第#页', '位置#'],
+};
+// placeOf is 'Page 12, location 345', or the one of the two that a highlight has.
+function placeOf({ page, location }, language) {
+  const [onPage, atLocation] = PLACES[language] || PLACES.en;
+  const text = [page && onPage.replace('#', page), location >= 0 && atLocation.replace('#', location)].filter(Boolean).join(isEast(language) ? '\u3000' : ', ');
+  return text.slice(0, 1).toUpperCase() + text.slice(1);
 }
 
 // PENS: the inks by the colour of a highlight.
@@ -1698,8 +1610,9 @@ function markerStroke(ctx, x, y, length, width, colour, random) {
 // curled turns straight quotation marks into “ ” and ‘ ’.
 const curled = text => text.replace(/(^|[\s([{—–])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s([{—–“])'/g, '$1‘').replace(/'/g, '’');
 
-// fitNote breaks a note written by hand into lines, at most width wide.
 const BALLPOINT = [22, 48, 158];
+
+// fitNote breaks a note written by hand into lines, at most width wide.
 function fitNote(ctx, note, width) {
   if (!note.trim()) return null;
   const language = /[\u3040-\u30ff]/.test(note) ? 'ja' : EASTERN.test(note) ? 'zh-Hant' : 'en';
@@ -1736,8 +1649,9 @@ function writeNote(ctx, note, x, y, [from, over, to], random) {
   ctx.restore();
 }
 
-// quote draws a highlight as marked print on paper, with a note in the margin.
-function quote({ books: [{ language }], words: { text, title, author, note: written }, look, random }) {
+// quote draws a highlight as marked print on paper, with a note in the margin. place is where
+// in the book it stands.
+function quote({ books: [{ language }], words: { text, title, author, place, note: written }, look, random }) {
   const ctx = surface(WIDTH, HEIGHT);
   const face = textFace(language), pen = PENS[look.pen], vertical = look.lines === 'down';
   const ink = '#16130f';
@@ -1745,9 +1659,12 @@ function quote({ books: [{ language }], words: { text, title, author, note: writ
   if (vertical) {
     const font = s => `600 ${s}px ${face}`, small = 36, tallest = 32;
     ctx.font = font(small);
-    const both = verticalSigns(ctx, [title, author].filter(Boolean).join('\u3000'));
-    // credit holds title and author in one column, or in one each above tallest.
-    const credit = lengthOf(both) <= tallest ? [both] : [title, author].flatMap(part => breakColumns(verticalSigns(ctx, part), tallest));
+    // credit holds title, author and place in columns of at most tallest squares.
+    const credit = [];
+    for (const part of [title, author, place].filter(Boolean)) {
+      const own = verticalSigns(ctx, part), longer = [...(credit.at(-1) || []), { text: '', length: 0.6 }, ...own];
+      if (credit.length && lengthOf(longer) <= tallest) credit[credit.length - 1] = longer; else credit.push(...breakColumns(own, tallest));
+    }
     const beside = (credit.length - 1) * small * 1.5;
 
     const note = fitNote(ctx, written, 760 - beside);
@@ -1794,9 +1711,10 @@ function quote({ books: [{ language }], words: { text, title, author, note: writ
   } else {
     const font = s => `700 ${s}px ${face}`;
     const names = fitText(ctx, title, language, { font: s => `700 ${s}px ${face}`, width: 880, height: 110, leading: 1.35, most: 40, least: 34 });
-    const byline = fitLine(ctx, author || ' ', { font: s => `italic 400 ${s}px ${face}`, width: 880, most: names.size });
+    const italic = s => `italic 400 ${s}px ${face}`, plain = s => `400 ${s}px ${face}`;
+    const under = [[author, italic, 1], [place, plain, 0.88]].filter(([line]) => line).map(([line, font, share]) => [line, font(fitLine(ctx, line, { font, width: 880, most: names.size * share }))]);
     const note = fitNote(ctx, written, 720), margin = note ? note.tall + 64 : 0;
-    const height = SAFE.bottom - SAFE.top - 20 - 86 - (names.lines.length - 1 + (author ? 1 : 0)) * names.size * 1.35 - margin;
+    const height = SAFE.bottom - SAFE.top - 20 - 86 - (names.lines.length - 1 + under.length) * names.size * 1.35 - margin;
     const { size, lines, widthOf } = fitText(ctx, curled(text), language, { font, width: 900, height, leading: 1.42, most: 170, least: 30 });
     const pitch = size * 1.42, left = SAFE.left + 26, top = SAFE.top + 20 + (height - lines.length * pitch) * 0.42;
     paper(ctx, random, () => {
@@ -1819,8 +1737,7 @@ function quote({ books: [{ language }], words: { text, title, author, note: writ
     }
     ctx.font = `700 ${names.size}px ${face}`;
     for (const line of names.lines) { ctx.fillText(line, left, y); y += names.size * 1.35; }
-    ctx.font = `italic 400 ${byline}px ${face}`;
-    ctx.fillText(author, left, y);
+    for (const [line, font] of under) { ctx.font = font; ctx.fillText(line, left, y); y += names.size * 1.35; }
     ctx.restore();
   }
   // light brightens the upper left and darkens the lower right.
@@ -2022,17 +1939,17 @@ function inTwo(title, language, squares) {
 }
 
 // spine draws the spine of a book that lies on its back, length by thick.
-// opensRight puts its head on the right.
+// isRight puts its head on the right.
 function spine(book, cover, length, thick, random) {
-  const ctx = surface(length, thick), opensRight = /^(?:ja|zh-Hant)/.test(book.language);
+  const ctx = surface(length, thick), isRight = isBoundRight(book.language);
   const east = isEast(book.language);
-  const { colour, strip } = edgeOf(cover, opensRight);
+  const { colour, strip } = edgeOf(cover, isRight);
   ctx.fillStyle = css(colour);
   ctx.fillRect(0, 0, length, thick);
   ctx.save();
   ctx.globalAlpha = 0.4;
   ctx.imageSmoothingQuality = 'high';
-  if (opensRight) { ctx.translate(length, 0); ctx.rotate(Math.PI / 2); } else { ctx.translate(0, thick); ctx.rotate(-Math.PI / 2); }
+  if (isRight) { ctx.translate(length, 0); ctx.rotate(Math.PI / 2); } else { ctx.translate(0, thick); ctx.rotate(-Math.PI / 2); }
   ctx.drawImage(strip, 0, 0, 1, 24, 0, 0, thick, length);
   ctx.restore();
 
@@ -2045,7 +1962,7 @@ function spine(book, cover, length, thick, random) {
   const title = parts ? join(parts[1], parts[2]) : whole;
   const author = book.author || '';
 
-  if (opensRight) { ctx.translate(length, 0); ctx.rotate(Math.PI / 2); } else if (east) { ctx.translate(0, thick); ctx.rotate(-Math.PI / 2); }
+  if (isRight) { ctx.translate(length, 0); ctx.rotate(Math.PI / 2); } else if (east) { ctx.translate(0, thick); ctx.rotate(-Math.PI / 2); }
   if (east) {
     // ctx is turned here: thick runs across and length down.
     const font = s => `${weight} ${s}px ${face}`;
@@ -2087,7 +2004,7 @@ function spine(book, cover, length, thick, random) {
   return ctx.canvas;
 }
 
-// WALLS: the hues of the wall in theStack.
+// WALLS: the hues of the wall in theStack, and of the table in progress.
 const WALLS = { red: 0.45, orange: 1.1, green: 2.6, teal: 3.4, blue: 4.4, violet: 5.2 };
 
 // theStack piles books up, each as thick as the hours it took.
@@ -2214,7 +2131,7 @@ function theStack({ books, words, look, random }, covers) {
   return ctx.canvas;
 }
 
-// --- a cassette ---
+// --- a book with tabs ---
 
 const HANDS = {
   ja: '"Klee", "Klee One", "YuKyokasho", "Yu Kyokasho", "Hiragino Maru Gothic ProN", cursive',
@@ -2222,8 +2139,6 @@ const HANDS = {
   other: '"Noteworthy", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive',
 };
 const handFace = text => /[\u3040-\u30ff]/.test(text) ? HANDS.ja : EASTERN.test(text) ? HANDS.zh : HANDS.other;
-
-const TAPES = { black: [38, 38, 42], white: [226, 222, 212], red: [206, 52, 44], orange: [232, 122, 36], yellow: [236, 192, 48], green: [46, 138, 92], blue: [44, 96, 188], pink: [232, 118, 158] };
 
 // sharper returns picture at width px, with its edges drawn harder.
 function sharper(picture, width) {
@@ -2244,254 +2159,166 @@ function sharper(picture, width) {
   return ctx.canvas;
 }
 
-// reel draws a hub with six teeth, and the tape wound on it out to radius.
-function reel(ctx, x, y, radius, turn, hubColour) {
+// TABS: the papers that tabs are cut from.
+const TABS = { yellow: [255, 224, 82], orange: [255, 176, 92], red: [255, 122, 104], pink: [255, 158, 196], violet: [196, 172, 255], blue: [132, 200, 255], green: [150, 222, 140], white: [246, 242, 232] };
+
+// clockOf(300) is '0:05'.
+const clockOf = at => `${Math.floor(at % DAY / 3600)}:${String(Math.floor(at % 3600 / 60)).padStart(2, '0')}`;
+
+// along returns a gradient from (0, 0) to (x, y). Each of stops is a place and a colour.
+function along(ctx, x, y, stops) {
+  const shades = ctx.createLinearGradient(0, 0, x, y);
+  for (const [at, colour] of stops) shades.addColorStop(at, colour);
+  return shades;
+}
+const shape = points => { const path = new Path2D(); points.forEach(point => path.lineTo(...point)); path.closePath(); return path; };
+
+// coverOnTop draws the front of a book, width by height, with a fold beside its spine.
+function coverOnTop(ctx, cover, width, height, side) {
   ctx.save();
-  ctx.translate(x, y);
-  const tape = ctx.createRadialGradient(0, 0, 60, 0, 0, radius);
-  tape.addColorStop(0, '#2a1a14');
-  tape.addColorStop(0.8, '#3a251c');
-  tape.addColorStop(1, '#4b3126');
-  ctx.fillStyle = tape;
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.lineWidth = 1;
-  for (let r = 84; r < radius; r += 4) {
-    ctx.strokeStyle = `rgba(255, 220, 190, ${0.03 + 0.05 * ((r * 7919) % 13) / 13})`;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  // shine: the two bright wedges on wound tape.
-  if (ctx.createConicGradient) {
-    const shine = ctx.createConicGradient(-0.9, 0, 0);
-    for (const [at, alpha] of [[0, 0.28], [0.07, 0], [0.43, 0], [0.5, 0.2], [0.57, 0], [0.93, 0], [1, 0.28]]) shine.addColorStop(at, `rgba(255, 236, 220, ${alpha})`);
-    ctx.fillStyle = shine;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.rotate(turn);
-  ctx.fillStyle = hubColour;
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-  ctx.shadowBlur = 8;
-  ctx.beginPath();
-  ctx.arc(0, 0, 80, 0, Math.PI * 2);
-  ctx.arc(0, 0, 47, 0, Math.PI * 2, true);
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  for (let i = 0; i < 6; i++) {
-    ctx.rotate(Math.PI / 3);
-    ctx.fillRect(-6, -50, 12, 17);
-  }
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.16)';
+  ctx.shadowColor = 'rgba(20, 12, 24, 0.5)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetX = 2 * side;
+  ctx.shadowOffsetY = 3;
+  ctx.fillRect(0, 0, width, height);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(width / 2, 0);
+  ctx.scale(side, 1);
+  ctx.drawImage(sharper(cover, width), -width / 2, 0, width, height);
+  ctx.restore();
+  ctx.fillStyle = along(ctx, width, height, [[0, 'rgba(255, 255, 255, 0.16)'], [0.45, 'rgba(255, 255, 255, 0.02)'], [1, 'rgba(30, 16, 40, 0.14)']]);
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = along(ctx, 40, 0, [[0, 'rgba(255, 255, 255, 0.28)'], [0.12, 'rgba(255, 255, 255, 0.04)'], [0.55, 'rgba(0, 0, 0, 0.02)'], [0.68, 'rgba(0, 0, 0, 0.24)'], [0.76, 'rgba(255, 255, 255, 0.2)'], [1, 'rgba(255, 255, 255, 0)']]);
+  ctx.fillRect(0, 0, 40, height);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
   ctx.lineWidth = 2;
-  for (const r of [79, 62, 48]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.restore();
-}
-
-// cassette draws a tape 800 by 510 around the origin. share is the part of it that was played.
-function cassette(ctx, { share, colour, stripe, title, author, length, random }) {
-  const w = 800, h = 510, dark = toLch(colour)[0] < 0.62;
-  const shell = (alpha, light = 1) => css(colour.map(v => between(0, v * light, 255)), alpha);
-  const outline = () => { ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 22); };
-  ctx.save();
-  outline();
-  ctx.clip();
-  ctx.fillStyle = shell(1, dark ? 0.72 : 0.86);
-  ctx.fillRect(-w / 2, -h / 2, w, h);
-
-  // radius(part) is that of a reel with part of the tape: its area grows with the length wound.
-  const radius = part => Math.sqrt(82 ** 2 + part * (186 ** 2 - 82 ** 2)), [left, right] = [radius(1 - share), radius(share)], y = 8;
-  ctx.strokeStyle = '#38241b';
-  ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(-169 - left, y); ctx.lineTo(-w / 2 + 34, h / 2 - 48); ctx.lineTo(-w / 2 + 60, h / 2 - 22);
-  ctx.lineTo(w / 2 - 60, h / 2 - 22); ctx.lineTo(w / 2 - 34, h / 2 - 48); ctx.lineTo(169 + right, y);
-  ctx.stroke();
-  for (const side of [-1, 1]) {
-    ctx.fillStyle = '#efece4';
-    ctx.beginPath();
-    ctx.arc(side * (w / 2 - 48), h / 2 - 36, 17, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  reel(ctx, -169, y, left, random() * 2, '#f1eee6');
-  reel(ctx, 169, y, right, random() * 2, '#f1eee6');
-
-  // shell(0.2) lays a thin coat of colour over the reels.
-  ctx.fillStyle = shell(0.2);
-  ctx.fillRect(-w / 2, -h / 2, w, h);
-  ctx.restore();
-
-  // block: the thicker part at the lower edge, with the holes for the machine.
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-  ctx.shadowBlur = 10;
-  ctx.fillStyle = shell(0.97, dark ? 1.12 : 1.02);
-  ctx.beginPath();
-  for (const [px, py] of [[-262, h / 2], [-240, h / 2 - 98], [240, h / 2 - 98], [262, h / 2]]) ctx.lineTo(px, py);
-  ctx.fill();
-  ctx.restore();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
-  for (const [px, r] of [[-176, 17], [176, 17]]) { ctx.beginPath(); ctx.arc(px, h / 2 - 38, r, 0, Math.PI * 2); ctx.fill(); }
-  for (const px of [-86, 86]) { ctx.beginPath(); ctx.roundRect(px - 13, h / 2 - 48, 26, 24, 4); ctx.fill(); }
-
-  for (const [px, py] of [[-w / 2 + 26, -h / 2 + 26], [w / 2 - 26, -h / 2 + 26], [-w / 2 + 26, h / 2 - 92], [w / 2 - 26, h / 2 - 92], [0, h / 2 - 72]]) {
-    const metal = ctx.createLinearGradient(px - 11, py - 11, px + 11, py + 11);
-    metal.addColorStop(0, '#f4f4f2');
-    metal.addColorStop(1, '#8c8b88');
-    ctx.fillStyle = metal;
-    ctx.beginPath();
-    ctx.arc(px, py, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.save();
-    ctx.translate(px, py);
-    ctx.rotate(random() * 3);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
-    ctx.fillRect(-8, -1.6, 16, 3.2);
-    ctx.fillRect(-1.6, -8, 3.2, 16);
-    ctx.restore();
-  }
-
-  // sticker: the paper label that is written on.
-  const top = -h / 2 + 20, tall = 158, wide = w - 104;
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-  ctx.shadowBlur = 5;
-  ctx.shadowOffsetY = 2;
-  ctx.fillStyle = '#f6f2e6';
-  ctx.beginPath();
-  ctx.roundRect(-wide / 2, top, wide, tall, 10);
-  ctx.fill();
-  ctx.restore();
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(-wide / 2, top, wide, tall, 10);
-  ctx.clip();
-  ctx.fillStyle = css(stripe);
-  ctx.fillRect(-wide / 2, top + tall - 25, wide, 9);
-  ctx.fillRect(-wide / 2, top + tall - 12, wide, 12);
-  ctx.restore();
-  ctx.fillStyle = css(stripe);
-  ctx.font = `800 46px ${FACES.narrow}`;
-  ctx.textAlign = 'left';
-  ctx.fillText('A', -wide / 2 + 20, top + 56);
-  ctx.font = `700 24px ${FACES.narrow}`;
-  ctx.textAlign = 'right';
-  ctx.fillText(length, wide / 2 - 18, top + 40);
-  ctx.strokeStyle = 'rgba(40, 60, 120, 0.22)';
-  ctx.lineWidth = 1.5;
-  for (const line of [top + 78, top + 122]) { ctx.beginPath(); ctx.moveTo(-wide / 2 + 64, line); ctx.lineTo(wide / 2 - 20, line); ctx.stroke(); }
-
-  ctx.save();
-  ctx.translate(-wide / 2 + 72, 0);
-  ctx.rotate(-0.012);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#1b2553';
-  const hand = text => s => `${/[\u3040-\u30ff]/.test(text) ? 600 : 700} ${s}px ${handFace(text)}`;
-  ctx.font = hand(title)(fitLine(ctx, title || ' ', { font: hand(title), width: wide - 72 - (length ? 104 : 20), most: 58 }));
-  ctx.fillText(title, 0, top + 70);
-  ctx.font = hand(author)(fitLine(ctx, author || ' ', { font: hand(author), width: wide - 110, most: 36 }));
-  ctx.fillText(author, 6, top + 117);
-  ctx.restore();
-
-  // glare lies across the shell, and rim along its upper edge.
-  ctx.save();
-  outline();
-  ctx.clip();
-  const glare = ctx.createLinearGradient(-w / 2, -h / 2, w * 0.3, h / 2);
-  for (const [at, alpha] of [[0, 0.2], [0.3, 0.05], [0.42, 0.05], [0.43, 0.17], [0.56, 0.12], [0.57, 0.02], [1, 0]]) glare.addColorStop(at, `rgba(255, 255, 255, ${alpha})`);
-  ctx.fillStyle = glare;
-  ctx.fillRect(-w / 2, -h / 2, w, h);
-  ctx.restore();
-  outline();
-  const rim = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-  rim.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
-  rim.addColorStop(0.1, 'rgba(255, 255, 255, 0.12)');
-  rim.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 3;
+  ctx.moveTo(1, height);
+  ctx.lineTo(1, 1);
+  ctx.lineTo(width, 1);
   ctx.stroke();
 }
 
-// nowPlaying lays a tape on its case. cover is the inlay of the case.
-function nowPlaying({ books: [book], words, look, random }, [cover]) {
+// progress lays a book on a table, with a tab in its pages at each of stops.
+function progress({ books: [book], stops, words, look, random }, [cover]) {
   const ctx = surface(WIDTH, HEIGHT);
-  const colours = coloursOf(cover, 6), vivid = [...colours].sort((a, b) => toLch(b)[1] - toLch(a)[1])[0];
-  const hue = toLch(vivid)[1] > 0.03 ? toLch(vivid)[2] : 1.3, chroma = between(0.05, toLch(vivid)[1], 0.12);
-  const table = (light, more = 1) => css(fromLch([light, chroma * more, hue + Math.PI * 0.82]));
-  const ground = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  ground.addColorStop(0, table(0.84));
-  ground.addColorStop(0.55, table(0.76));
-  ground.addColorStop(1, table(0.66, 1.1));
-  ctx.fillStyle = ground;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.imageSmoothingQuality = 'high';
+  const [, strength, tone] = coloursOf(cover).map(toLch).reduce((most, one) => one[1] > most[1] ? one : most), hue = strength > 0.03 ? tone : 1.3;
+  const tableHue = WALLS[look.table] ?? hue + Math.PI * 0.82, chroma = look.table ? 0.08 : between(0.045, strength, 0.085);
+  const table = (light, more = 1, alpha = 1) => css(fromLch([light, chroma * more, tableHue]), alpha);
+  ctx.fillStyle = along(ctx, WIDTH, HEIGHT, [[0, table(0.86)], [0.5, table(0.79)], [1, table(0.7, 1.15)]]);
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // castShadow draws a hard shadow of a turned box, thrown to the lower right.
-  const castShadow = (x, y, turn, w, h, reach, round) => {
+  // foot is the first line of the title. ceiling and foot bound the room for the book.
+  const face = isEast(book.language) ? textFace(book.language) : FACES.book, heading = s => `900 ${s}px ${FACES.book}`, strong = s => `700 ${s}px ${face}`, plain = s => `500 ${s}px ${face}`;
+  const title = fitTitle(ctx, words.title, book.language, { font: strong, width: 900, height: 88, leading: 1.2, most: 48, least: 30 });
+  const ceiling = 432, foot = SAFE.bottom - 98 - (title.lines.length - 1) * title.size * 1.2;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = table(0.25, 0.7);
+  const print = (line, y, font, most) => { ctx.font = font(fitLine(ctx, line || ' ', { font, width: 900, most })); ctx.fillText(line, WIDTH / 2, y); };
+  print(words.status, SAFE.top + 88, heading, 130);
+  title.lines.forEach((line, i) => print(line, foot + i * title.size * 1.2, strong, title.size));
+  print(words.author, SAFE.bottom - 46, plain, 38);
+  ctx.globalAlpha = 0.75;
+  print(words.line, SAFE.bottom + 4, plain, 34);
+  ctx.globalAlpha = 1;
+
+  // side is -1 for a book bound on the right. It mirrors the scene around cover and words.
+  // (dx, dy) leads from the front cover to the back one.
+  const side = isBoundRight(book.language) ? -1 : 1, dx = 40, dy = 30;
+  const zoom = Math.min(596 / cover.width, (foot - 138 - ceiling) / cover.height), width = cover.width * zoom, height = cover.height * zoom;
+
+  // named is where the last tab with a day or an hour lies. isNamed asks for 42 px from there.
+  const byDay = stops.length < 2 || stops[0].day !== stops.at(-1).day;
+  let named = -Infinity;
+  const spots = stops.map(({ day, at, percent }, i) => {
+    const last = i === stops.length - 1, depth = percent / 100, half = last ? 52 : 24, down = between(half + 3, height * depth, height - half - 3), isNamed = !last && down - named >= 42;
+    if (isNamed) named = down;
+    return { depth, half, down, isNamed, last, text: byDay || last ? shortDay(day) : clockOf(at), share: `${wholePercent(percent)}%` };
+  });
+  // longest is how far the last tab stands out. isOver is true when a named tab lies over it.
+  const isOver = spots.length > 0 && spots.at(-1).down - 52 < named + 24, longest = !spots.length ? 0 : isOver ? 304 : 214;
+
+  if (side < 0) { ctx.translate(WIDTH, 0); ctx.scale(-1, 1); }
+  ctx.translate((WIDTH - dx - longest) / 2, (ceiling + foot - 138) / 2);
+  ctx.rotate(-0.03 - random() * 0.012);
+  ctx.translate(-width / 2, -height / 2);
+  const tabs = spots.map(spot => {
+    const { depth, half, down, isNamed, last } = spot, x = width + dx * depth, y = down + dy * depth;
+    const length = width + dx + (last ? longest : isNamed ? 164 : 34) + random() * 12 - 6 - x, lean = (random() - 0.5) * 0.03, [cos, sin] = [Math.cos(lean), Math.sin(lean)];
+    const path = shape([[0, -half], [length, -half], [length, half], [0, half]].map(([right, below]) => [x + right * cos - below * sin, y + right * sin + below * cos]));
+    return { ...spot, path, x, y, length, lean };
+  });
+
+  // (sx, sy) is where the shadow of the front cover falls. shade takes in that of each tab, by depth.
+  const sx = 58, sy = 66, shade = shape([[dx, dy], [dx + width, dy], [sx + width, sy], [sx + width, sy + height], [sx, sy + height], [dx, dy + height]]);
+  for (const { path, depth } of tabs) shade.addPath(path, new DOMMatrix().translate(8 + (1 - depth) * 22, 10 + (1 - depth) * 26));
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = table(0.42, 1.3, 0.62);
+  ctx.fill(shade);
+  ctx.restore();
+
+  // hue tints the back cover, which shows as a line around the pages.
+  ctx.fillStyle = css(fromLch([0.36, Math.min(strength, 0.07), hue]));
+  ctx.fill(shape([[0, height], [dx + 1, height + dy + 4], [width + dx + 4, height + dy + 4], [width + dx + 4, dy], [width, 0]]));
+  // pages draws the paper along the edge of the front cover between from and to.
+  const pages = (from, to, light) => {
+    const [[x1, y1], [x2, y2]] = [from, to];
     ctx.save();
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = table(0.36, 1.2).replace('1)', '0.62)');
-    ctx.beginPath();
-    for (let i = 0; i <= reach; i += 3) {
-      ctx.save();
-      ctx.translate(x + i, y + i * 1.15);
-      ctx.rotate(turn);
-      ctx.roundRect(-w / 2, -h / 2, w, h, round);
-      ctx.restore();
+    ctx.clip(shape([from, to, [x2 + dx, y2 + dy], [x1 + dx, y1 + dy]]));
+    ctx.fillStyle = css([236, 228, 212].map(v => v * light));
+    ctx.fillRect(0, 0, width + dx, height + dy);
+    for (let i = 0; i < 1; i += 0.03 + random() * 0.02) {
+      ctx.strokeStyle = `rgba(74, 56, 40, ${0.07 + random() * 0.22})`;
+      ctx.lineWidth = 0.7 + random() * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(x1 + dx * i, y1 + dy * i);
+      ctx.lineTo(x2 + dx * i, y2 + dy * i);
+      ctx.stroke();
     }
-    ctx.fill();
     ctx.restore();
   };
-
-  const width = 580, height = width * 1.5, at = { x: 468 + random() * 30, y: 690, turn: -0.07 - random() * 0.04 };
-  castShadow(at.x, at.y, at.turn, width + 34, height + 34, 54, 8);
+  pages([0, height], [width, height], 0.8);
+  pages([width, 0], [width, height], 0.95);
+  // done is how far down the edge of the pages is painted.
+  const done = height * (book.finished ? 1 : book.percent / 100);
   ctx.save();
-  ctx.translate(at.x, at.y);
-  ctx.rotate(at.turn);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-  ctx.beginPath();
-  ctx.roundRect(-width / 2 - 17, -height / 2 - 17, width + 34, height + 34, 8);
-  ctx.fill();
-  const zoom = Math.max(width / cover.width, height / cover.height), print = sharper(cover, cover.width * zoom);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(-width / 2, -height / 2, width, height);
-  ctx.clip();
-  ctx.drawImage(print, -print.width / 2, -print.height / 2);
-  ctx.restore();
-  const glass = ctx.createLinearGradient(-width / 2, -height / 2, width / 2, height * 0.2);
-  for (const [stop, alpha] of [[0, 0.3], [0.24, 0.12], [0.25, 0.02], [0.52, 0.03], [0.53, 0.2], [0.7, 0.13], [0.71, 0.01], [1, 0.05]]) glass.addColorStop(stop, `rgba(255, 255, 255, ${alpha})`);
-  ctx.fillStyle = glass;
-  ctx.fillRect(-width / 2 - 17, -height / 2 - 17, width + 34, height + 34);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(-width / 2 - 14, -height / 2 - 14, width + 28, height + 28);
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(-width / 2, -height / 2, width, height);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = css(fromLch([0.7, between(0.1, strength * 1.2, 0.19), hue]));
+  ctx.fill(shape([[width, 0], [width + dx, dy], [width + dx, done + dy], [width, done]]));
   ctx.restore();
 
-  const [light, strength, tone] = toLch(vivid), stripe = strength > 0.07 ? fromLch([Math.min(light, 0.62), strength, tone]) : TAPES.red;
-  const lying = { x: 566, y: 1102, turn: 0.1 + random() * 0.05 };
-  castShadow(lying.x, lying.y, lying.turn, 800, 510, 36, 22);
-  ctx.save();
-  ctx.translate(lying.x, lying.y);
-  ctx.rotate(lying.turn);
-  cassette(ctx, { share: between(0, book.percent, 100) / 100, colour: TAPES[look.tape], stripe, title: words.title, author: words.author, length: book.left ? `C-${Math.round((book.seconds + book.left) / 60)}` : '', random });
-  ctx.restore();
-
-  ctx.textAlign = 'center';
-  const ink = css(fromLch([0.24, 0.05, hue + Math.PI * 0.82])), font = s => `700 ${s}px ${EASTERN.test(words.read) ? '"Hiragino Sans", "PingFang TC", "Noto Sans CJK JP", sans-serif' : FACES.credits}`;
-  [words.read, words.left].forEach((line, i) => {
-    ctx.fillStyle = ink;
-    ctx.globalAlpha = i ? 0.72 : 1;
-    ctx.font = font(fitLine(ctx, line || ' ', { font, width: 900, most: 46 }));
-    ctx.fillText(line, WIDTH / 2, SAFE.bottom - 58 + i * 60);
-  });
-  ctx.globalAlpha = 1;
+  // paper is the colour of the last tab. reverse() puts that one under the paler others.
+  const paper = TABS[look.tabs] ? toLch(TABS[look.tabs]) : [0.84, between(0.06, strength, 0.14), hue], hand = s => `700 ${s}px ${HANDS.other}`;
+  for (const { path, x, y, length, lean, half, depth, isNamed, last, text, share } of [...tabs].reverse()) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(30, 20, 40, 0.36)';
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetX = 3 * side;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = css(fromLch(last ? paper : [Math.min(0.95, paper[0] + 0.06), paper[1] * 0.68, paper[2]]));
+    ctx.fill(path);
+    ctx.shadowColor = 'transparent';
+    ctx.clip(path);
+    ctx.translate(x, y);
+    ctx.rotate(lean);
+    ctx.fillStyle = along(ctx, length, 0, [[0, 'rgba(60, 40, 60, 0.2)'], [0.2, 'rgba(60, 40, 60, 0.03)'], [0.6, 'rgba(255, 255, 255, 0)'], [0.88, 'rgba(255, 255, 255, 0.36)'], [1, 'rgba(255, 255, 255, 0.05)']]);
+    ctx.fillRect(-4, -half * 2, length + 8, half * 4);
+    // depth sets how much of a tab lies in the shade of the pages.
+    ctx.fillStyle = 'rgba(48, 30, 60, 0.24)';
+    ctx.fillRect(-4, -half * 2, 4 + depth * 46, half * 4);
+    ctx.translate(length - (!last ? 68 : isOver ? 74 : 100), 0);
+    ctx.scale(side, 1);
+    ctx.fillStyle = '#23202b';
+    const write = (line, down, most, room) => { ctx.font = hand(fitLine(ctx, line, { font: hand, width: room, most })); ctx.fillText(line, 0, down); };
+    if (last) { write(share, 8, 60, 122); write(text, 42, 31, 122); }
+    if (isNamed) write(text, 12, 34, 104);
+    ctx.restore();
+  }
+  coverOnTop(ctx, cover, width, height, side);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   grain(ctx, 0.14, random, 1.2);
   return ctx.canvas;
 }
@@ -2934,10 +2761,10 @@ function shareOut(weights, room, least) {
   }
 }
 
-// inLanguages prints the name of each language as tall as its hours. The two with the most
-// hours have the first and the last band.
+// inLanguages prints the name of each language as tall as its hours.
 function inLanguages({ languages, words, look, random }) {
   const pairs = Object.values(INKS), first = look.inks ? Object.keys(INKS).indexOf(look.inks) : Math.floor(random() * pairs.length);
+  // bands begins and ends with the two languages of the most hours.
   const [most, second, ...others] = languages, bands = [most, ...others, second];
   const margin = 46, wide = WIDTH - margin * 2, pad = 30, line = 74, least = 92, room = SAFE.bottom - SAFE.top;
   const share = sum(bands, ({ seconds }) => seconds);
@@ -3043,16 +2870,17 @@ const NIGHT_ENDS = 5;
 // ownName is the name of a language in that language, or in English.
 const ownName = code => LANGUAGES.find(([one]) => one === code)?.[1]
   || [code, 'en'].map(language => new Intl.DisplayNames(language, { type: 'language' }).of(code)).find(name => name !== code) || code;
-// unitsOf writes hours and minutes in any language, as SPEECH does in some.
-const unitsOf = code => {
+// timeIn writes hours and minutes in the language of code.
+const timeIn = (code, seconds) => {
   const written = (value, unit) => value ? new Intl.NumberFormat(code, { style: 'unit', unit, unitDisplay: 'long' }).format(value).replace(/\s(?=[\u4e00-\u9fff])/, '') : '';
-  return { time: (hours, minutes) => join(written(hours, 'hour'), written(minutes, 'minute')) };
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return join(written(Math.floor(minutes / 60), 'hour'), written(minutes % 60, 'minute'));
 };
 const swatches = colours => Object.fromEntries(Object.entries(colours).map(([name, colour]) => [name, css(colour)]));
 
-// STORIES: subjects lists the pictures that a story makes of the picked books. words and look list
-// what can be changed on one. A fourth value of a text is its number of rows. value is the option
-// of a look to begin with, and auto adds one that follows the covers.
+// STORIES: subjects lists the pictures that a story makes of the picked books. words lists the texts
+// of one, as [key, label, text, rows], and look its choices. value is the choice to begin with, and
+// auto adds one that follows the covers.
 const STORIES = [
   {
     name: 'The stack', about: 'Each book is as thick as the hours it took.', together: true, draw: theStack,
@@ -3079,7 +2907,7 @@ const STORIES = [
     name: 'One more chapter', about: 'A phone at the latest you read, under the moon of that night.', together: true, draw: oneMoreChapter,
     subjects: books => {
       const late = books.flatMap(book => book.sittings).filter(({ from, to }) => from % DAY < to % DAY && to % DAY < NIGHT_ENDS * 3600);
-      if (!late.length) return [];
+      if (!late.length || books.length < 2) return [];
       const latest = late.reduce((a, b) => b.to % DAY > a.to % DAY ? b : a), byBook = groupBy(late, ({ book }) => book);
       const spent = book => sum(byBook.get(book), ({ seconds }) => seconds);
       const others = [...byBook.keys()].filter(book => book !== latest.book).sort((a, b) => spent(b) - spent(a)).slice(0, 2);
@@ -3092,7 +2920,7 @@ const STORIES = [
         ['date', 'Date', at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^(\w+) /, '$1, ')],
         ['clock', 'Clock', `${at.getUTCHours()}:${String(at.getUTCMinutes()).padStart(2, '0')}`],
         ['nights', 'Under the clock', `${count(nights.length, 'night')} past midnight ${when}`],
-        ...books.map((book, i) => [`message${i + 1}`, `Message from ${tidyTitle(book.title)}`, speechOf(book).night[i]]),
+        ...books.map((book, i) => [`message${i + 1}`, `Message from ${tidyTitle(book.title)}`, (NIGHT[book.language] || NIGHT.en)[i]]),
       ];
     },
     look: () => [{ key: 'sky', label: 'Sky', value: 'midnight', colours: Object.fromEntries(Object.entries(SKIES).map(([name, [, colour]]) => [name, css(colour)])) }],
@@ -3113,35 +2941,32 @@ const STORIES = [
       const { heading, when } = commonOf(all);
       return [['when', 'Since when', /^(?:in|on|since) /.test(when) ? `Read ${when}` : heading], ...languages.flatMap(({ code, script, seconds }) => {
         const name = ownName(code);
-        return [[`name-${code}`, name, name.toLocaleUpperCase(code)], [`time-${code}`, `Time for ${name}`, timeIn(unitsOf(script), seconds < 7200 ? seconds : Math.round(seconds / 3600) * 3600)]];
+        return [[`name-${code}`, name, name.toLocaleUpperCase(code)], [`time-${code}`, `Time for ${name}`, timeIn(script, seconds < 7200 ? seconds : Math.round(seconds / 3600) * 3600)]];
       })];
     },
     look: () => [{ key: 'inks', label: 'Colours', auto: true, colours: Object.fromEntries(Object.entries(INKS).map(([name, [band, letters]]) => [name, `linear-gradient(135deg, ${css(band)} 50%, ${css(letters)} 50%)`])) }],
   },
   {
-    name: 'Now playing', about: 'A tape of a book you are reading. The reels show how far you are.', draw: nowPlaying,
-    subjects: books => books.map(({ whole }) => whole).filter(book => !book.finished && book.seconds && book.percent >= 0.5).map(book => ({ key: book.key || book.title, name: tidyTitle(book.title), books: [book] })),
+    name: 'Progress', about: 'The cover, with a tab where each day of reading stopped.', draw: progress,
+    subjects: books => books.filter(book => book.finished || (!book.whole.finished && book.whole.seconds && book.whole.percent >= 0.5))
+      .map(({ whole }) => ({ key: whole.key || whole.title, name: tidyTitle(whole.title), books: [whole], stops: stopsOf(whole) })),
     words: ({ books: [book] }) => {
-      const speech = speechOf(book);
-      return [['title', 'Title', tidyTitle(book.title).split(': ')[0]], ['author', 'Author', book.author], ['read', 'First line', speech.read(timeIn(speech, book.seconds), book.left)], ['left', 'Second line', book.left ? speech.left(timeIn(speech, book.left)) : '']];
+      const read = readingOf(book), days = unique(read.map(({ day }) => day)).length;
+      const line = read.length ? `${timeIn('en', sum(read, ({ seconds }) => seconds))} ${days > 1 ? `over ${days} days` : 'in one day'}` : '';
+      return [['status', 'Heading', book.finished ? 'Finished Reading' : 'Currently Reading'], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['line', 'Last line', line]];
     },
-    look: () => [{ key: 'tape', label: 'Tape', value: 'black', colours: swatches(TAPES) }],
+    look: () => [
+      { key: 'tabs', label: 'Tabs', auto: true, colours: swatches(TABS) },
+      { key: 'table', label: 'Table', auto: true, colours: Object.fromEntries(Object.entries(WALLS).map(([name, hue]) => [name, css(fromLch([0.79, 0.085, hue]))])) },
+    ],
   },
   {
-    name: 'The End', about: 'The last card of the film, for a book you finished.', draw: theEnd,
-    subjects: books => books.filter(book => book.finished).map(({ whole }) => ({ key: whole.key || whole.title, name: tidyTitle(whole.title), books: [whole] })),
-    words: ({ books: [book] }) => {
-      const speech = speechOf(book);
-      return [['ending', 'Closing words', speech.end], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['time', 'Last line', book.seconds ? speech.over(timeIn(speech, book.seconds), book.days.length) : '']];
-    },
-  },
-  {
-    name: 'Quote', about: 'A highlight, marked on the page.', coverless: true, draw: quote,
+    name: 'Quote', about: 'A highlight, marked on the page, with its location.', coverless: true, draw: quote,
     subjects: books => books.flatMap(book => book.highlights.filter(({ text }) => text.trim()).map(highlight => {
       const text = highlight.text.replace(/\s+/g, ' ').trim();
       return { key: highlight.at + text, name: `${tidyTitle(book.title)}: ${clipped(text, 40)}`, caption: clipped(text, 60), books: [book], highlight };
     })).sort((a, b) => Boolean(b.highlight.notes.length) - Boolean(a.highlight.notes.length)),
-    words: ({ books: [book], highlight }) => [['text', 'Passage', highlight.text.replace(/\s+/g, ' ').trim(), 4], ['note', 'Note in the margin', highlight.notes.join(' '), 2], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author]],
+    words: ({ books: [book], highlight }) => [['text', 'Passage', highlight.text.replace(/\s+/g, ' ').trim(), 4], ['note', 'Note in the margin', highlight.notes.join(' '), 2], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['place', 'Location', placeOf(highlight, book.language)]],
     look: ({ books: [book], highlight }) => [
       { key: 'pen', label: 'Pen', value: PENS[highlight.colour] ? highlight.colour : 'yellow', colours: swatches(PENS) },
       { key: 'lines', label: 'Lines', value: /^(?:ja|zh)/.test(book.language) && EASTERN.test(highlight.text) ? 'down' : 'across', choices: /^(?:ja|zh)/.test(book.language) ? { down: 'Vertical', across: 'Horizontal' } : {} },
@@ -3458,7 +3283,7 @@ function tallyOf(first, last, sittings) {
 
 // --- the views ---
 
-// VIEWS draws each span. In them, a button with a span and a day opens that span.
+// VIEWS draws each span. opener makes a button that opens a span at a day.
 const VIEWS = { all: allYears, year: first => stripOf(first), month: monthOfDays, week: weekOfDays, day: hoursOfDay };
 const opener = (span, day, properties, ...children) => button({ span, day, ...properties }, ...children);
 const dayOpener = (day, properties, ...children) => opener('day', day, { tabIndex: -1, ariaLabel: `${fullDay(day)}, ${hoursAndMinutes(secondsOn(day))}`, ...properties }, ...children);
@@ -3780,7 +3605,7 @@ function showStories() {
   }));
   const together = pictures.filter(({ story }) => story.together), apart = STORIES.filter(story => !story.together);
   $('groups').replaceChildren(
-    ...(together.length ? [groupOf(books.length > 1 ? `All ${grouped(books.length)} together` : 'The book', '', together)] : []),
+    ...(together.length ? [groupOf(`All ${grouped(books.length)} together`, '', together)] : []),
     ...apart.map(story => [story, pictures.filter(picture => picture.story === story)]).filter(([, own]) => own.length).map(([story, own]) => groupOf(story.name, story.about, own)));
   $('made').textContent = pictures.length ? join(`${count(pictures.length, 'picture')} from ${count(books.length, 'book')}`, when && `read ${when}`) : 'These books make no picture: none is finished, being read or highlighted.';
   showTicks();
