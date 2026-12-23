@@ -21,6 +21,12 @@
     --accent-hover: #1d4ed8;
     --on-accent: #ffffff;
     --problem: #dc2626;
+    --shade-0: #ece9e2;
+    --shade-1: #dbe7d3;
+    --shade-2: #b4cda5;
+    --shade-3: #79a260;
+    --shade-4: #516940;
+    --wash: 28%;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -35,6 +41,12 @@
       --accent-hover: #93c5fd;
       --on-accent: #0b0d10;
       --problem: #f87171;
+      --shade-0: #20242a;
+      --shade-1: #3b4d2e;
+      --shade-2: #5a7843;
+      --shade-3: #80a863;
+      --shade-4: #b7e596;
+      --wash: 50%;
     }
   }
 
@@ -100,6 +112,99 @@
   .message { margin: 1rem 0 0; font-size: 0.9rem; color: var(--muted); }
   .message.problem { color: var(--problem); }
   .controls .message { margin: 0; }
+
+  /* Time */
+  .time { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem; margin-top: 1.5rem; }
+  .steps { display: flex; align-items: center; gap: 0.35rem; }
+  .steps h2 { margin: 0; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.01em; text-align: center; white-space: nowrap; }
+  .steps h2 small { margin-left: 0.5rem; color: var(--muted); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+  .year .steps h2 { min-width: 3.4rem; }
+  .month .steps h2 { min-width: 10rem; }
+  .week .steps h2 { min-width: 16rem; }
+  .day .steps h2 { min-width: 16.5rem; }
+  .step { width: 1.9rem; height: 1.9rem; padding: 0 0 0.15rem; border: 1px solid var(--border-strong); border-radius: 7px; background: none; font-size: 1.15rem; line-height: 1; }
+  .step:hover { border-color: var(--muted); }
+  .step[aria-disabled="true"] { border-color: var(--border); color: var(--border-strong); cursor: default; }
+  .time.all .step { display: none; }
+  .steps #now { margin-left: 0.5rem; font-size: 0.875rem; }
+  .tally { flex: 1 1 calc(100% - 12rem); display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; margin: 0; color: var(--muted); font-size: 0.875rem; }
+  .tally b { color: var(--fg); font-weight: 600; }
+  .tally .text-button b { color: inherit; }
+  #first-weekday { color: var(--muted); font-size: 0.8125rem; }
+  .day #first-weekday { display: none; }
+  .days { position: relative; flex: 1 0 100%; min-width: 0; padding: 0.9rem 1.1rem 1.1rem; border: 1px solid var(--border); border-radius: 10px; font-size: 0.6875rem; line-height: 1.2; }
+  .days button { padding: 0; border: 0; background: none; }
+  .days svg { display: block; width: 100%; height: 100%; }
+  .tip { position: absolute; z-index: 1; margin: 0; padding: 0.3rem 0.55rem; border-radius: 6px; background: var(--fg); color: var(--bg); font-size: 0.75rem; white-space: nowrap; pointer-events: none; }
+
+  .shade-0 { --shade: var(--shade-0); }
+  .shade-1 { --shade: var(--shade-1); }
+  .shade-2 { --shade: var(--shade-2); }
+  .shade-3 { --shade: var(--shade-3); }
+  .shade-4 { --shade: var(--shade-4); }
+
+  .strip { display: flex; gap: 3px; }
+  .half { flex: var(--weeks) 1 calc((var(--weeks) - 1) * 3px); min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 0; color: var(--muted); }
+  .half:first-child { flex-basis: calc(2rem + (var(--weeks) - 1) * 3px); }
+  .weekdays { width: 2rem; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); align-items: center; gap: 3px; line-height: 0.8; }
+  .half:last-child .weekdays { display: none; }
+  .months, .squares { grid-column: 2; display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: 3px; }
+  .months > * { grid-row: 1; text-align: left; white-space: nowrap; }
+  .months button:hover { color: var(--accent); text-decoration: underline; }
+  .squares { grid-auto-flow: column; grid-template-rows: repeat(7, auto); }
+  .square { aspect-ratio: 1; border-radius: 2.5px; }
+  .days .square { background: var(--shade); }
+  .days .square.before { background: none; box-shadow: inset 0 0 0 1px var(--border); }
+  .days .square.today { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--fg); }
+  .days button.square:hover { box-shadow: 0 0 0 1.5px var(--muted); }
+
+  .year-name b { font-size: 0.9375rem; font-weight: 600; color: var(--fg); }
+  .year-name { color: var(--muted); white-space: nowrap; }
+  .days button:hover .year-name b { color: var(--accent); }
+  .strips { display: grid; gap: 1.1rem; }
+  .strips > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; }
+  .strips > div > button { text-align: left; line-height: 1.5; }
+  .strips .year-name b { display: block; }
+  .small-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.9rem 1.5rem; max-height: 17rem; margin: -0.9rem -1.1rem -1.1rem; padding: 0.9rem 1.1rem 1.1rem; overflow-y: auto; }
+  .small-years button { display: grid; gap: 0.3rem; text-align: left; }
+  .small-years svg { height: auto; aspect-ratio: 54 / 7; }
+  .small-years path { fill: var(--shade); }
+
+  .month-days { display: grid; gap: 6px; }
+  .month-days .week { display: grid; grid-template-columns: 1.7rem repeat(7, minmax(0, 1fr)); grid-template-rows: 30px repeat(var(--lanes), 17px) 14px; column-gap: 6px; }
+  .month-days .names { grid-template-rows: none; color: var(--muted); text-align: center; }
+  .month-days .number { grid-area: 1 / 1; align-self: start; padding-top: 11px; color: var(--muted); font-size: 0.625rem; text-align: left; }
+  .month-days .number:hover { color: var(--accent); text-decoration: underline; }
+  .month-days .day { position: relative; grid-row: 1 / -1; display: flex; justify-content: space-between; align-items: flex-start; padding: 11px 7px 0; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--border); text-align: left; overflow: hidden; }
+  .month-days .day b { font-size: 0.75rem; font-weight: 600; }
+  .month-days .day > span { color: var(--muted); }
+  .month-days .today { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .month-days .ahead b, .week-days .ahead { color: var(--muted); }
+  .month-days button.day:hover { box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .band { position: absolute; top: 1px; left: 1px; right: 1px; height: 5px; border-radius: 4px 4px 1px 1px; background: var(--shade); }
+  .band.shade-0 { display: none; }
+  .month-days .chart { position: absolute; left: 7px; right: 7px; bottom: 6px; height: 10px; }
+  .month-days path { fill: var(--shade-3); }
+  .month-days .day small { position: absolute; right: 7px; bottom: 6px; padding-left: 3px; background: var(--bg); color: var(--muted); font-size: 0.65rem; }
+  .run { position: relative; margin: 0 6px 3px; padding: 0 4px; background: color-mix(in srgb, var(--tone, var(--border-strong)) var(--wash), var(--bg)); font-size: 0.65625rem; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+  .week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .week-days .day { display: flex; flex-direction: column; align-items: center; height: 198px; border-bottom: 1px solid var(--border); font-size: 0.75rem; }
+  .week-days .ahead { border-color: transparent; }
+  .week-days .today > span:first-child { font-weight: 700; }
+  .week-days b { margin-top: auto; padding-bottom: 4px; font-weight: 600; }
+  .bar { position: relative; width: 87.5%; background: var(--shade-3); }
+  .bar .chart { position: absolute; left: 3px; right: 3px; bottom: 3px; height: min(33% - 3px, 25px); }
+  .bar path { fill: var(--bg); }
+  .week-days button.day:hover .bar { opacity: 0.85; }
+
+  .line { position: relative; height: 34px; border: 1px solid var(--border); }
+  .line i { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--border); }
+  .line .block { top: 2px; bottom: 2px; border: 0; background: var(--shade-4); }
+  .clock { display: flex; justify-content: space-between; margin-top: 5px; color: var(--muted); }
+  .clock span { width: 1rem; text-align: center; }
+  .clock span:first-child { text-align: left; }
+  .clock span:last-child { text-align: right; }
 
   /* Books */
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 1.5rem 0 1rem; }
@@ -168,6 +273,7 @@
   .picked button { flex: none; padding: 0; border: 0; background: var(--border); border-radius: 2px; min-width: 20px; height: 48px; }
   .picked img { display: block; height: 100%; border-radius: 2px; }
   .picked button:hover { opacity: 0.6; }
+  .picked .outside img { opacity: 0.3; }
   .picked button:focus-visible { outline-offset: -2px; }
 
   .made { border-top: 0; margin: 1rem 0; padding: 0; }
@@ -232,15 +338,58 @@
 
   footer { margin-top: 3rem; color: var(--muted); font-size: 0.8rem; text-align: center; }
 
+  /* .side holds the filters in a column of its own. */
+  @media (min-width: 1080px) {
+    #books { position: relative; min-height: 100vh; padding-left: 16.5rem; }
+    .side { position: absolute; top: 0; bottom: 0; left: 0; width: 14.5rem; }
+    #rows { position: sticky; top: 1rem; display: grid; gap: 1.1rem; max-height: calc(100vh - 2rem); margin: -3px; padding: 3px; overflow-y: auto; }
+    .row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.75rem; padding: 0; }
+    .row .pills { grid-area: 2 / 1 / auto / span 2; max-height: calc(3 * 1.7rem + 18px); }
+    .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    #search { flex-basis: 10rem; }
+  }
+  @media (max-width: 1079px) {
+    #filters { display: block; margin-left: auto; padding: 0.35rem 0.8rem; font-size: 0.875rem; }
+    #filters[aria-expanded="true"] { background: var(--panel-active); color: var(--accent); }
+    .tools:has([aria-expanded="false"]) + .side { display: none; }
+    #search { margin-left: 0; }
+  }
+
   @media (max-width: 720px) {
     body { padding: 2rem 1rem 1.5rem; }
+    .time { gap: 0.6rem; }
+    #spans { flex: 1 0 100%; }
+    #spans button { flex: 1; }
+    .steps { flex: 1 0 100%; }
+    .steps h2 { flex: 1; min-width: 0 !important; font-size: 1.05rem; text-align: left; }
+    .step { order: 1; width: 2.4rem; height: 2.4rem; }
+    .tally { flex-basis: 100%; justify-content: space-between; gap: 0.1rem 0.6rem; font-size: 0.8125rem; }
+    .tools { margin-top: 1rem; }
+    #first-weekday { order: 1; margin-left: auto; }
+    .days { padding: 0.7rem; }
+    .strip { flex-direction: column; gap: 0.7rem; }
+    .half, .half:first-child { flex: none; }
+    .half:last-child .weekdays { display: grid; }
+    .half.empty { display: none; }
+    .strips > div { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+    .strips .year-name b { display: inline; }
+    .small-years { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; margin: -0.7rem; padding: 0.7rem; }
+    .month-days { gap: 3px; }
+    .month-days .week { grid-template-columns: 0 repeat(7, minmax(0, 1fr)); grid-template-rows: 34px repeat(var(--lanes), 7px) 14px; column-gap: 3px; margin-left: -3px; }
+    .month-days .names { grid-template-rows: none; }
+    .month-days .number { display: none; }
+    .month-days .day { flex-direction: column; justify-content: flex-start; gap: 1px; padding: 8px 4px 0; }
+    .month-days .day > span { font-size: 0.5625rem; }
+    .month-days .chart { left: 4px; right: 4px; bottom: 4px; height: 8px; }
+    .month-days .day small { display: none; }
+    .run { margin: 0 3px 2px; padding: 0; border-radius: 1px; color: transparent; text-overflow: clip; line-height: 5px; }
+    .week-days { gap: 3px; }
+    .week-days .day { font-size: 0.625rem; }
+    .bar { width: 100%; }
     #search { max-width: none; flex-basis: 100%; }
     .shelves { flex: 1 1 100%; overflow-x: auto; }
     .shelves button { flex: auto; padding: 0.35rem 0.5rem; }
     .shelves small { display: none; }
-    #filters { display: block; margin-left: auto; padding: 0.35rem 0.8rem; font-size: 0.875rem; }
-    #filters[aria-expanded="true"] { background: var(--panel-active); color: var(--accent); }
-    .tools:has([aria-expanded="false"]) + #rows { display: none; }
     .row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; }
     .row > span { grid-column: 1 / -1; padding: 0; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 1rem 0.35rem; }
@@ -271,20 +420,37 @@
   <p class="message" id="message" role="status" hidden></p>
 
   <section id="books" aria-label="Books" hidden>
+    <div class="time" id="time" role="group" aria-label="Time">
+      <div class="choices" id="spans" role="group" aria-label="Span">
+        <button type="button" value="all">All time</button>
+        <button type="button" value="year">Year</button>
+        <button type="button" value="month">Month</button>
+        <button type="button" value="week">Week</button>
+      </div>
+      <div class="steps">
+        <button type="button" class="step" id="earlier" aria-label="Earlier">‹</button>
+        <h2 id="span" aria-live="polite"></h2>
+        <button type="button" class="step" id="later" aria-label="Later">›</button>
+        <button type="button" class="text-button" id="now">Now</button>
+      </div>
+      <p class="tally" id="tally"></p>
+      <button type="button" class="text-button" id="first-weekday"></button>
+      <div class="days" id="days"></div>
+    </div>
     <div class="tools">
       <div class="choices shelves" id="shelves" role="group" aria-label="Shelf"></div>
       <div class="choices" id="orders" role="group" aria-label="Order"></div>
       <button type="button" class="side-button" id="filters" aria-expanded="false" aria-controls="rows">Filters</button>
       <input type="search" id="search" placeholder="Title, author or tag" aria-label="Search">
     </div>
-    <div id="rows"></div>
+    <div class="side"><div id="rows"></div></div>
     <div class="status">
       <p id="shown" role="status"></p>
       <div class="lit" id="lit"></div>
       <button type="button" class="text-button" id="pick-all"></button>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="none-found" id="none-found" hidden>No book matches. <button type="button" class="text-button" id="clear-filters">Show all books</button></p>
+    <p class="none-found" id="none-found" hidden><span></span> <button type="button" class="text-button" id="clear-filters"></button></p>
     <div class="tray">
       <div class="picked" id="picked"></div>
       <p id="count" role="status"></p>
@@ -364,7 +530,33 @@ function crc32(bytes) {
   return ~sum >>> 0;
 }
 
-// openZip maps each file name to a function that unpacks the file and checks its crc32.
+// Entry is a file in the zip, packed by method into size bytes. header is where it begins, and
+// sum the crc32 it must have.
+class Entry {
+  constructor(zip, header, size, method, sum) { Object.assign(this, { zip, header, size, method, sum }); }
+  get packed() {
+    const start = this.header + 30 + this.zip.getUint16(this.header + 26, true) + this.zip.getUint16(this.header + 28, true);
+    return new Uint8Array(this.zip.buffer, start, this.size);
+  }
+  get stream() {
+    const stream = new Blob([this.packed]).stream();
+    return this.method === 0 ? stream : stream.pipeThrough(new DecompressionStream('deflate-raw'));
+  }
+  async unpack() {
+    const file = await new Response(this.stream).blob();
+    if (crc32(new Uint8Array(await file.arrayBuffer())) !== this.sum) throw new Error('A file in the zip is damaged.');
+    return file;
+  }
+  // isPicture looks for the first bytes of a JPEG or a PNG.
+  async isPicture() {
+    try {
+      const start = this.method === 0 ? this.packed : (await this.stream.getReader().read()).value;
+      return [[0xff, 0xd8, 0xff], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]].some(first => first.every((byte, i) => start[i] === byte));
+    } catch { return false; }
+  }
+}
+
+// openZip maps each file name to its Entry.
 async function openZip(file) {
   try { new DecompressionStream('deflate-raw'); } catch { throw new Unusable('This browser cannot unpack a zip. Use a newer one.'); }
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -381,13 +573,7 @@ async function openZip(file) {
     const nameLength = view.getUint16(at + 28, true);
     const header = view.getUint32(at + 42, true);
     const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
-    files.set(name, async () => {
-      const start = header + 30 + view.getUint16(header + 26, true) + view.getUint16(header + 28, true);
-      const packed = new Blob([bytes.subarray(start, start + size)]);
-      const file = method === 0 ? packed : await new Response(packed.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
-      if (crc32(new Uint8Array(await file.arrayBuffer())) !== sum) throw new Error(name + ' is damaged');
-      return file;
-    });
+    files.set(name, new Entry(view, header, size, method, sum));
     at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
   }
   return files;
@@ -545,7 +731,6 @@ const baseName = path => path.slice(path.lastIndexOf('/') + 1);
 // momentOf('1970-01-02T00:00:05') is 86405.
 const momentOf = text => Date.parse(text + 'Z') / 1000;
 const midnightAfter = at => (Math.floor(at / DAY) + 1) * DAY;
-const monthOf = day => new Date(day * DAY * 1000).toISOString().slice(0, 7);
 
 const unescaped = (text = '') => text.replace(/\\([\\tnr])/g, (_, c) => ({ '\\': '\\', t: '\t', n: '\n', r: '\r' })[c]);
 const optional = text => text === undefined || text === '\\N' ? null : unescaped(text);
@@ -577,17 +762,21 @@ function latest(rows, idOf, editedOf) {
   return [...kept.values()];
 }
 
-// hoursOf shares seconds out among the 24 hours of a day, as stated or evenly.
+// hoursOf shares seconds out among the 24 hours of a day, as stated or evenly. The seconds that
+// are over go to the longest hour stated, or to the hour of from.
 function hoursOf(stated, seconds, from, to) {
-  if (!sum(stated, ([, share]) => share)) {
+  const hours = new Array(24).fill(0), hourOf = moment => Math.min(23, Math.floor((moment - Math.floor(from / DAY) * DAY) / 3600));
+  const isStated = sum(stated, ([, share]) => share) > 0;
+  if (!isStated) {
     stated = [];
     for (let at = from, next; at < to; at = next) {
       next = Math.min(to, (Math.floor(at / 3600) + 1) * 3600);
-      stated.push([Math.floor(at / 3600) % 24, next - at]);
+      stated.push([hourOf(at), next - at]);
     }
   }
-  const hours = new Array(24).fill(0), whole = sum(stated, ([, share]) => share);
-  for (const [hour, share] of stated) hours[hour] += share / whole * seconds;
+  const whole = sum(stated, ([, share]) => share);
+  for (const [hour, share] of stated) hours[hour] += Math.floor(share * seconds / whole);
+  hours[isStated ? hours.lastIndexOf(Math.max(...hours)) : hourOf(from)] += seconds - sum(hours, share => share);
   return hours;
 }
 
@@ -599,7 +788,9 @@ class Rows {
   live(kind, state = 2) { return latest(this.all(kind), f => f[0], f => f[1]).filter(f => f[state] === 'live'); }
 }
 
-function readRecord(text) {
+// readRecord reads the books that have a title and one of covers, and what was read of them.
+// written is the day of the backup, and 0 for none.
+function readRecord(text, covers, written = 0) {
   const rows = new Rows(text);
   const books = rows.all('b').map(([extent, key = '', title = '', author = '', , code = '', percent, , , location = '', finished, , , , kept, identifiedBy, , , , restarted = '']) => ({
     extent: integer(extent), key, title, author, code, location,
@@ -618,17 +809,15 @@ function readRecord(text) {
   const opened = new Map();
   const open = book => {
     const id = book.extent || book.key;
-    if (!opened.has(id)) opened.set(id, Object.assign(book, { sittings: [], highlights: [], notes: 0 }));
+    if (!opened.has(id)) opened.set(id, Object.assign(book, { sittings: [], highlights: [], notes: 0, loose: [] }));
     return opened.get(id);
   };
-  const counted = [];
   for (const sitting of sittings) {
-    if (sitting.book && !isBook(sitting.book)) continue;
-    if (sitting.book) sitting.book = open(sitting.book);
+    if (!sitting.book || !isBook(sitting.book)) continue;
+    sitting.book = open(sitting.book);
     if (sitting.seconds < LEAST_SECONDS) continue;
     sitting.day = Math.floor(sitting.from / DAY);
-    counted.push(sitting);
-    sitting.book?.sittings.push(sitting);
+    sitting.book.sittings.push(sitting);
   }
   for (const book of books) if (book.kept && book.extent && isBook(book)) open(book);
 
@@ -640,12 +829,18 @@ function readRecord(text) {
     book.left = book.finished || book.percent < 0.5 || !covering.length ? null
       : sum(covering, sitting => sitting.paged) * (100 - book.percent) / 100 / sum(covering, sitting => sitting.covered);
   }
-  const listed = [...opened.values()].sort((a, b) => (b.last > a.last) - (b.last < a.last) || b.seconds - a.seconds);
-  const unread = addMarks(rows, listed, books, paperBooks);
-  addNames(rows, listed, unread);
-  [...listed, ...unread].forEach((book, i) => { book.number = i; });
-  return { books: listed, unread, sittings: counted, firstDay: counted.length ? counted[0].day : 0 };
+  const listed = [...opened.values()].sort(byLast);
+  addMarks(rows, listed, books, paperBooks);
+  addNames(rows, listed);
+
+  const known = listed.filter(book => book.title && covers.has(book.coverFile));
+  known.forEach((book, i) => Object.assign(book, { whole: book, number: i }));
+  const read = known.flatMap(book => book.sittings).sort((a, b) => a.from - b.from), byDay = new Map();
+  for (const { day, seconds } of read) byDay.set(day, (byDay.get(day) || 0) + seconds);
+  const today = Math.max(written, read.at(-1)?.day || 0) || Math.floor(Date.now() / 1000 / DAY);
+  return { books: known, uncovered: listed.length - known.length, sittings: read, byDay, firstDay: read.length ? read[0].day : today, today };
 }
+const byLast = (a, b) => (b.last > a.last) - (b.last < a.last) || b.seconds - a.seconds;
 
 // readSittings finds the book of each sitting. Its seconds give way to timed or paged
 // when that is at least as long.
@@ -669,7 +864,7 @@ function readSittings(rows, books) {
     const counted = timed && timed >= seconds ? timed : paged && paged >= seconds ? paged : seconds;
     const stated = (f[9] || '').split(';').filter(Boolean).map(part => part.split(':').map(Number));
     const to = momentOf(f[1]) || from;
-    return { book: findBook(extentOf.get(end) ?? end, f[7]), from, to, seconds: counted, hours: hoursOf(stated, counted, from, to), paged, covered: real(f[22]) };
+    return { book: findBook(extentOf.get(end) ?? end, f[7]), from, to, seconds: counted, hours: hoursOf(stated, counted, from, to), paged, covered: real(f[22]), turns: integer(f[4]), progress: real(f[8], null) };
   }).filter(sitting => sitting.from);
 }
 
@@ -712,7 +907,11 @@ function addPaperBooks(rows, books, sittings) {
       for (let at = from, stop; at < to; at = stop) {
         stop = Math.min(to, midnightAfter(at));
         const seconds = stop - at, covered = pages ? (last - first) / pages * seconds / (to - from) : 0;
-        sittings.push({ book, from: at, to: stop - (stop % DAY ? 0 : 1), seconds, hours: hoursOf([], seconds, at, stop), paged: seconds, covered });
+        const [opened, closed] = [at, stop].map(moment => (last - first) * (moment - from) / (to - from));
+        sittings.push({
+          book, from: at, to: stop - (stop % DAY ? 0 : 1), seconds, hours: hoursOf([], seconds, at, stop), paged: seconds, covered,
+          turns: Math.round(closed) - Math.round(opened), progress: pages ? between(0, (first + closed) / pages, 1) : null,
+        });
       }
     }
   }
@@ -720,8 +919,8 @@ function addPaperBooks(rows, books, sittings) {
 }
 const paperKey = added => 'paper-' + added.replace(/\W/g, '');
 
-// addMarks gives each book its highlights, latest first, each with the notes on it. The
-// books with highlights that are not in listed are returned.
+// addMarks gives each book of listed its highlights, latest first. days holds the day of a
+// highlight and those of the notes on it, and loose the days of the notes on none.
 function addMarks(rows, listed, books, paperBooks) {
   const marks = rows.all('a').filter(f => PASSAGES.has(f[2]) && f[4] !== 'retired').map(f => ({
     extent: integer(f[0]), title: f[1], kind: f[2], at: f[3], start: integer(f[5], -1), end: integer(f[6], -1), location: integer(f[7], -1), colour: f[9] || '', text: f[10] || '', notes: [],
@@ -746,38 +945,30 @@ function addMarks(rows, listed, books, paperBooks) {
     marks.push({ extent: book.extent, title: book.title, kind: 'note', at: written, start: passage ? passage.start : integer(from, -1), on: passage, text: unescaped(words) });
   }
 
-  // finder looks a mark up among some books by its extent, then by its title.
-  const finder = some => {
-    const [byExtent, byTitle] = [book => book.extent, book => plain(book.title)].map(keyOf => new Map([...some].reverse().map(book => [keyOf(book), book])));
-    return mark => (mark.extent && byExtent.get(mark.extent)) || byTitle.get(plain(mark.title));
-  };
-  const inListed = finder(listed), inBooks = finder(books.filter(isBook)), unread = new Map();
-  const marksOf = groupBy(marks, mark => {
-    const book = inListed(mark);
-    if (book) return book;
-    const key = plain(mark.title);
-    if (!unread.has(key)) unread.set(key, { extent: 0, key: '', author: '', code: '', percent: -1, ...inBooks(mark), title: mark.title, seconds: 0, days: [], sittings: [], last: -Infinity });
-    return unread.get(key);
-  });
+  const [byExtent, byTitle] = [book => book.extent, book => plain(book.title)].map(keyOf => new Map([...listed].reverse().map(book => [keyOf(book), book])));
+  const marksOf = groupBy(marks, mark => (mark.extent && byExtent.get(mark.extent)) || byTitle.get(plain(mark.title)));
+  marksOf.delete(undefined);
+  const dayMade = mark => Math.floor(momentOf(mark.at) / DAY);
   for (const [book, own] of marksOf) {
     own.sort((a, b) => a.at < b.at ? 1 : -1);
     const notes = own.filter(mark => mark.kind === 'note');
     book.highlights = own.filter(mark => mark.kind !== 'note');
     book.notes = notes.length;
-    for (const mark of book.highlights) mark.book = book;
+    for (const mark of book.highlights) Object.assign(mark, { book, days: [dayMade(mark)] });
     for (const note of notes.reverse()) {
       // around: the passages that note lies in, the shortest and nearest in time first.
       const around = book.highlights.filter(mark => mark.start >= 0 && mark.start <= note.start && mark.end >= note.start && mark.extent === note.extent)
         .sort((a, b) => (a.end - a.start) - (b.end - b.start) || Math.abs(momentOf(a.at) - momentOf(note.at)) - Math.abs(momentOf(b.at) - momentOf(note.at)));
-      (note.on || around[0])?.notes.push(note.text);
+      const passage = note.on || around[0];
+      passage?.notes.push(note.text);
+      (passage?.days || book.loose).push(dayMade(note));
     }
   }
-  return [...unread.values()].filter(book => book.highlights.length);
 }
 
 // addNames sets the title, authors, publisher and tags of each book as they were edited,
 // every value under the name that most of listed use for it.
-function addNames(rows, listed, unread) {
+function addNames(rows, listed) {
   const edits = new Map();
   for (const [, key, extent, field, value] of latest(rows.all('d'), f => [f[1], f[1] ? '' : f[2], f[3]].join('\t'), f => f[0])) {
     const id = unescaped(key) || integer(extent);
@@ -803,7 +994,7 @@ function addNames(rows, listed, unread) {
   }
 
   const once = list => [...new Map([...list].reverse().map(name => [plain(name), name])).values()].reverse();
-  for (const book of [...listed, ...unread]) {
+  for (const book of listed) {
     const { title, authors: line, publisher, language, tags = '' } = edits.get(book.key || book.extent) || {};
     book.title = title || book.title;
     book.author = line || book.author;
@@ -827,7 +1018,7 @@ function addNames(rows, listed, unread) {
       for (const tag of once(own.map(([, tag]) => tag))) names.count(tag);
     }
   }
-  for (const book of [...listed, ...unread]) {
+  for (const book of listed) {
     book.search = searchable([
       book.title, book.author, ...book.authors.flatMap(name => authors.every(name)), ...(book.publisher ? publishers.every(book.publisher) : []),
       ...book.tags.flatMap(([type, tag]) => [...types.every(type), ...tagsOf(type).every(tag)]),
@@ -841,6 +1032,161 @@ function addNames(rows, listed, unread) {
 
 // wholePercent rounds as the app does: a half goes to the even number.
 const wholePercent = percent => { const low = Math.floor(percent); return percent - low === 0.5 ? low + low % 2 : Math.round(percent); };
+
+// ---------- the time ----------
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const short = month => MONTHS[month].slice(0, 3);
+
+// dayOf(1970, 0, 1) is 0. partsOf gives the year, the month and the date of a day.
+const dayOf = (year, month, date) => Date.UTC(year, month, date) / 1000 / DAY;
+const partsOf = day => { const at = new Date(day * DAY * 1000); return [at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()]; };
+const yearOf = day => partsOf(day)[0];
+
+// time: the span that the calendar shows, and a day in it. sunday is 1 when weeks begin on a Sunday.
+const time = { span: 'all', day: 0, sunday: 0 };
+const weekdayOf = day => (day + 3) % 7;
+const columnOf = day => (weekdayOf(day) + time.sunday) % 7;
+const weekOf = day => day - columnOf(day);
+
+// numberOf gives the year that a week belongs to and its number, 1 for the one with 4 January.
+function numberOf(week) {
+  const year = yearOf(week + 3);
+  return [year, (week - weekOf(dayOf(year, 0, 4))) / 7 + 1];
+}
+// monthsLater keeps the date, or takes the last day of a shorter month.
+function monthsLater(day, by) {
+  const [year, month, date] = partsOf(day);
+  return Math.min(dayOf(year, month + by, date), dayOf(year, month + by + 1, 0));
+}
+
+const fullMonth = day => { const [year, month] = partsOf(day); return `${MONTHS[month]} ${year}`; };
+const fullDay = day => `${WEEKDAYS[weekdayOf(day)]}, ${partsOf(day)[2]} ${fullMonth(day)}`;
+const shortDay = day => { const [, month, date] = partsOf(day); return `${short(month)} ${date}`; };
+
+// yearAfter is ' 1970' for an old day, and nothing for one in the last 11 months of the record.
+function yearAfter(day) {
+  const [year, month] = partsOf(day), [lastYear, lastMonth] = partsOf(record.today);
+  return (lastYear - year) * 12 + lastMonth - month > 10 ? ' ' + year : '';
+}
+const monthName = day => MONTHS[partsOf(day)[1]] + yearAfter(day);
+const dateName = day => { const [, month, date] = partsOf(day); return `${date} ${MONTHS[month]}`; };
+function weekName(first) {
+  const last = first + 6, [from, to] = [first, last].map(day => partsOf(day));
+  return (from[1] === to[1] ? `${from[2]}–${dateName(last)}` : `${dateName(first)} – ${dateName(last)}`) + yearAfter(last);
+}
+
+// SPANS: days gives the first and the last day of the span around a day, and step the day some
+// spans later. name is a heading for the calendar. alone and when name the span in a story.
+const SPANS = {
+  all: {
+    days: () => [record.firstDay, record.today],
+    name: () => `Since ${fullMonth(record.firstDay)}`,
+  },
+  year: {
+    days: day => [dayOf(yearOf(day), 0, 1), dayOf(yearOf(day), 11, 31)],
+    step: (day, by) => monthsLater(day, by * 12),
+    name: day => String(yearOf(day)),
+    alone: day => String(yearOf(day)),
+    when: day => `in ${yearOf(day)}`,
+  },
+  month: {
+    days: day => { const [year, month] = partsOf(day); return [dayOf(year, month, 1), dayOf(year, month + 1, 0)]; },
+    step: monthsLater,
+    name: fullMonth,
+    alone: monthName,
+    when: day => `in ${monthName(day)}`,
+  },
+  week: {
+    days: day => [weekOf(day), weekOf(day) + 6],
+    step: (day, by) => day + by * 7,
+    name: day => { const week = weekOf(day); return `${shortDay(week)} – ${shortDay(week + 6)}, ${numberOf(week)[0]}`; },
+    alone: day => weekName(weekOf(day)),
+    when: day => `in the week of ${dateName(weekOf(day))}${yearAfter(weekOf(day))}`,
+  },
+  day: {
+    days: day => [day, day],
+    step: (day, by) => day + by,
+    name: fullDay,
+    alone: day => dateName(day) + yearAfter(day),
+    when: day => `on ${dateName(day)}${yearAfter(day)}`,
+  },
+};
+
+const grouped = number => number.toLocaleString('en');
+const hoursAndMinutes = seconds => {
+  const minutes = Math.round(seconds / 60);
+  return [minutes >= 60 && Math.floor(minutes / 60) + 'h', (minutes % 60 || minutes < 60) && minutes % 60 + 'm'].filter(Boolean).join(' ');
+};
+// roundly gives whole hours from a day on. briefly fits a small box: 1h05.
+const roundly = seconds => seconds >= DAY ? `${grouped(Math.round(seconds / 3600))}h` : hoursAndMinutes(seconds);
+const briefly = seconds => { const minutes = Math.round(seconds / 60); return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`; };
+
+const secondsOn = day => record.byDay.get(day) || 0;
+const daysRead = (first, last) => [...record.byDay.keys()].filter(day => day >= first && day <= last);
+const sittingsOver = (first, last) => record.sittings.filter(({ day }) => day >= first && day <= last);
+
+// readOver lists the books read from first to last, the latest first. part gives a book the
+// numbers of those days, and leaves its whole as it is.
+function readOver(first, last) {
+  const within = day => day >= first && day <= last;
+  const part = ([whole, sittings]) => {
+    const finished = whole.finished && within(whole.days.at(-1)), byEnd = sittings.filter(({ progress }) => progress !== null).sort((a, b) => a.to - b.to);
+    const highlights = whole.highlights.filter(({ days }) => days.some(within));
+    return Object.assign(Object.create(whole), {
+      sittings, finished, highlights,
+      seconds: sum(sittings, ({ seconds }) => seconds),
+      days: unique(sittings.map(({ day }) => day)),
+      last: greatest(sittings.map(({ to }) => to)),
+      percent: finished || !byEnd.length ? finished ? whole.percent : -1 : between(0, byEnd.at(-1).progress * 100, 100),
+      notes: sum(highlights, ({ notes }) => notes.length) + whole.loose.filter(within).length,
+    });
+  };
+  return [...groupBy(sittingsOver(first, last), ({ book }) => book)].map(part).sort(byLast);
+}
+
+// --- the days of a calendar ---
+
+// shadeOf is 0 for a day without reading, and 4 for one near peak, the busiest day of its span.
+const shadeOf = (seconds, peak) => seconds > 0 ? 1 + [0.15, 0.4, 0.66].filter(share => seconds / peak > share).length : 0;
+
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+const hoursOver = sittings => HOURS.map(hour => sum(sittings, ({ hours }) => hours[hour]));
+
+// booksOn lists the books of a day's sittings, the longest read first.
+function booksOn(sittings) {
+  const own = groupBy(sittings, ({ book }) => book), spent = book => sum(own.get(book), ({ seconds }) => seconds);
+  return [...own.keys()].sort((a, b) => spent(b) - spent(a));
+}
+
+// lanesOf gives each day of a week its books in depth lanes. A book read on days in a row is one
+// run, { book, start, span }, that keeps its lane.
+function lanesOf(week, depth) {
+  const lanes = [];
+  for (const [start, books] of week.entries()) {
+    const here = Array.from({ length: depth }, (_, lane) => books[lane] ? { book: books[lane], start, span: 1 } : null);
+    for (const [lane, run] of (lanes.at(-1) || []).entries()) {
+      const at = run ? here.findIndex(one => one?.book === run.book) : -1;
+      if (at < 0) continue;
+      run.span++;
+      [here[at], here[lane]] = [here[lane], run];
+    }
+    lanes.push(here);
+  }
+  return lanes;
+}
+
+// blocksOn gives the stretches of a day that were read, in seconds from midnight.
+function blocksOn(day) {
+  return sittingsOver(day, day).flatMap(({ from, to, hours }) => {
+    const [opened, closed] = [from, Math.max(from, to)].map(moment => moment - day * DAY);
+    return HOURS.filter(hour => hours[hour] > 0).map(hour => {
+      const start = Math.max(hour * 3600, opened), end = Math.min((hour + 1) * 3600, closed);
+      return start < end ? [start, Math.min(start + hours[hour], end)] : [hour * 3600, hour * 3600 + hours[hour]];
+    });
+  }).sort(([a], [b]) => a - b);
+}
 // ---------- drawing ----------
 
 const WIDTH = 1080, HEIGHT = 1920;
@@ -2673,18 +3019,18 @@ function plainCover(book) {
 
 // ---------- the list of stories ----------
 
-// commonOf names what books have in common, as a heading and as the end of a sentence.
+// commonOf names what books have in common, as a heading and as the end of a sentence: the time
+// on the calendar, an author, a tag, or the month of the first.
 function commonOf(books) {
-  const same = valueOf => { const values = unique(books.map(valueOf)); return values.length === 1 && values[0]; };
+  const { alone, when } = SPANS[time.span];
+  if (alone) return { heading: alone(time.day), when: when(time.day) };
   const read = books.filter(book => book.days.length), finished = books.every(book => book.finished);
-  const month = finished && read.length === books.length && same(book => monthOf(book.days.at(-1)));
-  if (month) return { heading: monthName(month), when: `in ${monthName(month)}` };
-  if (same(book => book.authors.join(', '))) return { heading: books[0].authors.join(', '), when: `by ${books[0].authors.join(', ')}` };
+  if (unique(books.map(book => book.authors.join(', '))).length === 1 && books[0].authors.length) return { heading: books[0].authors.join(', '), when: `by ${books[0].authors.join(', ')}` };
   for (const [field, values] of filter.lit) for (const value of values) {
     if (field.none && value && books.every(book => hasValue(book, field, value))) return { heading: value, when: value };
   }
   if (!read.length) return { heading: 'My books', when: '' };
-  const since = monthName(monthOf(read.reduce((first, book) => Math.min(first, finished ? book.days.at(-1) : book.days[0]), Infinity)));
+  const since = monthName(read.reduce((first, book) => Math.min(first, finished ? book.days.at(-1) : book.days[0]), Infinity));
   return { heading: `Since ${since}`, when: `since ${since}` };
 }
 // timeOfAll is '219 hours' or '12 minutes', and nothing for no time.
@@ -2740,8 +3086,8 @@ const STORIES = [
       return [{ key: '', books: [latest.book, ...others], all: books, nights: unique(late.map(({ day }) => day)), latestAt: latest.to }];
     },
     words: ({ books, all, nights, latestAt }) => {
-      const months = unique(nights.map(monthOf)).sort(), at = new Date(latestAt * 1000), author = commonOf(all).when.match(/^by (.*)/);
-      const when = author ? `with ${author[1]}` : `${months.length > 1 ? 'since' : 'in'} ${monthName(months[0])}`;
+      const months = unique(nights.sort((a, b) => a - b).map(monthName)), at = new Date(latestAt * 1000), common = commonOf(all).when;
+      const when = time.span !== 'all' ? common : /^by /.test(common) ? common.replace('by', 'with') : `${months.length > 1 ? 'since' : 'in'} ${months[0]}`;
       return [
         ['date', 'Date', at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^(\w+) /, '$1, ')],
         ['clock', 'Clock', `${at.getUTCHours()}:${String(at.getUTCMinutes()).padStart(2, '0')}`],
@@ -2765,7 +3111,7 @@ const STORIES = [
     },
     words: ({ all, languages }) => {
       const { heading, when } = commonOf(all);
-      return [['when', 'Since when', /^(?:in|since) /.test(when) ? `Read ${when}` : heading], ...languages.flatMap(({ code, script, seconds }) => {
+      return [['when', 'Since when', /^(?:in|on|since) /.test(when) ? `Read ${when}` : heading], ...languages.flatMap(({ code, script, seconds }) => {
         const name = ownName(code);
         return [[`name-${code}`, name, name.toLocaleUpperCase(code)], [`time-${code}`, `Time for ${name}`, timeIn(unitsOf(script), seconds < 7200 ? seconds : Math.round(seconds / 3600) * 3600)]];
       })];
@@ -2774,7 +3120,7 @@ const STORIES = [
   },
   {
     name: 'Now playing', about: 'A tape of a book you are reading. The reels show how far you are.', draw: nowPlaying,
-    subjects: books => books.filter(book => !book.finished && book.seconds && book.percent >= 0.5).map(book => ({ key: book.key || book.title, name: tidyTitle(book.title), books: [book] })),
+    subjects: books => books.map(({ whole }) => whole).filter(book => !book.finished && book.seconds && book.percent >= 0.5).map(book => ({ key: book.key || book.title, name: tidyTitle(book.title), books: [book] })),
     words: ({ books: [book] }) => {
       const speech = speechOf(book);
       return [['title', 'Title', tidyTitle(book.title).split(': ')[0]], ['author', 'Author', book.author], ['read', 'First line', speech.read(timeIn(speech, book.seconds), book.left)], ['left', 'Second line', book.left ? speech.left(timeIn(speech, book.left)) : '']];
@@ -2783,7 +3129,7 @@ const STORIES = [
   },
   {
     name: 'The End', about: 'The last card of the film, for a book you finished.', draw: theEnd,
-    subjects: books => books.filter(book => book.finished).map(book => ({ key: book.key || book.title, name: tidyTitle(book.title), books: [book] })),
+    subjects: books => books.filter(book => book.finished).map(({ whole }) => ({ key: whole.key || whole.title, name: tidyTitle(whole.title), books: [whole] })),
     words: ({ books: [book] }) => {
       const speech = speechOf(book);
       return [['ending', 'Closing words', speech.end], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['time', 'Last line', book.seconds ? speech.over(timeIn(speech, book.seconds), book.days.length) : '']];
@@ -2805,9 +3151,7 @@ const STORIES = [
 
 // ---------- the books page ----------
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-// backup maps the name of each file in the zip to a function that unpacks it.
+// backup maps the name of each file in the zip to its Entry.
 let backup = null, record = null;
 
 function make(tag, properties, ...children) {
@@ -2825,32 +3169,17 @@ const say = (text, problem = false) => {
 const button = (properties, ...children) => make('button', { type: 'button', ...properties }, ...children);
 const press = (element, on) => element.setAttribute('aria-pressed', Boolean(on));
 
-const count = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
-const hoursAndMinutes = seconds => {
-  const minutes = Math.round(seconds / 60);
-  return [minutes >= 60 && Math.floor(minutes / 60) + 'h', (minutes % 60 || minutes < 60) && minutes % 60 + 'm'].filter(Boolean).join(' ');
-};
-
-// monthName('1970-12') is December, with the year when that is not one of the last 11 months.
-function monthName(month) {
-  const [year, number] = month.split('-').map(Number), [lastYear, last] = monthOf(record.sittings.at(-1)?.day || 0).split('-').map(Number);
-  return MONTHS[number - 1] + ((lastYear - year) * 12 + last - number > 10 ? ' ' + year : '');
-}
+const count = (n, one, many = one + 's') => `${grouped(n)} ${n === 1 ? one : many}`;
 
 // --- covers ---
 
-// jackets maps a book to its cover, as a file with a url.
+// jackets maps a whole book to its cover, as a file with a url, or to a plain cover for a
+// damaged one.
 const jackets = new Map();
-function jacketOf(book) {
-  if (!jackets.has(book)) jackets.set(book, readJacket(book).then(blob => ({ blob, url: URL.createObjectURL(blob) })));
-  return jackets.get(book);
-}
-async function readJacket(book) {
-  try {
-    const blob = await backup.get(book.coverFile)(), [a, b] = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
-    if ((a === 0xff && b === 0xd8) || (a === 0x89 && b === 0x50)) return blob;
-  } catch {}
-  return new Promise(done => plainCover(book).toBlob(done, 'image/png'));
+function jacketOf({ whole }) {
+  const read = () => backup.get(whole.coverFile).unpack().catch(() => new Promise(done => plainCover(whole).toBlob(done, 'image/png')));
+  if (!jackets.has(whole)) jackets.set(whole, read().then(blob => ({ blob, url: URL.createObjectURL(blob) })));
+  return jackets.get(whole);
 }
 
 // nearby loads the cover of a tile that comes near the window.
@@ -2870,7 +3199,6 @@ const SHELVES = [
   { name: 'All', holds: () => true },
   { name: 'Finished', holds: book => book.finished },
   { name: 'Unfinished', holds: book => !book.finished },
-  { name: 'Highlights only', unread: true, holds: () => true },
 ];
 const ORDERS = [
   { name: 'Recent', turns: ['latest first', 'earliest first'] },
@@ -2885,10 +3213,9 @@ const isLit = (field, value) => filter.lit.get(field)?.has(value);
 const hasValue = (book, field, value) => value === '' ? !field.of(book).length : field.of(book).includes(value);
 const passes = (book, without) => filter.shelf.holds(book) && book.search.includes(filter.words)
   && [...filter.lit].every(([field, values]) => field === without || [...values].every(value => hasValue(book, field, value)));
-const onShelf = () => filter.shelf.unread ? record.unread : record.books;
 
 function shownBooks() {
-  const books = onShelf().filter(book => passes(book)), { by } = filter.order;
+  const books = inTime.filter(book => passes(book)), { by } = filter.order;
   if (by) books.sort((a, b) => by(b) - by(a));
   return filter.turned ? books.reverse() : books;
 }
@@ -2898,7 +3225,6 @@ function fieldsOf(books) {
   for (const book of books) for (const type of book.tags.keys()) types.set(type, (types.get(type) || 0) + 1);
   const names = [...types].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([type]) => type);
   return [
-    { name: 'Last read', one: true, of: book => book.days.length ? [monthOf(book.days.at(-1))] : [], label: monthName, sort: (a, b) => a < b ? 1 : -1 },
     { name: 'Author', one: true, of: book => book.authors },
     { name: 'Publisher', one: true, of: book => book.publisher ? [book.publisher] : [] },
     ...names.map(name => ({ name, none: true, of: book => book.tags.get(name) || [] })),
@@ -2915,14 +3241,14 @@ function light(field, value) {
 
 // pillsOf lists the values of field with their number of books, the most first.
 function pillsOf(field, shown) {
-  const books = field.one ? onShelf().filter(book => passes(book, field)) : shown, counts = new Map();
+  const books = field.one ? inTime.filter(book => passes(book, field)) : shown, counts = new Map();
   for (const value of filter.lit.get(field) || []) counts.set(value, 0);
   for (const book of books) for (const value of field.of(book)) counts.set(value, (counts.get(value) || 0) + 1);
   counts.delete('');
   const values = [...counts.keys()], numbers = values.every(value => /^\d+$/.test(value));
-  values.sort(field.sort || ((a, b) => numbers ? a - b : counts.get(b) - counts.get(a) || a.localeCompare(b)));
+  values.sort((a, b) => numbers ? a - b : counts.get(b) - counts.get(a) || a.localeCompare(b));
   const without = field.none ? books.filter(book => !field.of(book).length).length : 0;
-  const pills = values.map(value => [value, field.label?.(value) || value, counts.get(value)]);
+  const pills = values.map(value => [value, value, counts.get(value)]);
   return without || isLit(field, '') ? [...pills, ['', 'not set', without]] : pills;
 }
 
@@ -2934,12 +3260,12 @@ function showRow(field, shown) {
   field.row ??= make('div', { className: 'row' }, make('span', { textContent: field.name, title: field.name }), field.pills, field.more);
   const pills = pillsOf(field, shown);
   field.pills.replaceChildren(...pills.map(([value, label, books]) => {
-    const pill = button({ className: value ? 'pill' : 'pill none', place: `${field.name}\n${value}`, onclick: () => light(field, value) }, label, make('small', { textContent: books }));
+    const pill = button({ className: value ? 'pill' : 'pill none', place: `${field.name}\n${value}`, onclick: () => light(field, value) }, label, make('small', { textContent: grouped(books) }));
     press(pill, isLit(field, value));
     return pill;
   }));
   field.row.hidden = !pills.some(([value]) => value) || (field.one && pills.length < 2 && !filter.lit.has(field));
-  field.more.all = `All ${pills.length}`;
+  field.more.all = `All ${grouped(pills.length)}`;
   if (!field.row.classList.contains('open')) field.more.textContent = field.more.all;
 }
 // showMore hides the button of a row that fits on one line.
@@ -2953,10 +3279,8 @@ let shown = [];
 function showBooks() {
   const { place } = document.activeElement;
   shown = shownBooks();
-  const finished = record.books.filter(book => book.finished).length;
   $('shelves').replaceChildren(...SHELVES.map(shelf => {
-    const books = shelf.unread ? record.unread.length : shelf === SHELVES[0] ? record.books.length : shelf === SHELVES[1] ? finished : record.books.length - finished;
-    const one = button({ hidden: !books && shelf !== filter.shelf, place: shelf.name, onclick: () => { filter.shelf = shelf; showBooks(); } }, shelf.name, make('small', { textContent: books }));
+    const one = button({ place: shelf.name, onclick: () => { filter.shelf = shelf; showBooks(); } }, shelf.name, make('small', { textContent: grouped(inTime.filter(shelf.holds).length) }));
     press(one, shelf === filter.shelf);
     return one;
   }));
@@ -2972,14 +3296,17 @@ function showBooks() {
   showMore();
 
   $('lit').replaceChildren(...[...filter.lit].flatMap(([field, values]) => [...values].map(value => {
-    const label = value ? field.label?.(value) || value : `${field.name} not set`;
+    const label = value || `${field.name} not set`;
     const pill = button({ className: 'pill', title: `Stop filtering by ${label}`, place: `${field.name}\n${value}`, onclick: () => light(field, value) }, label + ' ×');
     press(pill, true);
     return pill;
   })));
-  $('shown').textContent = shown.length === onShelf().length ? count(shown.length, 'book') : `${shown.length} of ${count(onShelf().length, 'book')}`;
+  const all = join(count(inTime.length, 'book'), time.span !== 'all' && `read ${SPANS[time.span].when(time.day)}`);
+  $('shown').textContent = shown.length === inTime.length ? all : `${grouped(shown.length)} of ${all}`;
   $('grid').replaceChildren(...shown.map(tileOf));
   $('none-found').hidden = shown.length > 0;
+  $('none-found').firstChild.textContent = inTime.length ? 'No book matches.' : `Nothing was read ${SPANS[time.span].when?.(time.day)}.`;
+  $('clear-filters').textContent = inTime.length ? 'Clear the filters' : 'Show all time';
   showPicks();
   if (place) [...$('books').querySelectorAll('button')].find(one => one.place === place)?.focus({ preventScroll: true });
 }
@@ -2987,43 +3314,52 @@ function showBooks() {
 function clearFilters() {
   Object.assign(filter, { shelf: SHELVES[0], words: '', lit: new Map() });
   $('search').value = '';
-  showBooks();
 }
 
+// tileOf gives the tile of a whole book, with the numbers of the span shown.
 function tileOf(book) {
-  if (book.tile) return book.tile;
+  const { whole } = book, { tile } = whole;
+  if (tile?.book === book) return tile;
   const progress = book.finished ? 100 : Math.max(0, wholePercent(book.percent));
   const marks = [book.highlights.length && count(book.highlights.length, 'highlight'), book.notes && count(book.notes, 'note')].filter(Boolean).join(', ');
-  const author = field => ({ className: 'author', lang: book.language, textContent: book.author, title: book.author, disabled: !book.authors.length || filter.shelf.unread, onclick: () => light(field, book.authors[0]) });
-  book.tile = make('div', { className: 'tile', book },
-    button({ className: 'pick', title: book.title, onclick: event => pick(book, event.shiftKey) },
-      make('span', { className: 'jacket' }, make('span', {}, make('img', { alt: '', decoding: 'async' }), make('i', { className: 'tick' }))),
-      make('span', { className: 'read' }, make('i', { style: `width: ${progress}%` })),
-      make('span', { className: 'title', lang: book.language, textContent: book.title })),
-    button(author(fields.find(({ name }) => name === 'Author'))),
+  const figures = [
     make('p', { className: 'figures' },
       make('span', { textContent: book.seconds ? hoursAndMinutes(book.seconds) : 'No time counted' }),
       make('span', { textContent: book.finished ? 'Finished' : progress ? `${progress}%` : '' })),
-    marks ? make('p', { className: 'figures', textContent: marks }) : null);
-  nearby.observe(book.tile);
-  return book.tile;
+    make('p', { className: 'figures', textContent: marks }),
+  ];
+  if (tile) tile.querySelectorAll('.figures').forEach((old, i) => old.replaceWith(figures[i]));
+  else {
+    const { title, author, authors, language: lang } = whole;
+    whole.tile = make('div', { className: 'tile' },
+      button({ className: 'pick', title, onclick: event => pick(whole, event.shiftKey) },
+        make('span', { className: 'jacket' }, make('span', {}, make('img', { alt: '', decoding: 'async' }), make('i', { className: 'tick' }))),
+        make('span', { className: 'read' }, make('i', {})),
+        make('span', { className: 'title', lang, textContent: title })),
+      button({ className: 'author', lang, textContent: author, title: author, disabled: !authors.length, onclick: () => light(fields[0], authors[0]) }),
+      ...figures);
+    nearby.observe(whole.tile);
+  }
+  whole.tile.querySelector('.read i').style.width = `${progress}%`;
+  return Object.assign(whole.tile, { book });
 }
 
 // --- what is picked ---
 
-// anchor: the book that a click with the shift key picks from.
+// picked holds whole books. anchor is the one that a click with the shift key picks from.
 const picked = new Set();
 let anchor = null;
+const pickedInTime = () => inTime.filter(({ whole }) => picked.has(whole));
 
 function pick(book, range) {
-  const from = shown.indexOf(anchor), to = shown.indexOf(book);
-  if (range && from >= 0) for (const one of shown.slice(Math.min(from, to), Math.max(from, to) + 1)) picked.add(one);
+  const [from, to] = [anchor, book].map(one => shown.findIndex(({ whole }) => whole === one));
+  if (range && from >= 0) for (const { whole } of shown.slice(Math.min(from, to), Math.max(from, to) + 1)) picked.add(whole);
   else if (!picked.delete(book)) picked.add(book);
   anchor = book;
   showPicks();
 }
 function pickAll(on = true) {
-  for (const book of shown) if (on) picked.add(book); else picked.delete(book);
+  for (const { whole } of shown) if (on) picked.add(whole); else picked.delete(whole);
   showPicks();
 }
 function unpickAll() {
@@ -3034,23 +3370,26 @@ function unpickAll() {
 
 const TRAY_LENGTH = 40;
 function showPicks() {
-  for (const book of [...record.books, ...record.unread]) if (book.tile) press(book.tile.firstChild, picked.has(book));
-  const all = shown.length > 0 && shown.every(book => picked.has(book));
-  $('pick-all').textContent = all ? `Unpick ${shown.length > 1 ? 'these ' + shown.length : 'this one'}` : `Pick ${shown.length > 1 ? 'all ' + shown.length : 'this one'}`;
+  for (const book of record.books) if (book.tile) press(book.tile.firstChild, picked.has(book));
+  const all = shown.length > 0 && shown.every(({ whole }) => picked.has(whole)), within = pickedInTime().length, outside = picked.size - within;
+  $('pick-all').textContent = all ? `Unpick ${shown.length > 1 ? 'these ' + grouped(shown.length) : 'this one'}` : `Pick ${shown.length > 1 ? 'all ' + grouped(shown.length) : 'this one'}`;
   $('pick-all').hidden = !shown.length;
   $('pick-all').onclick = () => pickAll(!all);
-  $('count').textContent = picked.size ? `${count(picked.size, 'book')} picked` : 'Pick books by their covers.';
-  $('make').disabled = $('unpick').disabled = !picked.size;
-  $('picked').replaceChildren(...[...picked].reverse().slice(0, TRAY_LENGTH).map(book => {
+  $('count').textContent = !picked.size ? 'Pick books by their covers.' : !outside ? `${count(within, 'book')} picked`
+    : `${count(within, 'book')} picked, ${grouped(outside)} more outside ${SPANS[time.span].name(time.day)}`;
+  $('make').disabled = !within;
+  $('unpick').disabled = !picked.size;
+  const inside = new Set(inTime.map(({ whole }) => whole)), latest = [...picked].reverse();
+  $('picked').replaceChildren(...[...latest.filter(book => inside.has(book)), ...latest.filter(book => !inside.has(book))].slice(0, TRAY_LENGTH).map(book => {
     const image = make('img', { alt: `Unpick ${book.title}` });
     jacketOf(book).then(({ url }) => { image.src = url; });
-    return button({ title: `Unpick ${book.title}`, onclick: () => pick(book) }, image);
+    return button({ className: inside.has(book) ? '' : 'outside', title: `Unpick ${book.title}`, onclick: () => pick(book) }, image);
   }));
 }
 
 $('filters').addEventListener('click', ({ target }) => { target.setAttribute('aria-expanded', target.getAttribute('aria-expanded') === 'false'); showMore(); });
 $('search').addEventListener('input', event => { filter.words = searchable(event.target.value); showBooks(); });
-$('clear-filters').addEventListener('click', clearFilters);
+$('clear-filters').addEventListener('click', () => { clearFilters(); goTo(inTime.length ? time.span : 'all', time.day); });
 $('unpick').addEventListener('click', unpickAll);
 $('make').addEventListener('click', () => showView('stories'));
 
@@ -3064,8 +3403,240 @@ document.addEventListener('keydown', event => {
     const tiles = [...$('grid').children], columns = tiles.filter(one => one.offsetTop === tiles[0].offsetTop).length;
     const next = tiles[tiles.indexOf(tile) + ARROWS[event.key](columns)];
     if (next) { event.preventDefault(); next.firstChild.focus(); }
-  }
+  } else if (/^Arrow(?:Left|Right)$/.test(event.key) && !event.altKey && !event.metaKey && !event.ctrlKey) step(event.key === 'ArrowLeft' ? -1 : 1);
 });
+
+// ---------- the calendar ----------
+
+// inTime lists the books read in the span shown. goTo shows the span around a day.
+let inTime = [];
+function goTo(span, day = record.today) {
+  Object.assign(time, { span, day: between(record.firstDay, day, record.today) });
+  showTime();
+  showBooks();
+}
+const isEarliest = () => SPANS[time.span].days(time.day)[0] <= record.firstDay;
+const isLatest = () => SPANS[time.span].days(time.day)[1] >= record.today;
+function step(by) {
+  if (time.span !== 'all' && !(by < 0 ? isEarliest() : isLatest())) goTo(time.span, SPANS[time.span].step(time.day, by));
+}
+
+function showTime() {
+  const { span, day } = time, [first, last] = SPANS[span].days(day), sittings = sittingsOver(first, last), hadFocus = $('days').contains(document.activeElement);
+  inTime = span === 'all' ? record.books : readOver(first, last);
+  for (const one of $('spans').children) press(one, one.value === span);
+  $('time').className = `time ${span}`;
+  $('span').replaceChildren(SPANS[span].name(day), ...(span === 'week' ? [make('small', { textContent: ` W${numberOf(first)[1]}` })] : []));
+  $('earlier').ariaDisabled = isEarliest();
+  $('later').ariaDisabled = isLatest();
+  $('now').hidden = isLatest();
+  $('first-weekday').textContent = `Start weeks on ${time.sunday ? 'Monday' : 'Sunday'}`;
+  $('tally').replaceChildren(...tallyOf(first, last, sittings).map(([value, label, onclick]) => {
+    const figure = [make('b', { textContent: value }), ` ${label}`];
+    return onclick ? button({ className: 'text-button', onclick }, ...figure) : make('span', {}, ...figure);
+  }));
+
+  $('days').replaceChildren(VIEWS[span](first, last, sittings), make('p', { className: 'tip', hidden: true }));
+  const days = [...$('days').querySelectorAll('button')].filter(one => one.span === 'day'), entry = days.find(one => one.day === day) || days.at(-1);
+  if (entry) entry.tabIndex = 0;
+  if (hadFocus) (entry || $('earlier')).focus({ preventScroll: true });
+}
+
+// tallyOf lists the figures of a span: a value, a label, and what a click on it does.
+function tallyOf(first, last, sittings) {
+  const read = sum(sittings, ({ seconds }) => seconds);
+  if (time.span === 'day') {
+    const turns = sum(sittings, sitting => sitting.turns);
+    return [[hoursAndMinutes(read), 'read'], [grouped(turns), turns === 1 ? 'page turned' : 'pages turned'], [hoursAndMinutes(Math.max(0, greatest(sittings.map(({ seconds }) => seconds)))), 'longest sitting']];
+  }
+  const days = daysRead(first, last).length, finished = inTime.filter(book => book.finished).length;
+  return [
+    [roundly(read), 'read'], [grouped(days), days === 1 ? 'day read' : 'days read'], [hoursAndMinutes(days && Math.floor(read / days)), 'a day'],
+    [grouped(finished), 'finished', finished && (() => { filter.shelf = SHELVES[1]; showBooks(); })],
+  ];
+}
+
+// --- the views ---
+
+// VIEWS draws each span. In them, a button with a span and a day opens that span.
+const VIEWS = { all: allYears, year: first => stripOf(first), month: monthOfDays, week: weekOfDays, day: hoursOfDay };
+const opener = (span, day, properties, ...children) => button({ span, day, ...properties }, ...children);
+const dayOpener = (day, properties, ...children) => opener('day', day, { tabIndex: -1, ariaLabel: `${fullDay(day)}, ${hoursAndMinutes(secondsOn(day))}`, ...properties }, ...children);
+const daysFrom = (first, last) => Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i);
+const busiestOf = (first, last) => greatest(daysFrom(first, last).map(secondsOn));
+
+// drawingOf draws paths, given as [class, path], on a field that stretches to its box.
+const drawingOf = (width, height, paths) => make('span', {
+  className: 'chart',
+  innerHTML: `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${paths.map(([name, path]) => `<path class="${name}" d="${path}"/>`).join('')}</svg>`,
+});
+// hourBars stands the hours of a day on one line, the highest as high as tallest.
+const hourBars = (hours, tallest) => drawingOf(24, 1, [['', hours.map((seconds, hour) => seconds ? `M${hour} 1V${(1 - Math.max(0.12, seconds / tallest)).toFixed(3)}h1V1z` : '').join('')]]);
+
+function squareOf(day, peak) {
+  const className = ['square', day < record.firstDay ? 'before' : `shade-${shadeOf(secondsOn(day), peak)}`, day === record.today && 'today'].filter(Boolean).join(' ');
+  return secondsOn(day) ? dayOpener(day, { className }) : make('i', { className, day });
+}
+
+// stripOf draws a year in two halves, a column for each week and a square for each day. from and
+// to count its weeks.
+function stripOf(day) {
+  const [first, last] = SPANS.year.days(day), start = weekOf(first), weeks = (weekOf(last) - start) / 7 + 1, peak = busiestOf(first, last);
+  const half = (from, to) => {
+    const days = daysFrom(Math.max(first, start + from * 7), Math.min(last, start + to * 7 - 1));
+    const months = days.filter(one => partsOf(one)[2] === 1).map(one => {
+      const [opens, closes] = SPANS.month.days(one), name = short(partsOf(one)[1]);
+      const month = closes < record.firstDay || opens > record.today ? make('span', { textContent: name }) : opener('month', one, { title: fullMonth(one) }, name);
+      month.style.gridColumn = `${(weekOf(one) - start) / 7 - from + 1} / span 3`;
+      return month;
+    });
+    const squares = days.filter(one => one <= record.today).map(one => squareOf(one, peak));
+    if (squares.length) squares[0].style.gridRow = columnOf(days[0]) + 1;
+    return make('div', { className: squares.length ? 'half' : 'half empty', style: `--weeks: ${to - from}` },
+      make('div', { className: 'months' }, ...months),
+      make('div', { className: 'weekdays' }, ...daysFrom(start, start + 6).map(one => make('span', { textContent: [0, 2, 4].includes(weekdayOf(one)) ? WEEKDAYS[weekdayOf(one)] : '' }))),
+      make('div', { className: 'squares' }, ...squares));
+  };
+  return make('div', { className: 'strip' }, half(0, Math.ceil(weeks / 2)), half(Math.ceil(weeks / 2), weeks));
+}
+
+// smallYear draws a year as one picture, a path for each shade.
+function smallYear(day) {
+  const [first, last] = SPANS.year.days(day), start = weekOf(first), peak = busiestOf(first, last), paths = ['', '', '', '', ''];
+  for (const one of daysFrom(Math.max(first, record.firstDay), Math.min(last, record.today))) paths[shadeOf(secondsOn(one), peak)] += `M${(weekOf(one) - start) / 7} ${columnOf(one)}h.8v.8h-.8z`;
+  return drawingOf(54, 7, paths.map((path, shade) => [`shade-${shade}`, path]));
+}
+
+// MOST_STRIPS: how many years stand one under another as whole strips.
+const MOST_STRIPS = 3;
+function allYears(first, last) {
+  const years = Array.from({ length: yearOf(last) - yearOf(first) + 1 }, (_, i) => dayOf(yearOf(last) - i, 0, 1)), few = years.length <= MOST_STRIPS;
+  const byYear = groupBy([...record.byDay], ([day]) => yearOf(day));
+  return make('div', { className: few ? 'strips' : 'small-years' }, ...years.map(day => {
+    const name = make('span', { className: 'year-name' }, make('b', { textContent: yearOf(day) }), ` ${roundly(sum(byYear.get(yearOf(day)) || [], ([, seconds]) => seconds))}`);
+    return few ? make('div', {}, opener('year', day, { title: 'Open the year' }, name), stripOf(day)) : opener('year', day, {}, name, smallYear(day));
+  }));
+}
+
+// LANES: how many books a day of a month names. more counts the others.
+const LANES = 4;
+function monthOfDays(first, last, sittings) {
+  const byDay = groupBy(sittings, ({ day }) => day), booksBy = new Map([...byDay].map(([day, own]) => [day, booksOn(own)])), hoursBy = new Map([...byDay].map(([day, own]) => [day, hoursOver(own)]));
+  const peak = busiestOf(first, last), tallest = greatest([...hoursBy.values()].flat()), lanes = between(2, greatest([...booksBy.values()].map(books => books.length)), LANES);
+
+  const dayCell = day => {
+    const seconds = secondsOn(day), more = (booksBy.get(day) || []).length - LANES;
+    const inside = [make('i', { className: `band shade-${shadeOf(seconds, peak)}` }), make('b', { textContent: partsOf(day)[2] })];
+    const className = ['day', day === record.today && 'today', day > record.today && 'ahead'].filter(Boolean).join(' ');
+    if (!seconds) return make('div', { className }, ...inside);
+    return dayOpener(day, { className }, ...inside, make('span', { textContent: briefly(seconds) }), hourBars(hoursBy.get(day), tallest), more > 0 ? make('small', { textContent: `+${more}` }) : null);
+  };
+  const rows = daysFrom(0, (weekOf(last) - weekOf(first)) / 7).map(row => {
+    const week = weekOf(first) + row * 7, days = daysFrom(week, week + 6), cells = days.map(day => day < first || day > last ? null : dayCell(day));
+    cells.forEach((cell, column) => { if (cell) cell.style.gridColumn = column + 2; });
+    const runs = lanesOf(days.map(day => booksBy.get(day) || []), LANES).flatMap((here, column) => here.map((run, lane) => run?.start === column && runOf(run, lane)).filter(Boolean));
+    return make('div', { className: 'week' }, opener('week', between(first, week, last), { className: 'number', title: 'Open the week' }, `W${numberOf(week)[1]}`), ...cells, ...runs);
+  });
+  return make('div', { className: 'month-days', style: `--lanes: ${lanes}` },
+    make('div', { className: 'week names' }, make('span', {}), ...daysFrom(weekOf(first), weekOf(first) + 6).map(day => make('span', { textContent: WEEKDAYS[weekdayOf(day)] }))), ...rows);
+}
+function runOf({ book, start, span }, lane) {
+  const run = make('span', { className: 'run', lang: book.language, textContent: book.title });
+  run.style.gridArea = `${lane + 2} / ${start + 2} / auto / span ${span}`;
+  toneOf(book).then(tone => run.style.setProperty('--tone', tone), () => {});
+  return run;
+}
+
+// toneOf averages the quarter of the pixels of a cover that has the most colour.
+const tones = new Map();
+function toneOf({ whole }) {
+  if (!tones.has(whole)) tones.set(whole, jacketOf(whole).then(({ blob }) => createImageBitmap(blob, { resizeWidth: 24, resizeHeight: 36 })).then(small => {
+    const ctx = Object.assign(document.createElement('canvas'), { width: 24, height: 36 }).getContext('2d');
+    ctx.drawImage(small, 0, 0);
+    const { data } = ctx.getImageData(0, 0, 24, 36), strength = pixel => Math.max(...pixel) - Math.min(...pixel);
+    const strongest = daysFrom(0, 24 * 36 - 1).map(i => data.slice(i * 4, i * 4 + 3)).sort((a, b) => strength(b) - strength(a)).slice(0, 24 * 36 / 4);
+    return toneIn([0, 1, 2].map(i => sum(strongest, pixel => pixel[i]) / strongest.length / 255));
+  }));
+  return tones.get(whole);
+}
+// toneIn keeps the hue of a colour, and brings its saturation and its lightness into a range.
+function toneIn([r, g, b]) {
+  const high = Math.max(r, g, b), spread = high - Math.min(r, g, b), light = high - spread / 2;
+  const hue = !spread ? 0 : high === r ? (g - b) / spread : high === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+  const saturation = spread && spread / (1 - Math.abs(2 * light - 1));
+  return `hsl(${hue * 60} ${between(0.18, saturation, 0.62) * 100}% ${between(0.36, light, 0.56) * 100}%)`;
+}
+
+const TALLEST_BAR = 154;
+function weekOfDays(first, last, sittings) {
+  const byDay = groupBy(sittings, ({ day }) => day), peak = busiestOf(first, last);
+  return make('div', { className: 'week-days' }, ...daysFrom(first, last).map(day => {
+    const className = ['day', day === record.today && 'today', day > record.today && 'ahead'].filter(Boolean).join(' ');
+    const name = make('span', { textContent: `${WEEKDAYS[weekdayOf(day)]} ${partsOf(day)[2]}` }), seconds = secondsOn(day);
+    if (!seconds) return make('div', { className }, name);
+    const hours = hoursOver(byDay.get(day)), bar = make('i', { className: 'bar' }, hourBars(hours, greatest(hours)));
+    bar.style.height = `${Math.max(2, seconds / peak * TALLEST_BAR)}px`;
+    return dayOpener(day, { className }, name, make('b', { textContent: briefly(seconds) }), bar);
+  }));
+}
+
+function hoursOfDay(day) {
+  const part = seconds => `${seconds / DAY * 100}%`, clock = seconds => new Date(seconds * 1000).toISOString().slice(11, 16);
+  return make('div', { className: 'hours' },
+    make('div', { className: 'line' },
+      ...[6, 12, 18].map(hour => make('i', { style: `left: ${part(hour * 3600)}` })),
+      ...blocksOn(day).map(([from, to]) => make('i', { className: 'block', style: `left: ${part(from)}; width: max(2px, ${part(to - from)})`, title: `${clock(from)} to ${clock(to)}` }))),
+    make('div', { className: 'clock' }, ...['00', '06', '12', '18', '24'].map(hour => make('span', { textContent: hour }))));
+}
+
+// --- using it ---
+
+// showTip states the day of a square over it.
+function showTip(square) {
+  const tip = $('days').querySelector('.tip'), seconds = secondsOn(square.day), box = $('days').getBoundingClientRect(), at = square.getBoundingClientRect();
+  tip.replaceChildren(make('b', { textContent: seconds ? hoursAndMinutes(seconds) : 'Nothing read' }), ` ${fullDay(square.day)}`);
+  tip.hidden = false;
+  tip.style.top = `${at.top - box.top - tip.offsetHeight - 8}px`;
+  tip.style.left = `${between(0, at.left - box.left + (at.width - tip.offsetWidth) / 2, box.width - tip.offsetWidth)}px`;
+}
+const hideTip = () => { $('days').querySelector('.tip').hidden = true; };
+$('days').addEventListener('pointerover', ({ target, pointerType }) => {
+  if (target.closest('.square') && pointerType === 'mouse') showTip(target); else hideTip();
+});
+$('days').addEventListener('pointerleave', hideTip);
+$('days').addEventListener('focusin', ({ target }) => { if (target.matches('.square:focus-visible')) showTip(target); });
+$('days').addEventListener('focusout', hideTip);
+$('days').addEventListener('click', ({ target }) => {
+  const { span, day } = target.closest('button') || {};
+  if (span) goTo(span, day);
+});
+
+// DAY_STEPS: how many days each arrow key goes on, in a year and in the other spans.
+const DAY_STEPS = { year: { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }, other: { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 } };
+$('days').addEventListener('keydown', event => {
+  const days = [...$('days').querySelectorAll('button')].filter(one => one.span === 'day'), at = days.indexOf(event.target);
+  const by = DAY_STEPS[time.span === 'all' ? 'year' : time.span]?.[event.key] ?? DAY_STEPS.other[event.key];
+  if (at < 0 || !by) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const onward = days.filter(one => (one.day - event.target.day) * by > 0 && (one.day - event.target.day) % by === 0);
+  onward.sort((a, b) => Math.abs(a.day - event.target.day) - Math.abs(b.day - event.target.day))[0]?.focus();
+});
+
+$('spans').addEventListener('click', ({ target: { value } }) => { if (value) goTo(value, value === 'all' ? record.today : time.day); });
+$('earlier').addEventListener('click', () => step(-1));
+$('later').addEventListener('click', () => step(1));
+$('now').addEventListener('click', () => goTo(time.span));
+$('first-weekday').addEventListener('click', () => { time.sunday = 1 - time.sunday; goTo(time.span, time.day); });
+
+// beginsOnSunday asks for the first day of a week in a language, and takes Monday for an unknown one.
+function beginsOnSunday(language) {
+  try {
+    const region = new Intl.Locale(language);
+    return (region.getWeekInfo?.() || region.weekInfo).firstDay === 7;
+  } catch { return false; }
+}
+time.sunday = Number(beginsOnSunday(navigator.language));
 
 // ---------- the stories page ----------
 
@@ -3073,14 +3644,14 @@ const clipped = (text, length) => text.length > length ? text.slice(0, length).t
 
 // pixels: the decoded covers that pictures are drawn with, the last used at the end.
 const pixels = new Map(), MOST_PIXELS = 400;
-function coverOf(book) {
-  const cover = pixels.get(book) || jacketOf(book).then(({ blob }) => createImageBitmap(blob)).catch(() => plainCover(book));
-  pixels.delete(book);
-  pixels.set(book, cover);
+function coverOf({ whole }) {
+  const cover = pixels.get(whole) || jacketOf(whole).then(({ blob }) => createImageBitmap(blob)).catch(() => plainCover(whole));
+  pixels.delete(whole);
+  pixels.set(whole, cover);
   if (pixels.size > MOST_PIXELS) pixels.delete(pixels.keys().next().value);
   return cover;
 }
-async function replaceCover(book, file) {
+async function replaceCover({ whole: book }, file) {
   const picture = await createImageBitmap(file);
   const before = await jacketOf(book);
   URL.revokeObjectURL(before.url);
@@ -3088,7 +3659,7 @@ async function replaceCover(book, file) {
   jackets.set(book, Promise.resolve(jacket));
   pixels.set(book, Promise.resolve(picture));
   if (book.tile) showJacket(book);
-  for (const one of pictures) if (one.subject.books.includes(book)) one.redraw();
+  for (const one of pictures) if (one.subject.books.some(({ whole }) => whole === book)) one.redraw();
 }
 
 // MOST_COVERS: how many covers one picture may hold in memory.
@@ -3118,7 +3689,7 @@ class Picture {
   // use takes a subject, and redraws when that or its words differ from those before.
   use(subject) {
     this.subject = subject;
-    const content = JSON.stringify([subject, this.words], (_, value) => value?.sittings ? value.number : value);
+    const content = JSON.stringify([subject, this.words], (_, value) => value?.sittings ? [value.number, value.seconds] : value);
     if (this.content && this.content !== content) this.redraw();
     this.content = content;
     return this;
@@ -3192,7 +3763,7 @@ function cardOf(picture) {
 const FIRST_CARDS = 12;
 function groupOf(name, about, own) {
   const cards = make('div', { className: 'cards' });
-  const more = button({ className: 'side-button', textContent: `Show all ${own.length}`, onclick: () => { more.remove(); cards.append(...own.slice(FIRST_CARDS).map(cardOf)); } });
+  const more = button({ className: 'side-button', textContent: `Show all ${grouped(own.length)}`, onclick: () => { more.remove(); cards.append(...own.slice(FIRST_CARDS).map(cardOf)); } });
   cards.append(...own.slice(0, own.length > FIRST_CARDS + 3 ? FIRST_CARDS : own.length).map(cardOf));
   const all = button({ className: 'text-button tick-all', own, onclick: () => tick(own, !own.every(one => one.ticked)) });
   return make('section', { className: 'group' },
@@ -3201,17 +3772,17 @@ function groupOf(name, about, own) {
 }
 
 function showStories() {
-  const books = [...record.books, ...record.unread].filter(book => picked.has(book));
+  const books = pickedInTime(), when = time.span === 'all' ? '' : SPANS[time.span].when(time.day);
   pictures = STORIES.flatMap(story => story.subjects(books).map(subject => {
-    const id = `${story.name}\n${subject.key}`;
+    const id = [story.name, subject.key, story.together && when].join('\n');
     if (!known.has(id)) known.set(id, new Picture(story, subject));
     return known.get(id).use(subject);
   }));
   const together = pictures.filter(({ story }) => story.together), apart = STORIES.filter(story => !story.together);
   $('groups').replaceChildren(
-    ...(together.length ? [groupOf(books.length > 1 ? `All ${books.length} together` : 'The book', '', together)] : []),
+    ...(together.length ? [groupOf(books.length > 1 ? `All ${grouped(books.length)} together` : 'The book', '', together)] : []),
     ...apart.map(story => [story, pictures.filter(picture => picture.story === story)]).filter(([, own]) => own.length).map(([story, own]) => groupOf(story.name, story.about, own)));
-  $('made').textContent = pictures.length ? `${count(pictures.length, 'picture')} from ${count(books.length, 'book')}` : 'These books make no picture: none is finished, being read or highlighted.';
+  $('made').textContent = pictures.length ? join(`${count(pictures.length, 'picture')} from ${count(books.length, 'book')}`, when && `read ${when}`) : 'These books make no picture: none is finished, being read or highlighted.';
   showTicks();
 }
 
@@ -3221,11 +3792,11 @@ function tick(some, on) {
 }
 function showTicks() {
   for (const { box, ticked } of pictures) box?.setAttribute('aria-checked', ticked);
-  for (const all of document.querySelectorAll('.tick-all')) all.textContent = all.own.every(one => one.ticked) ? 'Untick all' : `Tick all ${all.own.length}`;
+  for (const all of document.querySelectorAll('.tick-all')) all.textContent = all.own.every(one => one.ticked) ? 'Untick all' : `Tick all ${grouped(all.own.length)}`;
   const ticked = pictures.filter(picture => picture.ticked);
   $('ticked').textContent = ticked.length ? `${count(ticked.length, 'picture')} ticked` : 'Tick the pictures to save. Open one to change it.';
   $('untick').disabled = $('save').disabled = !ticked.length;
-  $('save').textContent = ticked.length > 1 ? `Save ${ticked.length} pictures` : 'Save the picture';
+  $('save').textContent = ticked.length > 1 ? `Save ${grouped(ticked.length)} pictures` : 'Save the picture';
 }
 
 // --- saving ---
@@ -3372,12 +3943,11 @@ function showView(name) {
 window.addEventListener('popstate', () => {
   if (!record) return;
   $('editor').close();
-  showView(history.state === 'stories' && picked.size ? 'stories' : 'books');
+  showView(history.state === 'stories' && pickedInTime().length ? 'stories' : 'books');
   showMore();
 });
 
 // ---------- the file ----------
-
 
 async function open(file) {
   say('Reading the backup.');
@@ -3386,11 +3956,14 @@ async function open(file) {
     const name = [...files.keys()].find(path => baseName(path) === 'sessions.tsv');
     if (!name) throw new Unusable('There is no reading record in this zip. Choose a backup made by Reading Log.');
     const folder = name.slice(0, -'sessions.tsv'.length);
-    const inFolder = new Map([...files].filter(([path]) => path.startsWith(folder)).map(([path, unpack]) => [path.slice(folder.length), unpack]));
-    const next = readRecord(await (await inFolder.get('sessions.tsv')()).text());
-    if (!next.books.length && !next.unread.length) throw new Unusable('No book has been read in this backup yet.');
+    const inFolder = new Map([...files].filter(([path]) => path.startsWith(folder)).map(([path, entry]) => [path.slice(folder.length), entry]));
+    const textOf = async path => (await inFolder.get(path).unpack()).text();
+    const pictures = [...inFolder].filter(([path]) => path.startsWith('covers/')), areDrawable = await Promise.all(pictures.map(([, entry]) => entry.isPicture()));
+    const about = await textOf('about.tsv').catch(() => ''), [, year, month, date] = about.match(/^written\t(\d\d)(\d\d)(\d\d):/m) || [];
+    const next = readRecord(await textOf('sessions.tsv'), new Set(pictures.filter((_, i) => areDrawable[i]).map(([path]) => path)), year ? dayOf(2000 + Number(year), month - 1, date) : 0);
+    if (!next.books.length) throw new Unusable(next.uncovered ? 'None of the books in this backup has a cover. Make a new one in the app and choose that.' : 'No book has been read in this backup yet.');
     for (const jacket of jackets.values()) jacket.then(({ url }) => URL.revokeObjectURL(url));
-    for (const map of [jackets, pixels, known]) map.clear();
+    for (const map of [jackets, pixels, tones, known]) map.clear();
     [backup, record] = [inFolder, next];
     fields = fieldsOf(record.books);
     picked.clear();
@@ -3403,6 +3976,7 @@ async function open(file) {
     if ($('editor').open) $('editor').close();
     clearFilters();
     showView('books');
+    goTo('all');
     window.scrollTo(0, 0);
   } catch (error) {
     console.error(error);
