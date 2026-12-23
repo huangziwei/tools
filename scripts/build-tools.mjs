@@ -1,25 +1,7 @@
 #!/usr/bin/env node
-// Walks *.html in repo root (excluding index.html), reads git history for each,
-// and patches two things:
-//
-//   1. Each tool file's <!-- TOOL_META_START -->..<!-- TOOL_META_END --> region
-//      with a "source · Added/Updated <date>" line. The source link is derived
-//      from `git remote get-url origin` so it stays correct across forks.
-//
-//   2. index.html's <!-- TOOLS_LIST_START -->..<!-- TOOLS_LIST_END --> region
-//      with a list of tools sorted by last-updated date desc.
-//
-// Workflow:
-//   1. Edit / add tool HTML file(s), commit those changes.
-//   2. Run: node scripts/build-tools.mjs
-//   3. Commit the patched index.html and any tool files whose TOOL_META
-//      regions were updated.
-//
-// Notes:
-//   - Dates are git author dates (%aI). `created` is the first --diff-filter=A
-//     commit for the file; `updated` is the most recent commit touching it.
-//   - A file with no git history yet (never committed) gets no date — it
-//     will appear without a meta line until you commit it at least once.
+// main fills the marked regions of the pages in ROOT: SOURCE_LINK (a link to the
+// file on GitHub) and TOOL_META (its date) in each tool, and TOOLS_LIST (every
+// tool, the last updated first) in index.html.
 
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
@@ -48,15 +30,14 @@ function getRepoUrl() {
 }
 
 function gitCreated(file) {
-  // First commit that ADDED this file (survives renames via --follow).
-  const out = git(`git log --follow --diff-filter=A --format=%aI --reverse -- "${file}"`);
-  return out.split('\n')[0] || null;
+  // --diff-filter=A lists the commits that add file, and --follow goes on under
+  // its earlier names. out ends with the oldest.
+  const out = git(`git log --follow --diff-filter=A --format=%aI -- "${file}"`);
+  return out.split('\n').pop() || null;
 }
 
 function gitUpdated(file) {
-  // Exclude this script's own "build: refresh tool dates [skip ci]" bot
-  // commits. Otherwise the script reads its previous self's commit as the
-  // "last modified" date and chases its own tail on every CI run.
+  // --invert-grep leaves out the commits of main's output, marked [skip ci].
   return git(
     `git log -1 --format=%aI --fixed-strings --invert-grep --grep='[skip ci]' -- "${file}"`
   ) || null;
@@ -110,7 +91,7 @@ function escapeHtml(s) {
 
 function formatDate(iso) {
   if (!iso) return '';
-  // Parse in original timezone from ISO string (e.g. 2026-04-12T22:47:18+02:00)
+  // iso looks like 2026-04-12T22:47:18+02:00. m takes its local time.
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   if (!m) return '';
   const [, yyyy, mm, dd, hh, min] = m;
@@ -163,7 +144,7 @@ async function main() {
     };
     tools.push(tool);
 
-    // Patch the tool file's own TOOL_META region.
+    // metaInner goes into TOOL_META, and ghIcon into SOURCE_LINK.
     const srcUrl = `${repoUrl}/blob/main/${file}`;
     const label = metaLabel(tool);
     const dateIso = tool.updated || tool.created || '';
@@ -192,14 +173,13 @@ async function main() {
     }
   }
 
-  // Sort by updated desc, fall back to created desc.
+  // tools goes by updated, or by created where that is null, the latest first.
   tools.sort((a, b) => {
     const ad = Date.parse(a.updated || a.created || 0) || 0;
     const bd = Date.parse(b.updated || b.created || 0) || 0;
     return bd - ad;
   });
 
-  // Build the list HTML for index.html.
   const listHtml = tools
     .map((t) => {
       const label = metaLabel(t);

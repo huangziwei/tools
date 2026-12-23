@@ -6,7 +6,7 @@
 <!-- default-src 'none' blocks every request a page can make. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="category" content="Images">
-<title>Reading Stories</title>
+<title>readinglog</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -407,7 +407,7 @@
 <body>
 <main>
   <div class="page-header">
-    <h1>Reading Stories</h1>
+    <h1>readinglog</h1>
     <!-- SOURCE_LINK_START --><!-- SOURCE_LINK_END -->
   </div>
   <p class="lead">Turn a Reading Log backup into pictures for Instagram stories.</p>
@@ -1621,7 +1621,7 @@ function fitNote(ctx, note, width) {
   return { ...fitted, font, pitch: fitted.size * 1.22, wide: greatest(fitted.lines.map(fitted.widthOf)), tall: fitted.lines.length * fitted.size * 1.22 };
 }
 
-// writeNote writes a fitted note at (x, y), and an arrow through the points of line.
+// writeNote writes a fitted note at (x, y), and draws an arrow: from, over and to are its points.
 function writeNote(ctx, note, x, y, [from, over, to], random) {
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
@@ -3649,7 +3649,7 @@ async function save(some) {
     try { files.set(name + '.png', await pngOf(picture)); } catch (error) { console.error(error); failed.push(picture.name); }
   }
   if (files.size === 1) download(...[...files][0].reverse());
-  if (files.size > 1) download(await zipOf([...files].map(([name, blob]) => ({ name, blob }))), 'Reading stories.zip');
+  if (files.size > 1) download(await zipOf([...files].map(([name, blob]) => ({ name, blob }))), 'readinglog stories.zip');
   if (failed.length) say(`${failed.join(', ')} ${FAILED}`, true);
   showTicks();
 }
