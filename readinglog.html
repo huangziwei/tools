@@ -2484,12 +2484,12 @@ function progress({ books: [book], stops, words, look, random }, [cover]) {
   };
   pages([0, height], [width, height], 0.8);
   pages([width, 0], [width, height], 0.95);
-  // done is how far down the edge of the pages is painted.
-  const done = height * (book.finished ? 1 : book.percent / 100);
+  // read is the share of the pages that is painted, counted from the front cover.
+  const read = book.finished ? 1 : book.percent / 100, right = dx * read, below = dy * read;
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
   ctx.fillStyle = css(fromLch([0.7, between(0.1, strength * 1.2, 0.19), hue]));
-  ctx.fill(shape([[width, 0], [width + dx, dy], [width + dx, done + dy], [width, done]]));
+  ctx.fill(shape([[width, 0], [width + right, below], [width + right, height + below], [right, height + below], [0, height], [width, height]]));
   ctx.restore();
 
   // paper is the colour of the last tab. reverse() puts that one under the paler others.
