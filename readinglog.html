@@ -553,7 +553,8 @@ class Entry {
   // isPicture looks for the first bytes of a JPEG or a PNG.
   async isPicture() {
     try {
-      const start = this.method === 0 ? this.packed : (await this.stream.getReader().read()).value;
+      const reader = this.method === 0 ? null : this.stream.getReader(), start = reader ? (await reader.read()).value : this.packed;
+      reader?.cancel().catch(() => {});
       return [[0xff, 0xd8, 0xff], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]].some(first => first.every((byte, i) => start[i] === byte));
     } catch { return false; }
   }
@@ -898,11 +899,11 @@ function addPaperBooks(rows, books, sittings) {
       const closed = list => greatest(list.map(({ to }) => to));
       if (closed(reading) > closed(beside)) twin.percent = percent;
       else if (!beside.length && paperStart > kindleStart) twin.percent = 0;
-      Object.assign(twin, { finished, restarts });
+      Object.assign(twin, { finished, restarts, pages });
     } else {
       book = {
         extent: -momentOf(added), key: paperKey(added), title: unescaped(title), author: unescaped(author), code: unescaped(code), location: '',
-        percent, finished, restarts, kept: true, certainty: 0, coverFile: 'covers/' + baseName(unescaped(cover)),
+        percent, finished, restarts, pages, kept: true, certainty: 0, coverFile: 'covers/' + baseName(unescaped(cover)),
       };
       books.push(book);
     }
@@ -2385,7 +2386,7 @@ function coverOnTop(ctx, cover, width, height, side) {
 // lie too close up, and from the top down. named loses the tab with the least progress while the last of
 // places is below lowest.
 function nameTabs(tabs, lowest) {
-  const named = [...tabs], gapAbove = i => named[i].last ? 76 : 42;
+  const named = [...tabs], gapAbove = i => named[i].last ? 71 : 42;
   let places;
   for (;;) {
     places = named.map(({ down }) => down);
@@ -2400,6 +2401,18 @@ function nameTabs(tabs, lowest) {
     const [above, below] = [tabs.slice(0, i).findLast(({ isNamed }) => isNamed), tabs.slice(i).find(({ isNamed }) => isNamed)];
     if (!tab.isNamed) tab.down = between(above.down, tab.down, below.down);
   });
+}
+
+// printedPages is the length of a book: as stated in pages, by the page and place of last, or as guess.
+// extent counts letters, and parts of pictures when under 10000. guess gives an Eastern letter the room
+// of three, and prints a long book denser.
+function printedPages({ whole: { pages, extent, language, highlights } }) {
+  const east = isEast(language);
+  if (pages || extent <= 0) return pages || 300;
+  const guess = extent < 10000 ? extent / (east ? 3.5 : 20) : 0.13 * (extent * (east ? 3 : 1)) ** 0.6;
+  // last is the furthest highlight with a printed page, past a quarter of a Western book.
+  const [last] = highlights.filter(({ page, start }) => !east && page > 0 && start > extent / 4).sort((a, b) => b.start - a.start);
+  return last ? between(guess / 2, last.page * extent / last.start, guess * 2) : guess;
 }
 
 // progress lays a book on a table, with a tab in its pages at each of stops.
@@ -2427,9 +2440,11 @@ function progress({ books: [book], stops, words, look, random }, [cover]) {
   ctx.globalAlpha = 1;
 
   // side is -1 for a book bound on the right, and mirrors the scene around cover and words. (dx, dy)
-  // leads from the front cover to the back one.
-  const side = isBoundRight(book.language) ? -1 : 1, dx = 40, dy = 30;
-  const zoom = Math.min(596 / cover.width, (foot - 138 - ceiling) / cover.height), width = cover.width * zoom, height = cover.height * zoom;
+  // leads from the front cover to the back one, as far as thick, and (sx, sy) to the shadow of the front
+  // one. floor is the lowest place for the front cover.
+  const side = isBoundRight(book.language) ? -1 : 1, thick = between(14, printedPages(book) * 0.15, 160);
+  const dx = thick * 0.8, dy = thick * 0.6, sx = dx + thick * 0.36, sy = dy + thick * 0.72, floor = foot - 72 - sy;
+  const zoom = Math.min(Math.min(596, 636 - dx) / cover.width, (floor - ceiling) / cover.height), width = cover.width * zoom, height = cover.height * zoom;
 
   // down is where a tab lies along the edge of the pages.
   const byDay = stops.length < 2 || stops[0].day !== stops.at(-1).day;
@@ -2443,7 +2458,7 @@ function progress({ books: [book], stops, words, look, random }, [cover]) {
   const lettering = Math.min(...spots.map(({ share, text }) => fitLine(ctx, `${share}  ${text}`, { font: hand, width: 208, most: 31 })));
 
   if (side < 0) { ctx.translate(WIDTH, 0); ctx.scale(-1, 1); }
-  ctx.translate((WIDTH - dx - longest) / 2, (ceiling + foot - 138) / 2);
+  ctx.translate((WIDTH - dx - longest) / 2, (ceiling + floor) / 2);
   ctx.rotate(-0.03 - random() * 0.012);
   ctx.translate(-width / 2, -height / 2);
   const tabs = spots.map(spot => {
@@ -2453,9 +2468,9 @@ function progress({ books: [book], stops, words, look, random }, [cover]) {
     return { ...spot, path, x, y, length, lean };
   });
 
-  // (sx, sy) is where the shadow of the front cover falls. shade takes in that of each tab, by depth.
-  const sx = 58, sy = 66, shade = shape([[dx, dy], [dx + width, dy], [sx + width, sy], [sx + width, sy + height], [sx, sy + height], [dx, dy + height]]);
-  for (const { path, depth } of tabs) shade.addPath(path, new DOMMatrix().translate(8 + (1 - depth) * 22, 10 + (1 - depth) * 26));
+  // shade is the shadow of the front cover and that of each tab, by depth.
+  const shade = shape([[dx, dy], [dx + width, dy], [sx + width, sy], [sx + width, sy + height], [sx, sy + height], [dx, dy + height]]);
+  for (const { path, depth } of tabs) shade.addPath(path, new DOMMatrix().translate(8 + (1 - depth) * thick * 0.44, 10 + (1 - depth) * thick * 0.52));
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
   ctx.fillStyle = table(0.42, 1.3, 0.62);
@@ -2472,7 +2487,7 @@ function progress({ books: [book], stops, words, look, random }, [cover]) {
     ctx.clip(shape([from, to, [x2 + dx, y2 + dy], [x1 + dx, y1 + dy]]));
     ctx.fillStyle = css([236, 228, 212].map(v => v * light));
     ctx.fillRect(0, 0, width + dx, height + dy);
-    for (let i = 0; i < 1; i += 0.03 + random() * 0.02) {
+    for (let i = 0; i < 1; i += (1.5 + random()) / thick) {
       ctx.strokeStyle = `rgba(74, 56, 40, ${0.07 + random() * 0.22})`;
       ctx.lineWidth = 0.7 + random() * 0.7;
       ctx.beginPath();
@@ -2508,9 +2523,9 @@ function progress({ books: [book], stops, words, look, random }, [cover]) {
     ctx.rotate(lean);
     ctx.fillStyle = along(ctx, length, 0, [[0, 'rgba(60, 40, 60, 0.2)'], [0.2, 'rgba(60, 40, 60, 0.03)'], [0.6, 'rgba(255, 255, 255, 0)'], [0.88, 'rgba(255, 255, 255, 0.36)'], [1, 'rgba(255, 255, 255, 0.05)']]);
     ctx.fillRect(-4, -half * 2, length + 8, half * 4);
-    // depth sets how much of a tab lies in the shade of the pages.
+    // depth and thick set how much of a tab lies in the shade of the pages.
     ctx.fillStyle = 'rgba(48, 30, 60, 0.24)';
-    ctx.fillRect(-4, -half * 2, 4 + depth * 46, half * 4);
+    ctx.fillRect(-4, -half * 2, 4 + Math.min(depth * thick * 0.92, 70), half * 4);
     ctx.translate(length - (last ? 108 : 114), 0);
     ctx.scale(side, 1);
     ctx.fillStyle = '#23202b';
@@ -3717,9 +3732,8 @@ const MOST_COVERS = 300;
 // is for saving, and rest are the pages after it. round counts the calls of clear.
 class Picture {
   constructor(story, subject, first = null, page = 0) {
-    Object.assign(this, { story, subject, page, first: first || this, rest: [], changed: {}, chosen: {}, turn: 0, ticked: false, round: 0 });
+    Object.assign(this, { story, subject, words: story.words(subject), page, first: first || this, rest: [], changed: {}, chosen: {}, turn: 0, ticked: false, round: 0 });
   }
-  get words() { return this.story.words(this.subject); }
   get looks() { return this.story.look?.(this.subject, this.first.changed) || []; }
   get settled() {
     const words = this.words.map(([key, , value]) => [key, this.first.changed[key] ?? value]), looks = this.looks.map(one => [one.key, this.chosenOf(one)]);
@@ -3731,6 +3745,11 @@ class Picture {
   get name() { return join([this.story.name, this.subject.name].filter(Boolean).join(' - '), this.place); }
   get isChanged() { const { turn, changed, chosen } = this.first; return turn > 0 || Object.keys(changed).length + Object.keys(chosen).length > 0; }
   chosenOf({ key, value = '' }) { return this.first.chosen[key] ?? value; }
+  // copy draws the same picture after later calls of use and changes to first.
+  get copy() {
+    const { story, subject, words, page, first: { turn, changed, chosen } } = this;
+    return Object.assign(new Picture(story, subject, { turn, changed: { ...changed }, chosen: { ...chosen } }, page), { words });
+  }
   async draw() {
     const { story, subject, page, first: { turn } } = this, [words, look] = this.settled;
     const covers = await Promise.all(subject.books.slice(0, MOST_COVERS).map(coverOf));
@@ -3742,7 +3761,7 @@ class Picture {
   }
   // use takes a subject, redraws when content differs, and returns the pages, as many as parts.
   use(subject) {
-    this.subject = subject;
+    Object.assign(this, { subject, words: this.story.words(subject) });
     const content = JSON.stringify([subject, this.words], (_, value) => value?.sittings ? [value.number, value.seconds] : value);
     if (this.content && this.content !== content) this.redraw();
     this.content = content;
@@ -3752,10 +3771,11 @@ class Picture {
     this.rest = Array.from({ length: more }, (_, i) => this.rest[i] || new Picture(this.story, subject, this, i + 1));
     return [this, ...this.rest.flatMap(one => one.use(subject))];
   }
-  // clear takes the drawing off the card.
+  // clear takes the drawing off the card, and the picture out of waiting.
   clear() {
     const image = this.card?.querySelector('img');
     this.round++;
+    waiting.delete(this);
     URL.revokeObjectURL(image?.src);
     image?.removeAttribute('src');
     this.card?.classList.remove('failed');
@@ -3791,7 +3811,7 @@ async function enqueue(picture) {
   drawing = true;
   for (const next of waiting) {
     do await repainted(); while (typing);
-    waiting.delete(next);
+    if (!waiting.delete(next)) continue;
     const { round } = next;
     try { await drawCard(next); } catch (error) { if (next.round === round) { console.error(error); next.card.classList.add('failed'); } }
   }
@@ -3887,10 +3907,10 @@ const fileName = text => text.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace
 
 const FAILED = 'could not be drawn. Close other tabs and try again.';
 async function save(some) {
-  const files = new Map(), failed = [];
+  const files = new Map(), failed = [], copies = some.map(one => one.copy);
   say('');
   $('save').disabled = true;
-  for (const [i, picture] of some.entries()) {
+  for (const [i, picture] of copies.entries()) {
     $('save').textContent = some.length > 1 ? `Drawing ${i + 1} of ${some.length}` : 'Drawing';
     await repainted();
     let name = fileName(picture.name);
