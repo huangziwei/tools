@@ -283,7 +283,7 @@
   .group header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-bottom: 1rem; font-size: 0.875rem; }
   .group h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
   .group header p { margin: 0; color: var(--muted); }
-  .group header .text-button { margin-left: auto; }
+  .group header > :nth-child(3) { margin-left: auto; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 1.4rem 1.1rem; }
   .cards + .side-button { margin-top: 1.25rem; }
   .card { position: relative; margin: 0; min-width: 0; font-size: 0.8125rem; line-height: 1.35; }
@@ -413,7 +413,7 @@
     <h1>readinglog</h1>
     <!-- SOURCE_LINK_START --><a href="https://github.com/huangziwei/tools/blob/main/readinglog.html" target="_blank" rel="noopener" class="github-link" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><!-- SOURCE_LINK_END -->
   </div>
-  <p class="lead">Turn a Reading Log backup into pictures for Instagram stories.</p>
+  <p class="lead">Turn a <a href="https://github.com/huangziwei/readinglog" target="_blank" rel="noopener">Reading Log</a> backup into pictures to share.</p>
 
   <label class="drop" id="drop">
     <input type="file" id="file" accept=".zip,application/zip">
@@ -1683,9 +1683,9 @@ function handOf(note) {
   return { language: 'en', face: eastern ? HANDS.en.replace('cursive', HANDS[own]) : HANDS.en };
 }
 
-// fitNote breaks a note written by hand into lines, to fit width by height. whole, the text that it is
-// a part of, decides the hand.
-function fitNote(ctx, note, { width, height = 250, most = 78, whole = note }) {
+// fitNote breaks a note written by hand into lines, to fit width by height, which grows as width gets
+// less. whole, the text that it is a part of, decides the hand.
+function fitNote(ctx, note, { width, height = Math.max(250, 180_000 / width), most = 78, whole = note }) {
   if (!note.trim()) return null;
   const { language, face } = handOf(whole), font = s => `${language === 'en' ? 700 : 600} ${s}px ${face}`;
   const fitted = fitText(ctx, curled(inRows(note)), language, { font, width, height, leading: 1.22, most, least: 30 });
@@ -1693,33 +1693,38 @@ function fitNote(ctx, note, { width, height = 250, most = 78, whole = note }) {
 }
 
 // writeNote writes a fitted note at (x, y). sway, how far a line may tilt, is less for long lines of
-// small letters.
+// small letters. sheet holds all letters, and puts their ink on the paper in one coat.
 function writeNote(ctx, note, x, y, ink, random) {
-  const sway = Math.min(0.012, note.pitch / note.wide * 0.145);
-  ctx.save();
-  ctx.globalCompositeOperation = 'multiply';
-  ctx.fillStyle = css(ink, 0.92);
-  ctx.font = note.font(note.size);
-  ctx.textAlign = 'left';
+  const sway = Math.min(0.012, note.pitch / note.wide * 0.145), sheet = surface(ctx.canvas.width, ctx.canvas.height);
+  sheet.setTransform(ctx.getTransform());
+  sheet.fillStyle = css(ink);
+  sheet.font = note.font(note.size);
   note.lines.forEach((line, i) => {
-    ctx.save();
-    ctx.translate(x + note.indents[i] + (random() - 0.5) * 12, y + (i + 0.8) * note.pitch);
-    ctx.rotate(-0.026 + (random() - 0.5) * sway);
-    ctx.fillText(line, 0, 0);
-    ctx.restore();
+    sheet.save();
+    sheet.translate(x + note.indents[i] + (random() - 0.5) * 12, y + (i + 0.8) * note.pitch);
+    sheet.rotate(-0.026 + (random() - 0.5) * sway);
+    sheet.fillText(line, 0, 0);
+    sheet.restore();
   });
+  ctx.save();
+  ctx.resetTransform();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = 0.92;
+  ctx.drawImage(sheet.canvas, 0, 0);
   ctx.restore();
 }
 
 // ROOMY, TIGHT and MARGIN: what fits on a page at an easy size, on one at the smallest, and beside a quote.
 const ROOMY = { lines: 15, letters: 37 }, TIGHT = { lines: 26, letters: 64 }, MARGIN = { lines: 6, letters: 50 };
+// OVER_COVER is the share of those lines that fits on a page with a cover.
+const OVER_COVER = 0.8;
 // MOST_PAGES is how many pages a note fills at the size of ROOMY before its letters get smaller.
 const MOST_PAGES = 10;
 // lettersIn counts a letter as wide as it is high for the 2.5 others that take its room.
 const lettersIn = text => sum([...text], letter => /[\u3000-\u9fff\uac00-\ud7af\uff01-\uff60]/.test(letter) ? 2.5 : 1);
 const linesIn = (text, { letters }) => sum(text.split('\n').filter(Boolean), row => Math.ceil(lettersIn(row) / letters));
-const pagesAt = (text, room) => Math.max(1, Math.ceil(linesIn(text, room) / room.lines));
-const pagesFor = text => Math.max(Math.min(pagesAt(text, ROOMY), MOST_PAGES), pagesAt(text, TIGHT));
+const pagesAt = (text, { lines, letters }, { cover } = {}) => Math.max(1, Math.ceil(linesIn(text, { letters }) / (cover === 'on' ? Math.floor(lines * OVER_COVER) : lines)));
+const pagesFor = (text, look) => Math.max(Math.min(pagesAt(text, ROOMY, look), MOST_PAGES), pagesAt(text, TIGHT, look));
 
 // endsOf lists the places where a page of text may end, each with the lines before it and a cost:
 // how many lines longer or shorter a page may get to end somewhere better.
@@ -1742,12 +1747,12 @@ function endsOf(text) {
   }
   return ends;
 }
-// pagesOf shares a note out over count pages of about one length, or over as many as it needs.
-function pagesOf(text, count) {
+// pagesOf shares a note out over look.pages pages of about one length, or over as many as it needs.
+function pagesOf(text, look) {
   text = inRows(text);
   const ends = endsOf(text), pages = [];
   let start = { at: 0, lines: 0 };
-  for (let left = Math.max(Number(count) || pagesFor(text), pagesAt(text, TIGHT)); left > 1; left--) {
+  for (let left = Math.max(Number(look.pages) || pagesFor(text, look), pagesAt(text, TIGHT, look)); left > 1; left--) {
     const even = start.lines + (ends.at(-1).lines - start.lines) / left, off = end => Math.abs(end.lines - even) + end.cost;
     const later = ends.slice(0, -1).filter(end => end.at > start.at);
     if (!later.length) break;
@@ -1759,8 +1764,8 @@ function pagesOf(text, count) {
 }
 // pageCounts lists the numbers of pages to choose from: from fewest, which hold all of text, to two
 // over good, with three lines or more on each.
-function pageCounts(text) {
-  const fewest = pagesAt(text, TIGHT), good = pagesFor(text), most = between(good, Math.ceil(linesIn(text, ROOMY) / 3), good + 2);
+function pageCounts(text, look) {
+  const fewest = pagesAt(text, TIGHT, look), good = pagesFor(text, look), most = between(good, Math.ceil(linesIn(text, ROOMY) / 3), good + 2);
   return Array.from({ length: most - fewest + 1 }, (_, i) => String(fewest + i));
 }
 
@@ -1804,41 +1809,65 @@ function daylight(ctx, random) {
   grain(ctx, 0.16, random, 1.2);
 }
 
-// creditOf fits a title, its author and place in print, one under another. tall is how far the
-// last line stands below the first, and write sets them from (x, y) down.
-function creditOf(ctx, { title, author, place }, language, width = 880) {
-  const [bold, italic, plain] = ['700', 'italic 400', '400'].map(weight => s => `${weight} ${s}px ${textFace(language)}`);
-  const names = fitText(ctx, title, language, { font: bold, width, height: 110, leading: 1.35, most: 40, least: 34 });
-  const under = [[author, italic, 1], [place, plain, 0.88]].filter(([line]) => line).map(([line, font, share]) => [line, font(fitLine(ctx, line, { font, width, most: names.size * share }))]);
-  const lines = [...names.lines.map(line => [line, bold(names.size)]), ...under];
+// plateOf sizes a small print of cover. paste puts it on the paper, its lower left corner at (x, y).
+function plateOf(cover) {
+  const zoom = Math.min(240 / cover.width, 320 / cover.height), width = cover.width * zoom, height = cover.height * zoom;
   return {
-    tall: (lines.length - 1) * names.size * 1.35,
-    write(x, y) {
+    width, height,
+    paste(ctx, x, y, random) {
+      ctx.save();
+      ctx.translate(x + width / 2, y - height / 2);
+      ctx.rotate((random() - 0.5) * 0.03);
+      ctx.shadowColor = 'rgba(40, 32, 28, 0.45)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetX = 4;
+      ctx.shadowOffsetY = 6;
+      ctx.drawImage(sharper(cover, width), -width / 2, -height / 2, width, height);
+      ctx.restore();
+    },
+  };
+}
+
+// creditOf fits a title, its author and place in print, one under another, at the foot of plate and to
+// the right of it. tall is how far the last line stands below (x, y), where write begins, and over how
+// much stays free above the first.
+function creditOf(ctx, { title, author, place }, language, { width = 880, over = 0, plate = null } = {}) {
+  const [bold, italic, plain] = ['700', 'italic 400', '400'].map(weight => s => `${weight} ${s}px ${textFace(language)}`);
+  const indent = plate ? plate.width + 40 : 0, room = width - indent;
+  const names = fitText(ctx, title, language, { font: bold, width: room, height: plate ? 220 : 110, leading: 1.35, most: 40, least: 34 });
+  const under = [[author, italic, 1], [place, plain, 0.88]].filter(([line]) => line).map(([line, font, share]) => [line, font(fitLine(ctx, line, { font, width: room, most: names.size * share }))]);
+  const lines = [...names.lines.map(line => [line, bold(names.size)]), ...under], pitch = names.size * 1.35, deep = (lines.length - 1) * pitch;
+  const tall = Math.max(over + deep, plate ? plate.height - 30 : 0);
+  return {
+    tall,
+    write(x, y, random) {
       ctx.fillStyle = PRINT;
-      for (const [line, font] of lines) { ctx.font = font; ctx.fillText(line, x, y); y += names.size * 1.35; }
+      lines.forEach(([line, font], i) => { ctx.font = font; ctx.fillText(line, x + indent, y + tall - deep + i * pitch); });
+      plate?.paste(ctx, x, y + tall, random);
     },
   };
 }
 
 // quote draws a highlight as marked print on paper, with a note in the margin. place is where
 // in the book it stands.
-function quote({ books: [{ language }], words: { text, title, author, place, note: written }, look, random }) {
+function quote({ books: [{ language }], words: { text, title, author, place, note: written }, look, random }, [cover]) {
   const ctx = surface(WIDTH, HEIGHT);
-  const face = textFace(language), pen = PENS[look.pen], vertical = look.lines === 'down';
+  const face = textFace(language), pen = PENS[look.pen], vertical = look.lines === 'down', plate = look.cover === 'on' ? plateOf(cover) : null;
 
   if (vertical) {
-    const font = s => `600 ${s}px ${face}`, small = 36, tallest = 32;
+    const font = s => `600 ${s}px ${face}`, small = 36, top = SAFE.top + 26, foot = SAFE.bottom - 20;
+    const end = plate ? foot - plate.height - 30 : foot, tallest = Math.min(32, Math.floor((end - top) / small));
     ctx.font = font(small);
-    // credit holds title, author and place in columns of at most tallest squares.
+    // credit holds title, author and place in columns of at most tallest squares, down to end.
     const credit = [];
     for (const part of [title, author, place].filter(Boolean)) {
       const own = verticalSigns(ctx, part), longer = [...(credit.at(-1) || []), { text: '', length: 0.6 }, ...own];
       if (credit.length && lengthOf(longer) <= tallest) credit[credit.length - 1] = longer; else credit.push(...breakColumns(own, tallest));
     }
-    const beside = (credit.length - 1) * small * 1.5;
+    const beside = Math.max((credit.length - 1) * small * 1.5, plate ? plate.width - small : 0);
 
     const note = fitNote(ctx, written, { width: 760 - beside });
-    const top = SAFE.top + 26, height = 1130 - (note ? note.tall + 70 : 0), width = 850 - beside;
+    const height = 1130 - (note ? note.tall + 70 : 0), width = 850 - beside;
     let size = 176, columns, rows = rowsOf(text, language);
     for (; ; size -= 2) {
       ctx.font = font(size);
@@ -1868,19 +1897,21 @@ function quote({ books: [{ language }], words: { text, title, author, place, not
     ctx.fillStyle = PRINT;
     columns.forEach((column, i) => drawColumn(ctx, column, right - i * pitch, top, size, language));
     ctx.font = font(small);
-    const x = Math.max(SAFE.left + 30 + beside, right - columns.length * pitch + pitch * 0.12 - 10);
-    credit.forEach((column, i) => drawColumn(ctx, column, x - i * small * 1.5, SAFE.bottom - 20 - lengthOf(column) * small, small, language));
+    // x is the middle of the first column of credit, beside the last of columns or further left for a wide note.
+    const x = Math.max(SAFE.left + 30 + beside, Math.min(right - columns.length * pitch + pitch * 0.12 - 10, SAFE.right - 100 - (note?.wide ?? 0)));
+    credit.forEach((column, i) => drawColumn(ctx, column, x - i * small * 1.5, end - lengthOf(column) * small, small, language));
     if (note) {
-      const from = Math.min(x + 60, SAFE.right - 40 - note.wide), y = SAFE.bottom - 20 - note.tall, end = from + note.widthOf(note.lines[0]);
-      const tip = [between(end + 20, right - Math.floor(columns.length / 2) * pitch, SAFE.right - 60), top + greatest(columns.map(lengthOf)) * size + 34];
+      const from = x + 60, y = foot - note.tall, out = from + note.widthOf(note.lines[0]);
+      const tip = [between(out + 20, right - Math.floor(columns.length / 2) * pitch, SAFE.right - 60), top + greatest(columns.map(lengthOf)) * size + 34];
       writeNote(ctx, note, from, y, BALLPOINTS.blue, random);
-      drawArrow(ctx, [[Math.min(end + 18, SAFE.right - 70), y + note.pitch * 0.42], [tip[0] + 14, y + note.pitch * 0.3], tip], BALLPOINTS.blue);
+      drawArrow(ctx, [[Math.min(out + 18, SAFE.right - 70), y + note.pitch * 0.42], [tip[0] + 14, y + note.pitch * 0.3], tip], BALLPOINTS.blue);
     }
+    plate?.paste(ctx, x + small / 2 - plate.width, foot, random);
     ctx.restore();
   } else {
-    const font = s => `700 ${s}px ${face}`, credit = creditOf(ctx, { title, author, place }, language);
-    const note = fitNote(ctx, written, { width: 720 }), margin = note ? note.tall + 64 : 0;
-    const height = SAFE.bottom - SAFE.top - 20 - 86 - credit.tall - margin;
+    const font = s => `700 ${s}px ${face}`, note = fitNote(ctx, written, { width: plate ? 756 - plate.width : 720 });
+    const credit = creditOf(ctx, { title, author, place }, language, { over: note ? note.tall + 64 : 0, plate });
+    const height = SAFE.bottom - SAFE.top - 20 - 86 - credit.tall;
     const { size, lines, indents, widthOf } = fitText(ctx, curled(text), language, { font, width: 900, height, leading: 1.42, most: 170, least: 30 });
     const pitch = size * 1.42, left = SAFE.left + 26, top = SAFE.top + 20 + (height - lines.length * pitch) * 0.42;
     paper(ctx, random, () => {
@@ -1897,7 +1928,7 @@ function quote({ books: [{ language }], words: { text, title, author, place, not
       writeNote(ctx, note, from, at, BALLPOINTS.blue, random);
       drawArrow(ctx, [[from - 22, at + note.pitch * 0.62], [from - 92, at + note.pitch * 0.6], [from - 104, at - 26]], BALLPOINTS.blue);
     }
-    credit.write(left, top + lines.length * pitch + 74 + margin);
+    credit.write(left, top + lines.length * pitch + 74, random);
     ctx.restore();
   }
   daylight(ctx, random);
@@ -1906,10 +1937,10 @@ function quote({ books: [{ language }], words: { text, title, author, place, not
 
 // byHand writes one of the parts of a note on the back of the title page, which shows through. size fits
 // all of parts, and number counts them.
-function byHand({ books: [{ language }], words: { text, title, author, place }, look, page, random }) {
+function byHand({ books: [{ language }], words: { text, title, author, place }, look, page, random }, [cover]) {
   const ctx = surface(WIDTH, HEIGHT), font = s => `700 ${s}px ${textFace(language)}`, left = SAFE.left + 26;
-  const parts = pagesOf(text, look.pages), ink = BALLPOINTS[look.ink];
-  const credit = creditOf(ctx, { title, author, place }, language, parts.length > 1 ? 750 : 880);
+  const parts = pagesOf(text, look), ink = BALLPOINTS[look.ink];
+  const credit = creditOf(ctx, { title, author, place }, language, { width: parts.length > 1 ? 750 : 880, plate: look.cover === 'on' ? plateOf(cover) : null });
   const box = { width: 900, height: SAFE.bottom - SAFE.top - 44 - 86 - credit.tall, whole: text };
   const size = parts.reduce((most, part) => fitNote(ctx, part, { ...box, most })?.size ?? most, 118);
   const notes = parts.map(part => fitNote(ctx, part, { ...box, most: size }));
@@ -1924,7 +1955,7 @@ function byHand({ books: [{ language }], words: { text, title, author, place }, 
   });
   tilt(ctx, -0.022);
   if (notes[page]) writeNote(ctx, notes[page], left, top, ink, random);
-  credit.write(left, top + tall + 74);
+  credit.write(left, top + tall + 74, random);
   if (parts.length > 1) {
     const number = fitNote(ctx, `${page + 1}/${parts.length}`, { width: 200, height: 90, most: 60, whole: text });
     writeNote(ctx, number, left + 900 - number.wide, top + tall + 74 - number.pitch * 0.8, ink, random);
@@ -3100,6 +3131,8 @@ const notesOf = ({ loose, highlights }) => [
   ...highlights.map(mark => ({ ...mark, passage: mark.text.trim(), text: mark.notes.join('\n') })).filter(({ passage, text }) => !passage || pagesAt(text, MARGIN) > 1),
 ].filter(({ text }) => text.trim());
 const swatches = colours => Object.fromEntries(Object.entries(colours).map(([name, colour]) => [name, css(colour)]));
+// OFF_OR_ON: the choices for the cover in a story that has a value in cover, which is the one to begin with.
+const OFF_OR_ON = { off: 'Off', on: 'On' };
 
 // STORIES: subjects lists the pictures that a story makes of books. words lists the texts of one, as
 // [key, label, text, rows], and parts shares a long one out over several. look lists its choices: value is
@@ -3184,29 +3217,35 @@ const STORIES = [
     ],
   },
   {
-    name: 'Note', about: 'A note of its own, by hand on the back of the title page. A long one takes several.', coverless: true, draw: byHand,
-    parts: ({ text }, { pages }) => pagesOf(text, pages),
+    name: 'Note', about: 'A note of its own, by hand on the back of the title page. A long one takes several.', cover: 'off', draw: byHand,
+    parts: ({ text }, look) => pagesOf(text, look),
     subjects: books => books.flatMap(book => notesOf(book).map(note => {
       const text = inOneLine(note.text);
       return { key: note.at + text, name: `${tidyTitle(book.title)}: ${clipped(text, 40)}`, caption: clipped(text, 60), books: [book], note };
     })),
     words: ({ books: [book], note }) => [['text', 'Note', inRows(note.text), 8], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['place', 'Location', placeOf(note, book.language)]],
-    look: ({ note }, { text = inRows(note.text) }) => [
-      { key: 'ink', label: 'Ink', value: 'blue', colours: swatches(BALLPOINTS) },
-      { key: 'pages', label: 'Pictures', auto: true, choices: Object.fromEntries(pageCounts(text).map(count => [count, count])) },
-    ],
+    look({ note }, { text = inRows(note.text) }, { cover = this.cover }) {
+      return [
+        { key: 'ink', label: 'Ink', value: 'blue', colours: swatches(BALLPOINTS) },
+        { key: 'pages', label: 'Pictures', auto: true, choices: Object.fromEntries(pageCounts(text, { cover }).map(count => [count, count])) },
+        { key: 'cover', label: 'Cover', value: this.cover, choices: OFF_OR_ON },
+      ];
+    },
   },
   {
-    name: 'Quote', about: 'A highlight, marked on the page, with its location.', coverless: true, draw: quote,
+    name: 'Quote', about: 'A highlight, marked on the page, with its location.', cover: 'off', draw: quote,
     subjects: books => books.flatMap(book => book.highlights.filter(({ text }) => text.trim()).map(highlight => {
       const text = inOneLine(highlight.text);
       return { key: highlight.at + text, name: `${tidyTitle(book.title)}: ${clipped(text, 40)}`, caption: clipped(text, 60), books: [book], highlight };
     })).sort((a, b) => Boolean(b.highlight.notes.length) - Boolean(a.highlight.notes.length)),
     words: ({ books: [book], highlight }) => [['text', 'Passage', inRows(highlight.text), 4], ['note', 'Note in the margin', inRows(highlight.notes.join('\n')), 2], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['place', 'Location', placeOf(highlight, book.language)]],
-    look: ({ books: [book], highlight }) => [
-      { key: 'pen', label: 'Pen', value: PENS[highlight.colour] ? highlight.colour : 'yellow', colours: swatches(PENS) },
-      { key: 'lines', label: 'Lines', value: /^(?:ja|zh)/.test(book.language) && EASTERN.test(highlight.text) ? 'down' : 'across', choices: /^(?:ja|zh)/.test(book.language) ? { down: 'Vertical', across: 'Horizontal' } : {} },
-    ],
+    look({ books: [book], highlight }) {
+      return [
+        { key: 'pen', label: 'Pen', value: PENS[highlight.colour] ? highlight.colour : 'yellow', colours: swatches(PENS) },
+        { key: 'lines', label: 'Lines', value: /^(?:ja|zh)/.test(book.language) && EASTERN.test(highlight.text) ? 'down' : 'across', choices: /^(?:ja|zh)/.test(book.language) ? { down: 'Vertical', across: 'Horizontal' } : {} },
+        { key: 'cover', label: 'Cover', value: this.cover, choices: OFF_OR_ON },
+      ];
+    },
   },
 ];
 
@@ -3721,7 +3760,7 @@ async function replaceCover({ whole: book }, file) {
   jackets.set(book, Promise.resolve(jacket));
   pixels.set(book, Promise.resolve(picture));
   if (book.tile) showJacket(book);
-  for (const one of pictures) if (one.subject.books.some(({ whole }) => whole === book)) one.redraw();
+  for (const one of everyPicture()) if (one.hasCovers && one.subject.books.some(({ whole }) => whole === book)) one.redraw();
 }
 
 // MOST_COVERS: how many covers one picture may hold in memory.
@@ -3734,7 +3773,7 @@ class Picture {
   constructor(story, subject, first = null, page = 0) {
     Object.assign(this, { story, subject, words: story.words(subject), page, first: first || this, rest: [], changed: {}, chosen: {}, turn: 0, ticked: false, round: 0 });
   }
-  get looks() { return this.story.look?.(this.subject, this.first.changed) || []; }
+  get looks() { return this.story.look?.(this.subject, this.first.changed, this.first.chosen) || []; }
   get settled() {
     const words = this.words.map(([key, , value]) => [key, this.first.changed[key] ?? value]), looks = this.looks.map(one => [one.key, this.chosenOf(one)]);
     return [Object.fromEntries(words), Object.fromEntries(looks)];
@@ -3744,11 +3783,13 @@ class Picture {
   get parts() { return this.story.parts?.(...this.settled) || ['']; }
   get name() { return join([this.story.name, this.subject.name].filter(Boolean).join(' - '), this.place); }
   get isChanged() { const { turn, changed, chosen } = this.first; return turn > 0 || Object.keys(changed).length + Object.keys(chosen).length > 0; }
-  chosenOf({ key, value = '' }) { return this.first.chosen[key] ?? value; }
-  // copy draws the same picture after later calls of use and changes to first.
+  get hasCovers() { return this.subject.books.length > 0 && (this.first.chosen.cover ?? this.story.cover) !== 'off'; }
+  // chosenOf is value for a choice that is not among colours or choices.
+  chosenOf({ key, value = '', colours, choices }) { const chosen = this.first.chosen[key]; return chosen in (colours || choices) ? chosen : value; }
+  // copy draws the same picture after later calls of use and changes to first and story.
   get copy() {
-    const { story, subject, words, page, first: { turn, changed, chosen } } = this;
-    return Object.assign(new Picture(story, subject, { turn, changed: { ...changed }, chosen: { ...chosen } }, page), { words });
+    const { story, subject, words, page, first: { turn, changed }, settled: [, chosen] } = this;
+    return Object.assign(new Picture(story, subject, { turn, changed: { ...changed }, chosen }, page), { words });
   }
   async draw() {
     const { story, subject, page, first: { turn } } = this, [words, look] = this.settled;
@@ -3794,8 +3835,10 @@ async function pngOf(picture) {
 
 // --- the gallery ---
 
+// pictures: what the picked books make. known holds the first page of each picture made of this backup.
 let pictures = [];
 const known = new Map();
+const everyPicture = () => [...known.values()].flatMap(first => [first, ...first.rest]);
 
 // waiting: the cards near the window without a picture. enqueue draws them one by one, and rests while
 // typing is set.
@@ -3856,13 +3899,28 @@ function cardOf(picture) {
 // FIRST_CARDS: how many cards a group shows before a click. unfolded names the groups that show all.
 const FIRST_CARDS = 12, unfolded = new Set();
 function groupOf(name, about, own) {
-  const cards = make('div', { className: 'cards' }), isLong = own.length > FIRST_CARDS + 3 && !unfolded.has(name);
+  const cards = make('div', { className: 'cards' }), isLong = own.length > FIRST_CARDS + 3 && !unfolded.has(name), [{ story }] = own;
   const more = button({ className: 'side-button', textContent: `Show all ${grouped(own.length)}`, onclick: () => { unfolded.add(name); more.remove(); cards.append(...own.slice(FIRST_CARDS).map(cardOf)); } });
   cards.append(...own.slice(0, isLong ? FIRST_CARDS : own.length).map(cardOf));
   const all = button({ className: 'text-button tick-all', own, onclick: () => tick(own, !own.every(one => one.first.ticked)) });
+  const covers = story.cover ? make('label', { className: 'check' }, make('input', { type: 'checkbox', className: 'cover-all', id: `cover-${name}`, own, onchange: ({ target }) => coverAll(story, target.checked) }), 'Show the cover') : null;
   return make('section', { className: 'group' },
-    make('header', {}, make('h2', { textContent: name }), make('p', { textContent: about }), own.length > 1 ? all : null),
+    make('header', {}, make('h2', { textContent: name }), make('p', { textContent: about }), covers, own.length > 1 ? all : null),
     cards, isLong ? more : null);
+}
+// coverAll puts the cover on every picture of story, or takes it off.
+function coverAll(story, on) {
+  story.cover = on ? 'on' : 'off';
+  for (const one of everyPicture().filter(one => one.story === story)) { delete one.chosen.cover; one.redraw(); }
+  showStories();
+  $(`cover-${story.name}`).focus({ preventScroll: true });
+}
+// showCovered sets the check of each group by its pictures.
+function showCovered() {
+  for (const check of document.querySelectorAll('.cover-all')) {
+    const covered = check.own.filter(one => one.hasCovers).length;
+    Object.assign(check, { checked: covered === check.own.length, indeterminate: covered > 0 && covered < check.own.length });
+  }
 }
 
 function showStories() {
@@ -3877,6 +3935,7 @@ function showStories() {
     ...(together.length ? [groupOf(`All ${grouped(books.length)} together`, '', together)] : []),
     ...apart.map(story => [story, pictures.filter(picture => picture.story === story)]).filter(([, own]) => own.length).map(([story, own]) => groupOf(story.name, story.about, own)));
   $('made').textContent = pictures.length ? join(`${count(pictures.length, 'picture')} from ${count(books.length, 'book')}`, when && `read ${when}`) : 'These books make no picture: none is finished or being read, and none has a highlight or a note.';
+  showCovered();
   showTicks();
 }
 
@@ -3954,13 +4013,18 @@ function change(delay = 0) {
     showStories();
     if (!pictures.includes(edited)) edited = first.rest.at(-1) || first;
   }
+  showCovered();
   showPlace();
   if (JSON.stringify(edited.looks) !== shownLooks) showLooks();
   clearTimeout(typing);
   typing = setTimeout(() => { typing = 0; showDrawing(); }, delay);
 }
 
-const showPlace = () => { $('edited').textContent = join(edited.story.name, edited.place); };
+// showPlace names the edited picture, and offers other covers for one that has some.
+const showPlace = () => {
+  $('edited').textContent = join(edited.story.name, edited.place);
+  $('editor').querySelector('.covers').hidden = !edited.hasCovers;
+};
 let shownLooks = '';
 function showLooks() {
   const { looks, first } = edited;
@@ -4001,7 +4065,6 @@ function edit(picture) {
     jacketOf(book).then(({ url }) => { image.src = url; });
     return button({ title: `Use another cover for ${book.title}`, book, onclick: () => { $('cover-file').book = book; $('cover-file').click(); } }, image);
   }));
-  $('editor').querySelector('.covers').hidden = story.coverless || !subject.books.length;
   $('tick-one').checked = first.ticked;
   if (!$('editor').open) $('editor').showModal();
   showDrawing();
@@ -4077,7 +4140,7 @@ async function open(file) {
     if (turn !== latestOpen) return;
     if (!next.books.length) throw new Unusable(next.uncovered ? 'None of the books in this backup has a cover. Make a new one in the app and choose that.' : 'No book has been read in this backup yet.');
     for (const jacket of jackets.values()) jacket.then(({ url }) => URL.revokeObjectURL(url));
-    for (const picture of known.values()) for (const one of [picture, ...picture.rest]) one.clear();
+    for (const picture of everyPicture()) picture.clear();
     for (const map of [jackets, pixels, tones, known]) map.clear();
     [backup, record] = [inFolder, next];
     fields = fieldsOf(record.books);
@@ -4111,7 +4174,7 @@ for (const type of ['dragover', 'dragleave', 'drop']) {
     const [file] = type === 'drop' ? event.dataTransfer.files : [];
     if (!file) return;
     // book: the one that gets a picture dropped on the editor as its cover.
-    const book = event.target.closest('#used button')?.book || (edited?.subject.books.length === 1 && edited.subject.books[0]);
+    const book = event.target.closest('#used button')?.book || (edited?.hasCovers && edited.subject.books.length === 1 && edited.subject.books[0]);
     if ($('editor').open && file.type.startsWith('image/')) { if (book) changeCover(book, file); } else open(file);
   });
 }
