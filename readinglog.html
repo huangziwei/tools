@@ -116,11 +116,11 @@
   /* Time */
   .time { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem; margin-top: 1.5rem; }
   .steps { display: flex; align-items: center; gap: 0.35rem; }
-  .steps h2 { margin: 0; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.01em; text-align: center; white-space: nowrap; }
-  .steps h2 small { margin-left: 0.5rem; color: var(--muted); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+  .steps h2 { margin: 0; font-size: calc(1.2rem * var(--fit, 1)); font-weight: 600; letter-spacing: -0.01em; text-align: center; white-space: nowrap; }
+  .steps h2 small { margin-left: 0.5rem; color: var(--muted); font-size: calc(0.8125rem * var(--fit, 1)); font-weight: 400; letter-spacing: 0; }
   .year .steps h2 { min-width: 3.4rem; }
   .month .steps h2 { min-width: 10rem; }
-  .week .steps h2 { min-width: 16rem; }
+  .week .steps h2 { width: 16rem; }
   .day .steps h2 { min-width: 16.5rem; }
   .step { width: 1.9rem; height: 1.9rem; padding: 0 0 0.15rem; border: 1px solid var(--border-strong); border-radius: 7px; background: none; font-size: 1.15rem; line-height: 1; }
   .step:hover { border-color: var(--muted); }
@@ -132,7 +132,7 @@
   .tally .text-button b { color: inherit; }
   #first-weekday { color: var(--muted); font-size: 0.8125rem; }
   .day #first-weekday { display: none; }
-  .days { position: relative; flex: 1 0 100%; min-width: 0; padding: 0.9rem 1.1rem 1.1rem; border: 1px solid var(--border); border-radius: 10px; font-size: 0.6875rem; line-height: 1.2; }
+  .days { container-type: inline-size; position: relative; flex: 1 0 100%; min-width: 0; padding: 0.9rem 1.1rem 1.1rem; border: 1px solid var(--border); border-radius: 10px; font-size: 0.6875rem; line-height: 1.2; }
   .days button { padding: 0; border: 0; background: none; }
   .days svg { display: block; width: 100%; height: 100%; }
   .tip { position: absolute; z-index: 1; margin: 0; padding: 0.3rem 0.55rem; border-radius: 6px; background: var(--fg); color: var(--bg); font-size: 0.75rem; white-space: nowrap; pointer-events: none; }
@@ -146,29 +146,33 @@
   .strip { display: flex; gap: 3px; }
   .half { flex: var(--weeks) 1 calc((var(--weeks) - 1) * 3px); min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 0; color: var(--muted); }
   .half:first-child { flex-basis: calc(2rem + (var(--weeks) - 1) * 3px); }
-  .weekdays { width: 2rem; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); align-items: center; gap: 3px; line-height: 0.8; }
+  .weekdays { contain: size; width: 2rem; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); align-items: center; gap: 3px; line-height: 0.8; }
   .half:last-child .weekdays { display: none; }
   .months, .squares { grid-column: 2; display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: 3px; }
-  .months > * { grid-row: 1; text-align: left; white-space: nowrap; }
-  .months button:hover { color: var(--accent); text-decoration: underline; }
-  .squares { grid-auto-flow: column; grid-template-rows: repeat(7, auto); }
+  .months > * { grid-row: 1; white-space: nowrap; }
+  .months button:hover, .month-name button:hover { color: var(--accent); text-decoration: underline; }
+  .squares { grid-auto-flow: column; grid-template-rows: repeat(7, minmax(0, 1fr)); }
   .square { aspect-ratio: 1; border-radius: 2.5px; }
   .days .square { background: var(--shade); }
-  .days .square.before { background: none; box-shadow: inset 0 0 0 1px var(--border); }
+  .days .square.outside { background: none; box-shadow: inset 0 0 0 1px var(--border); }
   .days .square.today { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--fg); }
   .days button.square:hover { box-shadow: 0 0 0 1.5px var(--muted); }
 
+  /* .scroller shows --view of the --weeks in .years. --pitch is the width of one with its gap. */
+  .all-years { --view: var(--year); --pitch: calc((100cqw - 2rem + 3px) / var(--view)); display: grid; grid-template-columns: 2rem minmax(0, 1fr); color: var(--muted); }
+  .all-years .weekdays { height: calc(7 * var(--pitch) - 3px); margin-top: 2.6rem; }
+  .scroller { margin: -4px -3px -10px; padding: 4px 0 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding: 0 3px; scrollbar-width: thin; }
+  .years { display: grid; grid-template: 1.5rem 1.1rem auto / repeat(var(--weeks), minmax(0, 1fr)); width: calc(var(--weeks) * var(--pitch) + 3px); padding-left: 3px; }
+  .years .squares { grid-row: 3; margin-right: 3px; }
+  /* The names in .year-name and .month-name stick to both edges of .scroller. --lead is how far left
+     of its first week each reaches. */
+  .year-name, .month-name { display: flex; align-items: flex-start; margin-left: calc(-1 * var(--lead)); white-space: nowrap; visibility: hidden; }
+  .year-name { --lead: 6rem; grid-row: 1; padding-right: 12px; }
+  .month-name { --lead: 2rem; grid-row: 2; padding-right: 3px; }
+  .year-name::before, .month-name::before { content: ""; flex: none; width: var(--lead); }
+  .year-name > *, .month-name > * { flex: none; position: sticky; left: 3px; right: 3px; }
   .year-name b { font-size: 0.9375rem; font-weight: 600; color: var(--fg); }
-  .year-name { color: var(--muted); white-space: nowrap; }
-  .days button:hover .year-name b { color: var(--accent); }
-  .strips { display: grid; gap: 1.1rem; }
-  .strips > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; }
-  .strips > div > button { text-align: left; line-height: 1.5; }
-  .strips .year-name b { display: block; }
-  .small-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.9rem 1.5rem; max-height: 17rem; margin: -0.9rem -1.1rem -1.1rem; padding: 0.9rem 1.1rem 1.1rem; overflow-y: auto; }
-  .small-years button { display: grid; gap: 0.3rem; text-align: left; }
-  .small-years svg { height: auto; aspect-ratio: 54 / 7; }
-  .small-years path { fill: var(--shade); }
+  .year-name button:hover b { color: var(--accent); }
 
   .month-days { display: grid; gap: 6px; }
   .month-days .week { display: grid; grid-template-columns: 1.7rem repeat(7, minmax(0, 1fr)); grid-template-rows: 30px repeat(var(--lanes), 17px) 14px; column-gap: 6px; }
@@ -363,8 +367,8 @@
     .time { gap: 0.6rem; }
     #spans { flex: 1 0 100%; }
     #spans button { flex: 1; }
-    .steps { flex: 1 0 100%; }
-    .steps h2 { flex: 1; min-width: 0 !important; font-size: 1.05rem; text-align: left; }
+    .steps { flex: 1 0 100%; min-width: 0; }
+    .steps h2 { flex: 1; min-width: 0 !important; font-size: calc(1.05rem * var(--fit, 1)); text-align: left; }
     .step { order: 1; width: 2.4rem; height: 2.4rem; }
     .tally { flex-basis: 100%; justify-content: space-between; gap: 0.1rem 0.6rem; font-size: 0.8125rem; }
     .tools { margin-top: 1rem; }
@@ -373,10 +377,7 @@
     .strip { flex-direction: column; gap: 0.7rem; }
     .half, .half:first-child { flex: none; }
     .half:last-child .weekdays { display: grid; }
-    .half.empty { display: none; }
-    .strips > div { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
-    .strips .year-name b { display: inline; }
-    .small-years { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; margin: -0.7rem; padding: 0.7rem; }
+    .all-years { --view: var(--half); }
     .month-days { gap: 3px; }
     .month-days .week { grid-template-columns: 0 repeat(7, minmax(0, 1fr)); grid-template-rows: 34px repeat(var(--lanes), 7px) 14px; column-gap: 3px; margin-left: -3px; }
     .month-days .names { grid-template-rows: none; }
@@ -1053,7 +1054,7 @@ function addNames(rows, listed) {
     for (const name of once(book.authors)) authors.count(name);
     if (book.publisher) publishers.count(book.publisher);
     for (const type of once(book.tags.map(([type]) => type))) types.count(type);
-    for (const [type, own] of groupBy(book.tags, ([type]) => types.value(type))) {
+    for (const own of groupBy(book.tags, ([type]) => types.value(type)).values()) {
       const names = tagsOf(own[0][0]);
       for (const tag of once(own.map(([, tag]) => tag))) names.count(tag);
     }
@@ -1109,17 +1110,15 @@ const dayOf = (year, month, date) => Date.UTC(year, month, date) / 1000 / DAY;
 const partsOf = day => { const at = new Date(day * DAY * 1000); return [at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()]; };
 const yearOf = day => partsOf(day)[0];
 
-// time: the span that the calendar shows, and a day in it. sunday is 1 when weeks begin on a Sunday.
-const time = { span: 'all', day: 0, sunday: 0 };
+// time: the span that the calendar shows, and a day in it. from is the week at the left edge of a
+// Strip, and null for where it opens. sunday is 1 when weeks begin on a Sunday.
+const time = { span: 'all', day: 0, from: null, sunday: 0 };
 const weekdayOf = day => (day + 3) % 7;
 const columnOf = day => (weekdayOf(day) + time.sunday) % 7;
 const weekOf = day => day - columnOf(day);
 
-// numberOf gives the year that a week belongs to and its number, 1 for the one with 4 January.
-function numberOf(week) {
-  const year = yearOf(week + 3);
-  return [year, (week - weekOf(dayOf(year, 0, 4))) / 7 + 1];
-}
+// numberOf gives the number of a week, 1 for the one with 4 January.
+const numberOf = week => (week - weekOf(dayOf(yearOf(week + 3), 0, 4))) / 7 + 1;
 // monthsLater keeps the date, or takes the last day of a shorter month.
 function monthsLater(day, by) {
   const [year, month, date] = partsOf(day);
@@ -1137,9 +1136,11 @@ function yearAfter(day) {
 }
 const monthName = day => MONTHS[partsOf(day)[1]] + yearAfter(day);
 const dateName = day => { const [, month, date] = partsOf(day); return `${date} ${MONTHS[month]}`; };
+// weekName puts a year after both days where yearAfter gives one and they lie in two years.
 function weekName(first) {
-  const last = first + 6, [from, to] = [first, last].map(day => partsOf(day));
-  return (from[1] === to[1] ? `${from[2]}–${dateName(last)}` : `${dateName(first)} – ${dateName(last)}`) + yearAfter(last);
+  const last = first + 6, [from, to] = [first, last].map(day => partsOf(day)), year = yearAfter(last);
+  const begins = from[1] === to[1] ? `${from[2]}–` : `${dateName(first)}${year && from[0] !== to[0] ? ` ${from[0]}` : ''} – `;
+  return begins + dateName(last) + year;
 }
 
 // SPANS: days gives the first and the last day of the span around a day, and step the day some
@@ -1166,7 +1167,10 @@ const SPANS = {
   week: {
     days: day => [weekOf(day), weekOf(day) + 6],
     step: (day, by) => day + by * 7,
-    name: day => { const week = weekOf(day); return `${shortDay(week)} – ${shortDay(week + 6)}, ${numberOf(week)[0]}`; },
+    name: day => {
+      const [first, last] = SPANS.week.days(day), [from, to] = [first, last].map(yearOf);
+      return `${shortDay(first)}${from === to ? '' : `, ${from}`} – ${shortDay(last)}, ${to}`;
+    },
     alone: day => weekName(weekOf(day)),
     when: day => `in the week of ${dateName(weekOf(day))}${yearAfter(weekOf(day))}`,
   },
@@ -1515,7 +1519,7 @@ function verticalSigns(ctx, text) {
 function breakColumns(signs, length, indent = 0) {
   const columns = [indent ? [{ text: '', length: indent }] : []];
   let used = indent;
-  signs.forEach((sign, i) => {
+  signs.forEach(sign => {
     let column = columns.at(-1);
     if (used + sign.length > length + 0.01 && column.length && !(STOPS.test(sign.text) && used <= length + 0.01)) {
       const moved = [];
@@ -3115,8 +3119,11 @@ function inLanguages({ languages, words, look, random }) {
     letters.font = label(46);
     const beside = aside[i] && time ? letters.measureText(time).width + 34 : 0;
     fillBox(letters, words[`name-${code}`] || ' ', margin, y, wide - beside, heights[i]);
-    notes.push({ text: time, ink, x: beside ? WIDTH - margin : margin, y: aside[i] ? y + heights[i] / 2 + 16 : last ? y + heights[i] + 62 : top + pad + 44, right: beside > 0 });
-    if (!i) notes.push({ text: words.when, ink, x: WIDTH - margin, y: top + pad + 44, right: true });
+    // size: the time in the first band shares its line with words.when.
+    const size = i ? 46 : Math.max(30, fitLine(letters, time + words.when, { font: label, width: wide - 34, most: 46 }));
+    notes.push({ text: time, size, ink, x: beside ? WIDTH - margin : margin, y: aside[i] ? y + heights[i] / 2 + 16 : last ? y + heights[i] + 62 : top + pad + 44, right: beside > 0 });
+    letters.font = label(size);
+    if (!i) notes.push({ text: shortened(letters, words.when, wide - 30 - letters.measureText(time).width), size, ink, x: WIDTH - margin, y: top + pad + 44, right: true });
     top = foot;
   });
 
@@ -3132,10 +3139,10 @@ function inLanguages({ languages, words, look, random }) {
   ground.globalCompositeOperation = 'multiply';
   ground.drawImage(letters.canvas, ...slip);
   ground.globalCompositeOperation = 'source-over';
-  for (const { text, ink, x, y, right } of notes) {
+  for (const { text, size, ink, x, y, right } of notes) {
     ground.fillStyle = css(ink);
     ground.textAlign = right ? 'right' : 'left';
-    ground.font = label(46);
+    ground.font = label(size);
     ground.fillText(text, x, y);
   }
 
@@ -3590,7 +3597,7 @@ function showPicks() {
 
 $('filters').addEventListener('click', ({ target }) => { target.setAttribute('aria-expanded', target.getAttribute('aria-expanded') === 'false'); showMore(); });
 $('search').addEventListener('input', event => { filter.words = searchable(event.target.value); showBooks(); });
-$('clear-filters').addEventListener('click', () => { clearFilters(); goTo(inTime.length ? time.span : 'all', time.day); });
+$('clear-filters').addEventListener('click', () => { clearFilters(); goTo(inTime.length ? time.span : 'all', time.day, time.from); });
 $('unpick').addEventListener('click', unpickAll);
 $('make').addEventListener('click', () => showView('stories'));
 
@@ -3609,10 +3616,11 @@ document.addEventListener('keydown', event => {
 
 // ---------- the calendar ----------
 
-// inTime lists the books read in the span shown. goTo shows the span around a day.
-let inTime = [];
-function goTo(span, day = record.today) {
-  Object.assign(time, { span, day: between(record.firstDay, day, record.today) });
+// inTime lists the books read in the span shown, and strip is the Strip on the calendar, if any.
+// goTo shows the span around a day.
+let inTime = [], strip = null;
+function goTo(span, day = record.today, from = null) {
+  Object.assign(time, { span, day: between(record.firstDay, day, record.today), from });
   showTime();
   showBooks();
 }
@@ -3623,11 +3631,11 @@ function step(by) {
 }
 
 function showTime() {
-  const { span, day } = time, [first, last] = SPANS[span].days(day), sittings = sittingsOver(first, last), hadFocus = $('days').contains(document.activeElement);
+  const { span, day } = time, [first, last] = SPANS[span].days(day), sittings = sittingsOver(first, last), read = daysRead(first, last), hadFocus = $('days').contains(document.activeElement);
   inTime = span === 'all' ? record.books : readOver(first, last);
   for (const one of $('spans').children) press(one, one.value === span);
   $('time').className = `time ${span}`;
-  $('span').replaceChildren(SPANS[span].name(day), ...(span === 'week' ? [make('small', { textContent: ` W${numberOf(first)[1]}` })] : []));
+  $('span').replaceChildren(SPANS[span].name(day), ...(span === 'week' ? [make('small', { textContent: ` W${numberOf(first)}` })] : []));
   $('earlier').ariaDisabled = isEarliest();
   $('later').ariaDisabled = isLatest();
   $('now').hidden = isLatest();
@@ -3637,10 +3645,20 @@ function showTime() {
     return onclick ? button({ className: 'text-button', onclick }, ...figure) : make('span', {}, ...figure);
   }));
 
-  $('days').replaceChildren(VIEWS[span](first, last, sittings), make('p', { className: 'tip', hidden: true }));
-  const days = [...$('days').querySelectorAll('button')].filter(one => one.span === 'day'), entry = days.find(one => one.day === day) || days.at(-1);
+  strip = span === 'all' ? new Strip(first, last) : null;
+  $('days').replaceChildren(strip?.element || VIEWS[span](first, last, sittings), make('p', { className: 'tip', hidden: true }));
+  strip?.hold();
+  fitName();
+  const entry = buttonOn(read.includes(day) ? day : read.at(-1));
   if (entry) entry.tabIndex = 0;
   if (hadFocus) (entry || $('earlier')).focus({ preventScroll: true });
+}
+
+// fitName makes the name of a span smaller where its row has no room for it.
+function fitName() {
+  const name = $('span');
+  name.style.removeProperty('--fit');
+  for (let fit = 1; fit > 0.5 && name.scrollWidth > name.clientWidth;) name.style.setProperty('--fit', fit *= Math.min(0.99, name.clientWidth / name.scrollWidth));
 }
 
 // tallyOf lists the figures of a span: a value, a label, and what a click on it does.
@@ -3659,64 +3677,143 @@ function tallyOf(first, last, sittings) {
 
 // --- the views ---
 
-// VIEWS draws each span. opener makes a button that opens a span at a day.
-const VIEWS = { all: allYears, year: first => stripOf(first), month: monthOfDays, week: weekOfDays, day: hoursOfDay };
+// VIEWS draws each span but all time. opener makes a button that opens a span at a day, and buttonOn
+// finds the one of a day.
+const VIEWS = { year: twoHalves, month: monthOfDays, week: weekOfDays, day: hoursOfDay };
+function buttonOn(day) {
+  strip?.reach(day);
+  return [...$('days').querySelectorAll('button')].find(one => one.span === 'day' && one.day === day);
+}
 const opener = (span, day, properties, ...children) => button({ span, day, ...properties }, ...children);
 const dayOpener = (day, properties, ...children) => opener('day', day, { tabIndex: -1, ariaLabel: `${fullDay(day)}, ${hoursAndMinutes(secondsOn(day))}`, ...properties }, ...children);
 const daysFrom = (first, last) => Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i);
 const busiestOf = (first, last) => greatest(daysFrom(first, last).map(secondsOn));
 
-// drawingOf draws paths, given as [class, path], on a field that stretches to its box.
-const drawingOf = (width, height, paths) => make('span', {
-  className: 'chart',
-  innerHTML: `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${paths.map(([name, path]) => `<path class="${name}" d="${path}"/>`).join('')}</svg>`,
-});
 // hourBars stands the hours of a day on one line, the highest as high as tallest.
-const hourBars = (hours, tallest) => drawingOf(24, 1, [['', hours.map((seconds, hour) => seconds ? `M${hour} 1V${(1 - Math.max(0.12, seconds / tallest)).toFixed(3)}h1V1z` : '').join('')]]);
+const hourBars = (hours, tallest) => make('span', {
+  className: 'chart',
+  innerHTML: `<svg viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true"><path d="${hours.map((seconds, hour) => seconds ? `M${hour} 1V${(1 - Math.max(0.12, seconds / tallest)).toFixed(3)}h1V1z` : '').join('')}"/></svg>`,
+});
 
 function squareOf(day, peak) {
-  const className = ['square', day < record.firstDay ? 'before' : `shade-${shadeOf(secondsOn(day), peak)}`, day === record.today && 'today'].filter(Boolean).join(' ');
+  const isOutside = day < record.firstDay || day > record.today;
+  const className = ['square', isOutside ? 'outside' : `shade-${shadeOf(secondsOn(day), peak)}`, day === record.today && 'today'].filter(Boolean).join(' ');
   return secondsOn(day) ? dayOpener(day, { className }) : make('i', { className, day });
 }
+// squaresOf gives the squares of first to last, the first in the row of its weekday.
+function squaresOf(first, last, peak) {
+  const squares = daysFrom(first, last).map(day => squareOf(day, peak));
+  squares[0].style.gridRow = columnOf(first) + 1;
+  return squares;
+}
+const weekdayNames = week => make('div', { className: 'weekdays' }, ...daysFrom(week, week + 6).map(day => make('span', { textContent: [0, 2, 4].includes(weekdayOf(day)) ? WEEKDAYS[weekdayOf(day)] : '' })));
+// monthLabel names a month, and opens one that the record reaches.
+function monthLabel(day) {
+  const [opens, closes] = SPANS.month.days(day), textContent = short(partsOf(day)[1]);
+  return closes < record.firstDay || opens > record.today ? make('span', { textContent }) : opener('month', day, { title: fullMonth(day), textContent });
+}
 
-// stripOf draws a year in two halves, a column for each week and a square for each day. from and
-// to count its weeks.
-function stripOf(day) {
-  const [first, last] = SPANS.year.days(day), start = weekOf(first), weeks = (weekOf(last) - start) / 7 + 1, peak = busiestOf(first, last);
+// twoHalves draws a year, a column for each week and a square for each day. from and to count its weeks.
+function twoHalves(first, last) {
+  const start = weekOf(first), weeks = (weekOf(last) - start) / 7 + 1, peak = busiestOf(first, last);
   const half = (from, to) => {
-    const days = daysFrom(Math.max(first, start + from * 7), Math.min(last, start + to * 7 - 1));
-    const months = days.filter(one => partsOf(one)[2] === 1).map(one => {
-      const [opens, closes] = SPANS.month.days(one), name = short(partsOf(one)[1]);
-      const month = closes < record.firstDay || opens > record.today ? make('span', { textContent: name }) : opener('month', one, { title: fullMonth(one) }, name);
-      month.style.gridColumn = `${(weekOf(one) - start) / 7 - from + 1} / span 3`;
+    const [opens, closes] = [Math.max(first, start + from * 7), Math.min(last, start + to * 7 - 1)];
+    const months = daysFrom(opens, closes).filter(day => partsOf(day)[2] === 1).map(day => {
+      const month = monthLabel(day), column = (weekOf(day) - start) / 7 - from + 1;
+      Object.assign(month.style, { gridColumn: column, justifySelf: column === to - from ? 'end' : 'start' });
       return month;
     });
-    const squares = days.filter(one => one <= record.today).map(one => squareOf(one, peak));
-    if (squares.length) squares[0].style.gridRow = columnOf(days[0]) + 1;
-    return make('div', { className: squares.length ? 'half' : 'half empty', style: `--weeks: ${to - from}` },
-      make('div', { className: 'months' }, ...months),
-      make('div', { className: 'weekdays' }, ...daysFrom(start, start + 6).map(one => make('span', { textContent: [0, 2, 4].includes(weekdayOf(one)) ? WEEKDAYS[weekdayOf(one)] : '' }))),
-      make('div', { className: 'squares' }, ...squares));
+    return make('div', { className: 'half', style: `--weeks: ${to - from}` },
+      make('div', { className: 'months' }, ...months), weekdayNames(start), make('div', { className: 'squares' }, ...squaresOf(opens, closes, peak)));
   };
   return make('div', { className: 'strip' }, half(0, Math.ceil(weeks / 2)), half(Math.ceil(weeks / 2), weeks));
 }
 
-// smallYear draws a year as one picture, a path for each shade.
-function smallYear(day) {
-  const [first, last] = SPANS.year.days(day), start = weekOf(first), peak = busiestOf(first, last), paths = ['', '', '', '', ''];
-  for (const one of daysFrom(Math.max(first, record.firstDay), Math.min(last, record.today))) paths[shadeOf(secondsOn(one), peak)] += `M${(weekOf(one) - start) / 7} ${columnOf(one)}h.8v.8h-.8z`;
-  return drawingOf(54, 7, paths.map((path, shade) => [`shade-${shade}`, path]));
-}
+// PART: how many weeks of squares a Strip draws at once. EDGE: the pixels on each side of those in view.
+const PART = 26, EDGE = 3;
 
-// MOST_STRIPS: how many years stand one under another as whole strips.
-const MOST_STRIPS = 3;
-function allYears(first, last) {
-  const years = Array.from({ length: yearOf(last) - yearOf(first) + 1 }, (_, i) => dayOf(yearOf(last) - i, 0, 1)), few = years.length <= MOST_STRIPS;
-  const byYear = groupBy([...record.byDay], ([day]) => yearOf(day));
-  return make('div', { className: few ? 'strips' : 'small-years' }, ...years.map(day => {
-    const name = make('span', { className: 'year-name' }, make('b', { textContent: yearOf(day) }), ` ${roundly(sum(byYear.get(yearOf(day)) || [], ([, seconds]) => seconds))}`);
-    return few ? make('div', {}, opener('year', day, { title: 'Open the year' }, name), stripOf(day)) : opener('year', day, {}, name, smallYear(day));
-  }));
+// Strip draws whole years end to end in one row, a column for each week, and scrolls it sideways.
+// years, months and parts lie on the row, each from one column to another.
+class Strip {
+  constructor(first, last) {
+    const firsts = Array.from({ length: yearOf(last) - yearOf(first) + 1 }, (_, i) => dayOf(yearOf(first) + i, 0, 1));
+    Object.assign(this, { first: firsts[0], last: SPANS.year.days(last)[1], peak: busiestOf(first, last) });
+    this.weeks = this.columnAt(this.last) + 1;
+    const lay = (element, from, to) => { element.style.gridColumn = `${from + 1} / ${to + 1}`; return Object.assign(element, { from, to }); };
+    const named = (className, days, labelOf) => days.map((day, i) => lay(make('span', { className }, labelOf(day)), this.columnAt(day), i + 1 < days.length ? this.columnAt(days[i + 1]) : this.weeks));
+
+    const byYear = groupBy([...record.byDay], ([day]) => yearOf(day));
+    this.years = named('year-name', firsts, day => {
+      const seconds = sum(byYear.get(yearOf(day)) || [], ([, seconds]) => seconds);
+      return opener('year', day, { title: 'Open the year' }, make('b', { textContent: yearOf(day) }), make('span', { textContent: seconds ? ` ${roundly(seconds)}` : '' }));
+    });
+    this.months = named('month-name', firsts.flatMap(day => MONTHS.map((_, month) => dayOf(yearOf(day), month, 1))), monthLabel);
+    this.parts = Array.from({ length: Math.ceil(this.weeks / PART) }, (_, i) => {
+      const part = lay(make('div', { className: 'squares' }), i * PART, Math.min(this.weeks, (i + 1) * PART));
+      part.style.setProperty('--weeks', part.to - part.from);
+      return part;
+    });
+    this.row = make('div', { className: 'years' }, ...this.years, ...this.months, ...this.parts);
+    this.scroller = make('div', { className: 'scroller', onscroll: () => this.follow() }, this.row);
+    const lastYear = this.weeks - this.columnAt(firsts.at(-1));
+    this.element = make('div', { className: 'all-years', style: `--weeks: ${this.weeks}; --year: ${lastYear}; --half: ${Math.ceil(lastYear / 2)}` }, weekdayNames(weekOf(this.first)), this.scroller);
+  }
+  columnAt(day) { return (weekOf(day) - weekOf(this.first)) / 7; }
+
+  // hold scrolls to time.from, or to today in the last column. shift is the part of a pixel that
+  // scrollLeft cannot take.
+  hold() {
+    const { width } = this.scroller.getBoundingClientRect(), view = Number(getComputedStyle(this.element).getPropertyValue('--view'));
+    if (!width) return;
+    Object.assign(this, { width, pitch: (width - EDGE) / view, opening: between(0, this.columnAt(record.today) + 1 - view, this.weeks - view) });
+    const at = between(0, time.from ?? this.opening, this.weeks - view) * this.pitch;
+    this.shift = at % 1;
+    this.row.style.marginLeft = `${-this.shift}px`;
+    this.scroller.scrollLeft = at - this.shift;
+    for (const { firstChild: { lastChild } } of this.years) lastChild.hidden = false;
+    for (const name of [...this.years, ...this.months]) name.widths = [name.firstChild, name.firstChild.firstElementChild].filter(Boolean).map(label => label.offsetWidth);
+    this.follow();
+  }
+
+  // follow draws and names the weeks between left and right, the edges of what scroller shows. It
+  // leaves a scroller of another width to hold.
+  follow() {
+    const { width } = this.scroller.getBoundingClientRect(), { pitch } = this;
+    if (width !== this.width) return;
+    const left = this.scroller.scrollLeft + this.shift, right = left + width - 2 * EDGE, from = left / pitch;
+    const isSeen = day => { const middle = (this.columnAt(day) + 0.5) * pitch; return middle > left && middle < right; };
+    time.from = Math.abs(from - this.opening) < 0.5 ? null : from;
+    for (const part of this.parts) if ((part.from - PART) * pitch < right && (part.to + PART) * pitch > left) this.draw(part);
+    this.name(this.years, left, right, 12);
+    this.name(this.months, left, right, 3);
+    $('now').hidden = isSeen(record.today);
+    const square = document.activeElement;
+    if (square.matches('.square:focus-visible') && isSeen(square.day)) showTip(square); else hideTip();
+  }
+
+  // name shows the names that have room between left and right, with air before the next one. widths
+  // gives the width of a whole name, and of a year without its time.
+  name(names, left, right, air) {
+    let free = left;
+    for (const { from, to, widths, style, firstChild: label } of names) {
+      const [start, end] = [from, to].map(column => column * this.pitch), isLast = end > right - 0.5;
+      const placeOf = width => Math.max(left, Math.min(start, right - width));
+      const width = start < right - 0.5 && end > left + 0.5 && widths.find(width => placeOf(width) >= free && (isLast || placeOf(width) + width <= end - air));
+      style.visibility = width ? 'visible' : '';
+      if (label.lastElementChild) label.lastElementChild.hidden = width !== widths[0];
+      if (width) free = placeOf(width) + width + air;
+    }
+  }
+
+  draw(part) {
+    const start = weekOf(this.first);
+    if (!part.firstChild) part.append(...squaresOf(Math.max(this.first, start + part.from * 7), Math.min(this.last, start + part.to * 7 - 1), this.peak));
+  }
+  // reach draws the part that holds a day.
+  reach(day) {
+    const column = this.columnAt(day), part = this.parts.find(({ from, to }) => column >= from && column < to);
+    if (part) this.draw(part);
+  }
 }
 
 // LANES: how many books a day of a month names.
@@ -3736,7 +3833,7 @@ function monthOfDays(first, last, sittings) {
     const week = weekOf(first) + row * 7, days = daysFrom(week, week + 6), cells = days.map(day => day < first || day > last ? null : dayCell(day));
     cells.forEach((cell, column) => { if (cell) cell.style.gridColumn = column + 2; });
     const runs = lanesOf(days.map(day => booksBy.get(day) || []), LANES).flatMap((here, column) => here.map((run, lane) => run?.start === column && runOf(run, lane)).filter(Boolean));
-    return make('div', { className: 'week' }, opener('week', between(first, week, last), { className: 'number', title: 'Open the week' }, `W${numberOf(week)[1]}`), ...cells, ...runs);
+    return make('div', { className: 'week' }, opener('week', between(first, week, last), { className: 'number', title: 'Open the week' }, `W${numberOf(week)}`), ...cells, ...runs);
   });
   return make('div', { className: 'month-days', style: `--lanes: ${lanes}` },
     make('div', { className: 'week names' }, make('span', {}), ...daysFrom(weekOf(first), weekOf(first) + 6).map(day => make('span', { textContent: WEEKDAYS[weekdayOf(day)] }))), ...rows);
@@ -3798,11 +3895,11 @@ function showTip(square) {
   tip.replaceChildren(make('b', { textContent: seconds ? hoursAndMinutes(seconds) : 'Nothing read' }), ` ${fullDay(square.day)}`);
   tip.hidden = false;
   tip.style.top = `${at.top - box.top - tip.offsetHeight - 8}px`;
-  tip.style.left = `${between(0, at.left - box.left + (at.width - tip.offsetWidth) / 2, box.width - tip.offsetWidth)}px`;
+  tip.style.left = `${between(0, at.left - box.left + (at.width - tip.offsetWidth) / 2, $('days').clientWidth - tip.offsetWidth)}px`;
 }
 const hideTip = () => { $('days').querySelector('.tip').hidden = true; };
 $('days').addEventListener('pointerover', ({ target, pointerType }) => {
-  if (target.closest('.square') && pointerType === 'mouse') showTip(target); else hideTip();
+  if (target.matches('.square:not(.outside)') && pointerType === 'mouse') showTip(target); else hideTip();
 });
 $('days').addEventListener('pointerleave', hideTip);
 $('days').addEventListener('focusin', ({ target }) => { if (target.matches('.square:focus-visible')) showTip(target); });
@@ -3815,20 +3912,20 @@ $('days').addEventListener('click', ({ target }) => {
 // DAY_STEPS: how many days each arrow key goes on, in a year and in the other spans.
 const DAY_STEPS = { year: { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }, other: { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 } };
 $('days').addEventListener('keydown', event => {
-  const days = [...$('days').querySelectorAll('button')].filter(one => one.span === 'day'), at = days.indexOf(event.target);
-  const by = DAY_STEPS[time.span === 'all' ? 'year' : time.span]?.[event.key] ?? DAY_STEPS.other[event.key];
-  if (at < 0 || !by) return;
+  const { span, day } = event.target, by = DAY_STEPS[time.span === 'all' ? 'year' : time.span]?.[event.key] ?? DAY_STEPS.other[event.key];
+  if (span !== 'day' || !by) return;
   event.preventDefault();
   event.stopPropagation();
-  const onward = days.filter(one => (one.day - event.target.day) * by > 0 && (one.day - event.target.day) % by === 0);
-  onward.sort((a, b) => Math.abs(a.day - event.target.day) - Math.abs(b.day - event.target.day))[0]?.focus();
+  const onward = daysRead(...SPANS[time.span].days(time.day)).filter(one => (one - day) * by > 0 && (one - day) % by === 0);
+  if (onward.length) buttonOn(onward.at(by > 0 ? 0 : -1)).focus();
 });
 
 $('spans').addEventListener('click', ({ target: { value } }) => { if (value) goTo(value, value === 'all' ? record.today : time.day); });
 $('earlier').addEventListener('click', () => step(-1));
 $('later').addEventListener('click', () => step(1));
 $('now').addEventListener('click', () => goTo(time.span));
-$('first-weekday').addEventListener('click', () => { time.sunday = 1 - time.sunday; goTo(time.span, time.day); });
+$('first-weekday').addEventListener('click', () => { time.sunday = 1 - time.sunday; goTo(time.span, time.day, time.from); });
+new ResizeObserver(() => { fitName(); strip?.hold(); }).observe($('days'));
 
 // beginsOnSunday asks for the first day of a week in a language, and takes Monday for an unknown one.
 function beginsOnSunday(language) {
