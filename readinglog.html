@@ -164,8 +164,8 @@
   .scroller { margin: -4px -3px -10px; padding: 4px 0 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding: 0 3px; scrollbar-width: thin; }
   .years { display: grid; grid-template: 1.5rem 1.1rem auto / repeat(var(--weeks), minmax(0, 1fr)); width: calc(var(--weeks) * var(--pitch) + 3px); padding-left: 3px; }
   .years .squares { grid-row: 3; margin-right: 3px; }
-  /* The names in .year-name and .month-name stick to both edges of .scroller. --lead is how far left
-     of its first week each reaches. */
+  /* .year-name and .month-name stick to both edges of .scroller. --lead is how far left of its first
+   week each reaches. */
   .year-name, .month-name { display: flex; align-items: flex-start; margin-left: calc(-1 * var(--lead)); white-space: nowrap; visibility: hidden; }
   .year-name { --lead: 6rem; grid-row: 1; padding-right: 12px; }
   .month-name { --lead: 2rem; grid-row: 2; padding-right: 3px; }
@@ -681,6 +681,31 @@ function languageOf(code, title) {
   return /[\u4e00-\u9fff]/.test(title) ? 'zh-Hans' : 'en';
 }
 
+// isHan is true for the languages in Chinese characters. KANA finds the letters that only Japanese has, and
+// TELLING maps common characters to the one of the two Chinese that writes them.
+const isHan = language => /^(?:ja|zh)/.test(language);
+const KANA = /[\u3041-\u3096\u30a1-\u30fa]/;
+const TELLING = new Map([...'這們說時為對過發經現動還進樣開實長關業兩間問應戰頭見產話給門東員論義認題變總電報結務場計資許統隊馬書則達難權設記類邊張該規領師觀讓識帶導運車連親愛錢歲遠覺誰讀請謝談語紅風飛臉緊筆樂買賣費錯銀鐵聞陽陰際順須顧預飯館單嚴舉鄉亞僅傷傳興養農創剛辦勞勢華衛歷壓嗎響園圍圖圓塊堅備媽孫尋層島幫彈歸憶態惡慣戲執護換搖顯曉殺雜樹橋歡漢滿靈熱爺環瘋監積窮簡級紙練組細終絕維緣羅職聯腦節藥獲雖視議講訪證評訴詞試詩誤課調謂敗質轉輪軟較輸違選遺鐘鎖鎮鏡閃閉鬧陣陸險隱霧頂項顏額驗罵魚鳥雞齊龍眾偉夠婦審嘗憂']
+  .flatMap(sign => [[sign, 'zh-Hant'], [SIMPLIFIED.get(sign), 'zh-Hans']]));
+
+// writtenIn tells Japanese and the two Chinese by the characters of text, and gives '' where none tells.
+function writtenIn(text) {
+  const counts = { ja: 0, 'zh-Hans': 0, 'zh-Hant': 0 };
+  for (const sign of text) {
+    const language = KANA.test(sign) ? 'ja' : TELLING.get(sign);
+    if (language) counts[language]++;
+  }
+  const [language, most] = Object.entries(counts).reduce((a, b) => b[1] > a[1] ? b : a);
+  return most ? language : '';
+}
+
+// languageIn gives the language of words: stated, or what writtenIn finds where stated isHan. 'ja' holds
+// against 'zh-Hant', the answer for Japanese without kana.
+function languageIn(words, stated) {
+  const written = isHan(stated) ? writtenIn(words) : '';
+  return !written || (stated === 'ja' && written === 'zh-Hant') ? stated : written;
+}
+
 const EASTERN_NAME = /[\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af\u{20000}-\u{2fa1f}]/u;
 
 // authorsOf cuts line at & and 、, and at a comma between two EASTERN_NAMEs.
@@ -1048,7 +1073,9 @@ function addNames(rows, listed) {
       book.tags.push(tag);
       spoken.push(tag);
     }
+    // language is what the tags of a book state, and printedIn the one that its pictures set it in.
     book.language = languageOf(codeOf(spoken[0]?.[1] || '') || book.code, book.title);
+    book.printedIn = languageIn([book.title, ...book.highlights.map(({ text }) => text)].join(''), book.language);
   }
   for (const book of listed) {
     for (const name of once(book.authors)) authors.count(name);
@@ -1260,7 +1287,7 @@ function blocksOn(day) {
 
 const WIDTH = 1080, HEIGHT = 1920;
 
-// SAFE is the part of a story that Instagram does not cover.
+// SAFE is the part of a story clear of the buttons that apps lay over one.
 const SAFE = { left: 66, right: 1014, top: 270, bottom: 1536 };
 
 // inUse holds the canvases of the picture being drawn.
@@ -1370,11 +1397,18 @@ function grain(ctx, strength, random, size = 1.5) {
 // --- type ---
 
 const isEast = language => /^(?:ja|zh|ko)/.test(language);
+// isBoundRight is true for the languages printed in columns, in books that open from the right.
 const isBoundRight = language => /^(?:ja|zh-Hant)/.test(language);
+
+// WIDE finds the letters that take a whole square. OPENING, CLOSING and STOPS leave a part of it empty.
+const WIDE = /[\u3000-\u9fff\uac00-\ud7af\uff01-\uff60]/;
+const OPENING = /[「『（【〈《〔［｛]/, CLOSING = /[」』）】〉》〕］｝]/, STOPS = /[、。，．]/;
+// lettersIn counts a letter that is WIDE for the 2.5 others that take its room.
+const lettersIn = text => sum([...text], letter => WIDE.test(letter) ? 2.5 : 1);
 
 // NOT_FIRST may not begin a line. NOT_LAST may not end one.
 const NOT_FIRST = /^[、。，．」』）】〉》〕］｝ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々ゝゞ・：；！？〜～…‥!?,.;:)\]}’”%]/;
-const NOT_LAST = /[「『（【〈《〔［｛(\[{‘“]$/;
+const NOT_LAST = /[っッ「『（【〈《〔［｛(\[{‘“]$/;
 
 const inOneLine = text => text.replace(/\s+/g, ' ').trim();
 // inRows tidies the white space of text, and keeps new lines and one empty line between paragraphs.
@@ -1390,6 +1424,14 @@ function rowsOf(text, language) {
   return rows.map((words, i) => ({ words, indent: i && !rows[i - 1] ? indentOf(words) : 0 })).filter(({ words }, i) => words || !i);
 }
 
+// PARTICLES of Chinese stay on the line of the word before them.
+const PARTICLES = new Set('的了着著过過地得们們吗嗎呢吧啊呀嘛么麼');
+// AFTER_NOUN are the small words of Japanese that follow a noun, and ENDINGS those of a verb or an adjective.
+// CASES are the ones that a phrase may end on.
+const AFTER_NOUN = new Set('は が を に へ も の で と や か ね よ から まで より だけ しか など さえ こそ なら けど けれど ので のに とか ほど くらい ぐらい ばかり じゃ では には とは でも たち だ です でし'.split(' '));
+const ENDINGS = new Set('ながら って て た ます まし ませ ない なく なかっ なけれ たい たく たかっ たら ば ず れ れる られ られる せ せる させ させる ん う く り ろう しょう せん まっ まった ざい けれ ければ んで んだ'.split(' '));
+const CASES = new Set('はがをにへも');
+
 // pieces cuts text where a line may break: between words, and within one that nearly fills a line,
 // such as an address.
 function pieces(text, language) {
@@ -1401,77 +1443,116 @@ function pieces(text, language) {
     ? [...new Intl.Segmenter(language, { granularity: 'word' }).segment(text)].map(s => s.segment)
     : [...text];
   const joined = [];
-  for (const word of words) {
-    if (joined.length && (NOT_FIRST.test(word) || NOT_LAST.test(joined.at(-1)))) joined[joined.length - 1] += word;
+  let opened = false;
+  for (const [i, word] of words.entries()) {
+    const last = joined.at(-1) || '';
+    // opens is true for a 〜 or a dash with white space on its left alone, and joins it to the word after it.
+    const opens = /^[〜～—―]$/.test(word) && /(?:^|\s)$/.test(last) && /^\S/.test(words[i + 1] || '');
+    const isLatin = /[!-~]$/.test(last) && /^[!-~]/.test(word) && lettersIn(last + word) <= 30, isDash = /[—―]$/.test(last) && /^[—―]/.test(word);
+    const isEnding = language === 'ja' ? /[々\u3400-\u9fff]$/.test(last) && /^[\u3041-\u3096]/.test(word) && !AFTER_NOUN.has(word) : isHan(language) && PARTICLES.has(word);
+    const leans = NOT_FIRST.test(word) || NOT_LAST.test(last) || isLatin || isDash || isEnding;
+    if (last && (opened || (leans && !opens))) joined[joined.length - 1] += word;
     else joined.push(word);
+    opened = opens;
   }
   return joined;
 }
 
+// PAUSE finds what a line of Chinese or Japanese ends well on, white space or a mark.
+const PAUSE = /[\s「『（【〈《〔［｛“‘」』）】〉》〕］｝”’，。、；：！？…—―〜～・]/;
+
+// strain tells how ill a line of Chinese or Japanese ends before parts[at]: 0 at a PAUSE, more where a letter
+// stands alone between one and the end of the line, and in Japanese inside a phrase, most before AFTER_NOUN
+// and ENDINGS.
+function strain(parts, at, language) {
+  const upToPause = signs => { const end = signs.findIndex(sign => PAUSE.test(sign)); return end < 0 ? signs : signs.slice(0, end); };
+  const before = upToPause([...parts.slice(Math.max(0, at - 2), at).join('')].reverse()), after = upToPause([...parts.slice(at, at + 2).join('')]);
+  if (!before.length || !after.length) return 0;
+  const alone = before.length < 2 || after.length < 2 ? 3 : 0;
+  if (language !== 'ja') return 1 + alone;
+  const [last, next] = [before[0], after[0]].map(sign => [/[\u3040-\u309f]/, /[\u30a0-\u30ff]/, /[々\u3400-\u9fff]/].findIndex(letters => letters.test(sign)));
+  const [word] = parts[at].split(PAUSE), leans = AFTER_NOUN.has(word) || ENDINGS.has(word);
+  const torn = leans ? 4 : CASES.has(parts[at - 1]) ? 0 : next === 0 ? 2 : last === next ? 3 : 0;
+  return 1 + alone + torn;
+}
+
 // breakLines joins parts into the fewest lines of at most width, of similar length. indent is how far
-// the first stands in.
-function breakLines(parts, width, widthOf, indent = 0) {
-  const best = [{ lines: 0, waste: 0 }];
+// the first stands in. costs holds what it weighs to end a line before each part, in squares of width.
+function breakLines(parts, width, widthOf, indent = 0, costs = []) {
+  const best = [{ lines: 0, waste: 0 }], words = (start, end) => parts.slice(start, end).join('').trim();
   for (let end = 1; end <= parts.length; end++) {
     best[end] = { lines: Infinity };
     for (let start = end - 1; start >= 0; start--) {
-      const size = widthOf(parts.slice(start, end).join('').trim()) + (start ? 0 : indent);
+      const size = widthOf(words(start, end)) + (start ? 0 : indent);
       if (size > width && start < end - 1) break;
-      const lines = best[start].lines + 1, waste = best[start].waste + (width - size) ** 2;
+      const lines = best[start].lines + 1, waste = best[start].waste + ((width - size) ** 2 + (costs[end] || 0) * width ** 2);
       if (lines < best[end].lines || (lines === best[end].lines && waste < best[end].waste)) best[end] = { lines, waste, start };
     }
   }
   const lines = [];
-  for (let end = parts.length; end > 0; end = best[end].start) lines.unshift(parts.slice(best[end].start, end).join('').trim());
+  for (let end = parts.length; end > 0; end = best[end].start) lines.unshift({ line: words(best[end].start, end), cost: costs[end] || 0 });
   return lines;
 }
 
 // UNENDED finds the marks that do not stand before a '…'.
 const UNENDED = /[\s,.;:、。，；：「『（(]*$/;
 
-// fitText returns the largest size, from most to least, at which text fits width by height. indents is
-// how far each of lines stands in. cut gives the parts of a row. rows without room at the size least run
-// together, and lines without room give way to '…', which isWhole tells.
+// fitText returns the largest size, from most to least, at which text fits width by height. indents is how far
+// each of lines stands in, and isWhole is false where '…' stands for the lines without room. cut gives the
+// parts of a row, and ruler measures a line.
 function fitText(ctx, text, language, box) {
-  const { font, width, height, leading, most, least, cut = pieces } = box;
+  const { font, width, height, leading, most, least, cut = pieces, ruler = rulerOf(language), inPhrases = false } = box;
   ctx.font = font(100);
-  const known = new Map(), rows = rowsOf(text, language).map(({ words, indent }) => ({ parts: cut(words, language), indent }));
-  const widthOf = line => known.get(line) ?? (known.set(line, ctx.measureText(line).width / 100), known.get(line));
-  for (let size = most; ; size -= 2) {
-    const broken = rows.flatMap(({ parts, indent }) => breakLines(parts, width / size, widthOf, indent).map((line, i) => [line, i ? 0 : indent * size]));
-    const lines = broken.map(([line]) => line), indents = broken.map(([, indent]) => indent);
-    const fits = lines.length * size * leading <= height && lines.every((line, i) => widthOf(line) * size + indents[i] <= width);
-    if (!fits && size > least) continue;
-    const room = Math.max(1, Math.floor(height / (size * leading))), isWhole = lines.length <= room;
-    if (!isWhole && rows.length > 1) return fitText(ctx, inOneLine(text), language, box);
-    if (!isWhole) lines.splice(room - 1, Infinity, shortened(ctx, lines[room - 1].replace(UNENDED, '…'), (width - indents[room - 1]) * 100 / size));
-    const widths = new Map(lines.map(line => [line, widthOf(line) * size]));
-    return { size, lines, indents, isWhole, widthOf: line => widths.get(line) };
+  const known = new Map(), widthOf = line => known.get(line) ?? (known.set(line, ruler(ctx, line) / 100), known.get(line));
+  const rows = rowsOf(text, language).map(({ words, indent }) => {
+    const parts = cut(words, language);
+    return { parts, indent, costs: isHan(language) ? [...parts, ''].map((_, at) => 0.1 * strain(parts, at, language)) : [] };
+  });
+  const fitFrom = size => {
+    const broken = rows.flatMap(({ parts, indent, costs }) => breakLines(parts, width / size, widthOf, indent, costs).map((own, i) => ({ ...own, indent: i ? 0 : indent * size })));
+    const fits = broken.length * size * leading <= height && broken.every(({ line, indent }) => widthOf(line) * size + indent <= width);
+    return fits || size <= least ? { size, broken } : fitFrom(size - 2);
+  };
+
+  let { size, broken } = fitFrom(most);
+  const room = Math.max(1, Math.floor(height / (size * leading))), isWhole = broken.length <= room;
+  // rows without room at the size least run together.
+  if (!isWhole && rows.length > 1) return fitText(ctx, inOneLine(text), language, box);
+  // inPhrases allows a fifth less than size where lines then end better.
+  if (isWhole && inPhrases && isHan(language)) {
+    const smaller = Array.from({ length: Math.floor((size - Math.max(least, size * 0.8)) / 2) }, (_, i) => fitFrom(size - 2 * (i + 1)));
+    const weightOf = one => 1 - one.size / size + 1.8 * (sum(one.broken, ({ cost }) => cost) / Math.max(2, one.broken.length));
+    ({ size, broken } = smaller.reduce((best, one) => weightOf(one) < weightOf(best) ? one : best, { size, broken }));
   }
+  const lines = broken.map(({ line }) => line), indents = broken.map(({ indent }) => indent);
+  if (!isWhole) lines.splice(room - 1, Infinity, shortened(ctx, lines[room - 1].replace(UNENDED, '…'), (width - indents[room - 1]) * 100 / size, ruler));
+  const widths = new Map(lines.map(line => [line, widthOf(line) * size]));
+  return { size, lines, indents, isWhole, widthOf: line => widths.get(line) };
 }
 
-// fitLine returns the smaller of most and the size at which line fills width.
-function fitLine(ctx, line, { font, width, most }) {
+// fitLine returns the smaller of most and the size at which line, in language, fills width.
+function fitLine(ctx, line, { font, width, most, language = '' }) {
   ctx.font = font(100);
-  return Math.min(most, 100 * width / ctx.measureText(line).width);
+  return Math.min(most, 100 * width / advanceOf(ctx, line, language));
 }
 
-// AT_SPACES cuts a title after its spaces, and before a 〜 that opens a subtitle.
-const AT_SPACES = /(?<=\s)|(?=[〜～](?!$|\s))/;
-
-// fitTitle breaks title AT_SPACES when that keeps size over 0.62 of most.
-function fitTitle(ctx, title, language, box) {
-  if (!isEast(language)) return fitText(ctx, title, language, box);
-  const whole = fitText(ctx, title, language, { ...box, cut: title => title.split(AT_SPACES) });
-  const fits = whole.isWhole && whole.lines.every(line => whole.widthOf(line) <= box.width) && whole.lines.length * whole.size * box.leading <= box.height;
-  return fits && whole.size >= box.most * 0.62 ? whole : fitText(ctx, title, language, box);
+// atSpaces cuts a title after its spaces, and before a 〜 that opens a subtitle: one after an even number of them.
+function atSpaces(title) {
+  let waves = 0;
+  const marked = title.replace(/[〜～](?=(\S?))/g, (wave, next, at) => waves++ % 2 || !next || !at ? wave : `\0${wave}`);
+  return marked.split(/\0|(?<=\s)/);
 }
 
-// --- vertical type ---
+// fitAtSpaces breaks title atSpaces alone where language isEast, and gives null for any other, for one without
+// room, and for a size under 0.62 of most.
+function fitAtSpaces(ctx, title, language, box) {
+  const fitted = isEast(language) && fitText(ctx, title, language, { ...box, cut: atSpaces });
+  const fits = fitted && fitted.isWhole && fitted.lines.every(line => fitted.widthOf(line) <= box.width) && fitted.lines.length * fitted.size * box.leading <= box.height;
+  return fits && fitted.size >= box.most * 0.62 ? fitted : null;
+}
+const fitTitle = (ctx, title, language, box) => fitAtSpaces(ctx, title, language, box) || fitText(ctx, title, language, box);
 
-const TURNED = /[ー－‐–—―…‥〜～：；＝（）［］｛｝〈〉《》「」『』【】〔〕<>()\[\]{}|~\-]/;
-const SMALL_KANA = /[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
-const OPENING = /[「『（【〈《〔［｛]/, CLOSING = /[」』）】〉》〕］｝]/, STOPS = /[、。，．]/;
+// --- the marks of Simplified Chinese ---
 
 const pixelsOf = ctx => parseFloat(ctx.font.match(/([\d.]+)px/)[1]);
 
@@ -1490,9 +1571,80 @@ function inkOf(ctx, text) {
   return { left: (size - left) / size, right: (right - size) / size, up: (rest - top) / size, down: (foot - rest) / size };
 }
 
+// sidesOf is how far the ink of sign stays from the left and the right of its box, in sizes of font, which
+// is one of 100 px. sides keeps what was measured.
+const sides = new Map();
+function sidesOf(font, sign) {
+  if (!sides.has(font + sign)) {
+    const probe = surface(1, 1);
+    probe.font = font;
+    const { left, right } = inkOf(probe, sign);
+    sides.set(font + sign, [-left, probe.measureText(sign).width / 100 - right]);
+  }
+  return sides.get(font + sign);
+}
+
+// ENDS finds the marks with white at their right, and BEGINS those with white at their left. whiteBetween is
+// the white from the ink of sign to that of next, in squares, or null where their font sets it.
+const ENDS = /[」』）】〉》〕］｝”’，。、；：！？]/, BEGINS = /[「『（【〈《〔［｛“‘]/;
+function whiteBetween(sign, next) {
+  const [isWide, isNextWide] = [sign, next].map(one => WIDE.test(one));
+  if (!isWide && !isNextWide) return null;
+  if (ENDS.test(sign) && BEGINS.test(next)) return 0.6;
+  if ((ENDS.test(sign) && ENDS.test(next)) || (BEGINS.test(sign) && BEGINS.test(next))) return 0.14;
+  return (ENDS.test(sign) && !isWide) || (BEGINS.test(next) && !isNextWide) ? 0.46 : null;
+}
+
+// runsOf cuts line where whiteBetween sets two signs, and gives each run its place x. width is that of all.
+function runsOf(ctx, line) {
+  const signs = [...line], size = pixelsOf(ctx), font = ctx.font.replace(/[\d.]+px/, '100px'), runs = [];
+  let text = '', width = 0;
+  for (const [i, sign] of signs.entries()) {
+    text += sign;
+    const next = signs[i + 1], white = next ? whiteBetween(sign, next) : 0;
+    if (white === null) continue;
+    runs.push({ text, x: width });
+    width += ctx.measureText(text).width + (next ? (white - sidesOf(font, sign)[1] - sidesOf(font, next)[0]) * size : 0);
+    text = '';
+  }
+  return { runs, width };
+}
+
+// advanceOf is how far line, in language, runs in the font of ctx.
+const advanceOf = (ctx, line, language) => language === 'zh-Hans' ? runsOf(ctx, line).width : ctx.measureText(line).width;
+
+// whiteBefore is the white that line begins with, in squares.
+const whiteBefore = line => OPENING.test(line.slice(0, 1)) ? 0.4 : 0;
+
+// rulerOf returns what measures a line in language, in the font of ctx: one in 'zh-Hans' by its ink alone.
+const rulerOf = language => language !== 'zh-Hans' ? (ctx, line) => ctx.measureText(line).width : (ctx, line) => {
+  const last = [...line].at(-1) || '', size = pixelsOf(ctx), after = ENDS.test(last) ? ctx.measureText(last).width - (WIDE.test(last) ? 0.5 : 0.4) * size : 0;
+  return runsOf(ctx, line).width - after - whiteBefore(line) * size;
+};
+
+// printLine writes line, in language, at (x, y) in the font of ctx.
+function printLine(ctx, line, x, y, language) {
+  if (language !== 'zh-Hans') return ctx.fillText(line, x, y);
+  const { runs, width } = runsOf(ctx, line), left = ctx.textAlign === 'center' ? x - width / 2 : x - whiteBefore(line) * pixelsOf(ctx);
+  ctx.save();
+  ctx.textAlign = 'left';
+  for (const { text, x } of runs) ctx.fillText(text, left + x, y);
+  ctx.restore();
+}
+
+// --- vertical type ---
+
+// TURNED lie on their side in a column, and '：' does in Japanese. JOINED change the sign before them.
+const TURNED = /[ー－‐–—―…‥〜～＝（）［］｛｝〈〉《》「」『』【】〔〕<>()\[\]{}|~\-]/;
+const JOINED = /^[\u3099\u309a\ufe00-\ufe0f\u{e0100}-\u{e01ef}]$/u;
+const SMALL_KANA = /[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
+
+// hangOf is how much of its square a sign leaves empty under its ink. STOPS of 'zh-Hant' stand in the middle.
+const hangOf = ({ text }, language) => STOPS.test(text) ? language === 'zh-Hant' ? 0.25 : 0.5 : CLOSING.test(text) ? 0.5 : 0;
+
 // verticalSigns cuts text into signs, with length in squares. lying signs are turned
 // by 90 degrees.
-function verticalSigns(ctx, text) {
+function verticalSigns(ctx, text, language) {
   const signs = [];
   for (const [part] of text.matchAll(/[\u0021-\u024f\u2018-\u201d][\u0020-\u024f\u2018-\u201d]*[\u0021-\u024f\u2018-\u201d]|\s|[^\s]/gu)) {
     const last = signs.at(-1);
@@ -1500,42 +1652,31 @@ function verticalSigns(ctx, text) {
       // STOPS swallow the space after them.
       if (!last || !STOPS.test(last.text)) signs.push({ text: '', length: part === '\u3000' ? 0.6 : 0.4 });
     }
-    else if (/^[!?]{2}$|^\d{2}$/.test(part) || /^[\u0021-\u024f]$/.test(part)) signs.push({ text: part, length: 1 });
-    else if (part.length > 1) {
+    else if (last && JOINED.test(part)) last.text += part;
+    else if ([...part].length > 1 && !/^(?:[!?]{2}|\d{2})$/.test(part)) {
       for (const word of part.split(/(?<= )(?! )/)) signs.push({ text: word, length: ctx.measureText(word).width / pixelsOf(ctx), lying: true });
       signs.at(-1).length += 0.15;
     }
     else {
-      // tight is true for two marks in a row, which take one and a half squares.
-      const tight = last && ((STOPS.test(last.text) || CLOSING.test(last.text)) && (OPENING.test(part) || CLOSING.test(part)));
-      if (tight) last.length -= 0.5;
+      // last gives the room under its ink, hangOf(last), to a bracket after it.
+      if (last && (OPENING.test(part) || CLOSING.test(part))) last.length -= hangOf(last, language);
       signs.push({ text: part, length: 1 });
     }
   }
   return signs;
 }
-
-// breakColumns fills columns of length squares, the first from indent on. STOPS may hang below.
-function breakColumns(signs, length, indent = 0) {
-  const columns = [indent ? [{ text: '', length: indent }] : []];
-  let used = indent;
-  signs.forEach(sign => {
-    let column = columns.at(-1);
-    if (used + sign.length > length + 0.01 && column.length && !(STOPS.test(sign.text) && used <= length + 0.01)) {
-      const moved = [];
-      while (column.length > 1 && (NOT_FIRST.test((moved[0] || sign).text) || NOT_LAST.test(column.at(-1).text)) && moved.length < 3) moved.unshift(column.pop());
-      columns.push(column = moved);
-      used = moved.reduce((sum, s) => sum + s.length, 0);
-    }
-    if (!column.length && !sign.text) return;
-    // OPENING takes half a square at the head of a column.
-    if (!column.length && OPENING.test(sign.text)) sign = { ...sign, length: 0.5, raised: 0.5 };
-    column.push(sign);
-    used += sign.length;
-  });
-  return columns.filter(column => column.length);
-}
 const lengthOf = column => column.reduce((sum, sign) => sum + sign.length, 0);
+
+// columnSigns sets words as one column. OPENING takes half a square at the head of it.
+function columnSigns(ctx, words, language) {
+  const column = verticalSigns(ctx, words, language);
+  if (column.length && OPENING.test(column[0].text)) Object.assign(column[0], { length: 0.5, raised: 0.5 });
+  return column;
+}
+// footOf is how far down the ink of a column reaches, in squares. columnRuler returns what measures words by
+// it, in the font of ctx.
+const footOf = (column, language) => column.length ? lengthOf(column) - hangOf(column.at(-1), language) : 0;
+const columnRuler = language => (ctx, words) => footOf(columnSigns(ctx, words, language), language) * pixelsOf(ctx);
 
 // drawColumn draws signs in squares of size, centred on x, down from y.
 function drawColumn(ctx, column, x, y, size, language) {
@@ -1546,7 +1687,7 @@ function drawColumn(ctx, column, x, y, size, language) {
   for (const sign of column) {
     const middle = y + sign.length * size / 2;
     const wide = /[^\u0020-\u024f\u2018-\u201d]/.test(sign.text);
-    if (sign.lying || TURNED.test(sign.text)) {
+    if (sign.lying || TURNED.test(sign.text) || (sign.text === '：' && language === 'ja')) {
       ctx.save();
       ctx.translate(x, wide ? y + size / 2 - (sign.raised || 0) * size : middle);
       ctx.rotate(Math.PI / 2);
@@ -1555,6 +1696,12 @@ function drawColumn(ctx, column, x, y, size, language) {
       ctx.restore();
     } else if (STOPS.test(sign.text) && language !== 'zh-Hant') {
       ctx.fillText(sign.text, x + 0.62 * size, y + size / 2 + rise - 0.62 * size);
+    } else if (language === 'zh-Hans' && /[：；！？]/.test(sign.text)) {
+      // left, right, up and down, the reach of its ink, put sign.text in the middle of its square.
+      const { left, right, up, down } = inkOf(ctx, sign.text);
+      ctx.textAlign = 'left';
+      ctx.fillText(sign.text, x + (left - right) / 2 * size, y + (1 + up - down) / 2 * size);
+      ctx.textAlign = 'center';
     } else if (SMALL_KANA.test(sign.text)) {
       ctx.fillText(sign.text, x + 0.1 * size, y + size / 2 + rise - 0.1 * size);
     } else if (/^\d\d$|^[!?]{2}$/.test(sign.text)) {
@@ -1576,11 +1723,13 @@ const FACES = {
   book: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
   mincho: '"Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP", serif',
   heading: '"Toppan Bunkyu Midashi Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif',
-  song: '"Songti TC", "Songti SC", "Noto Serif CJK TC", SimSun, serif',
+  song: '"Songti SC", "Songti TC", "Noto Serif CJK SC", "Noto Serif SC", SimSun, serif',
+  ming: '"Songti TC", "Songti SC", "Noto Serif CJK TC", "Noto Serif TC", PMingLiU, MingLiU, SimSun, serif',
   narrow: '"Avenir Next Condensed", "Helvetica Neue", "Arial Narrow", Arial, sans-serif',
   thin: 'Didot, "Bodoni 72", "Bodoni MT", Georgia, serif',
 };
-const textFace = language => language === 'ja' ? FACES.mincho : /^zh/.test(language) ? FACES.song : FACES.book;
+const TEXT_FACES = { ja: FACES.mincho, 'zh-Hans': FACES.song, 'zh-Hant': FACES.ming };
+const textFace = language => TEXT_FACES[language] || FACES.book;
 
 const EASTERN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 
@@ -1627,18 +1776,12 @@ function placeOf({ page, location }, language) {
 // PENS: the inks by the colour of a highlight.
 const PENS = { yellow: [244, 255, 40], orange: [255, 176, 66], pink: [255, 122, 184], blue: [104, 222, 255] };
 
-// paper fills the frame with paper. showThrough draws its faint, mirrored print.
-function paper(ctx, random, showThrough) {
-  const sheet = [241, 241, 236];
-  ctx.fillStyle = css(sheet);
+// paper returns a frame filled with paper.
+function paper() {
+  const ctx = surface(WIDTH, HEIGHT);
+  ctx.fillStyle = '#f1f1ec';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.save();
-  ctx.translate(WIDTH, 0);
-  ctx.scale(-1, 1);
-  ctx.globalAlpha = 0.035;
-  ctx.fillStyle = '#000';
-  showThrough();
-  ctx.restore();
+  return ctx;
 }
 
 // markerStroke draws from (x, y) to the right, length long and width thick.
@@ -1680,22 +1823,24 @@ const curled = text => text.replace(/(^|[\s([{—–])"/g, '$1“').replace(/"/g
 
 const BALLPOINTS = { blue: [22, 48, 158], black: [34, 34, 40], red: [196, 28, 44], green: [12, 112, 74] };
 
-// handOf finds the language that most of a note is in. face lists the fonts to write it with, and ends
-// with one for its EASTERN letters.
-function handOf(note) {
+// handOf finds the language that most of a note is in, and the one of its EASTERN letters, in a book in
+// bookLanguage. face lists the fonts to write it with, and ends with one for those letters.
+function handOf(note, bookLanguage) {
   const eastern = times(note, new RegExp(EASTERN, 'g')), others = times(note, /\p{L}/gu) - eastern;
-  const own = /[\u3040-\u30ff]/.test(note) ? 'ja' : 'zh-Hant';
-  if (eastern * 2.5 > others) return { language: own, face: HANDS[own] };
-  return { language: 'en', face: eastern ? HANDS.en.replace('cursive', HANDS[own]) : HANDS.en };
+  const stated = KANA.test(note) ? 'ja' : [bookLanguage, codeOf(navigator.language)].find(isHan) || 'zh-Hans';
+  const own = !KANA.test(note) && /[\uac00-\ud7af]/.test(note) ? 'ko' : languageIn(note, stated);
+  if (eastern * 2.5 > others) return { language: own, eastern: own, face: HANDS[own] };
+  return { language: 'en', eastern: eastern ? own : '', face: eastern ? HANDS.en.replace('cursive', HANDS[own]) : HANDS.en };
 }
 
 // fitNote breaks a note written by hand into lines, to fit width by height, which grows as width gets
-// less. whole, the text that it is a part of, decides the hand.
-function fitNote(ctx, note, { width, height = Math.max(250, 180_000 / width), most = 78, whole = note }) {
+// less. whole, the text that it is a part of, decides the hand. first is how far the first line runs.
+function fitNote(ctx, note, bookLanguage, { width, height = Math.max(250, 180_000 / width), most = 78, whole = note }) {
   if (!note.trim()) return null;
-  const { language, face } = handOf(whole), font = s => `${language === 'en' ? 700 : 600} ${s}px ${face}`;
-  const fitted = fitText(ctx, curled(inRows(note)), language, { font, width, height, leading: 1.22, most, least: 30 });
-  return { ...fitted, font, pitch: fitted.size * 1.22, wide: greatest(fitted.lines.map((line, i) => fitted.indents[i] + fitted.widthOf(line))), tall: fitted.lines.length * fitted.size * 1.22 };
+  const { language, eastern, face } = handOf(whole, bookLanguage), font = s => `${language === 'en' ? 700 : 600} ${s}px ${face}`, words = inRows(note);
+  const fitted = fitText(ctx, curled(words), language, { font, width, height, leading: 1.22, most, least: 30, ruler: rulerOf(eastern), inPhrases: words === inRows(whole) });
+  const widths = fitted.lines.map(fitted.widthOf), pitch = fitted.size * 1.22;
+  return { ...fitted, font, eastern, pitch, first: widths[0], wide: greatest(widths.map((width, i) => fitted.indents[i] + width)), tall: widths.length * pitch };
 }
 
 // writeNote writes a fitted note at (x, y). sway, how far a line may tilt, is less for long lines of
@@ -1709,7 +1854,7 @@ function writeNote(ctx, note, x, y, ink, random) {
     sheet.save();
     sheet.translate(x + note.indents[i] + (random() - 0.5) * 12, y + (i + 0.8) * note.pitch);
     sheet.rotate(-0.026 + (random() - 0.5) * sway);
-    sheet.fillText(line, 0, 0);
+    printLine(sheet, line, 0, 0, note.eastern);
     sheet.restore();
   });
   ctx.save();
@@ -1726,16 +1871,14 @@ const ROOMY = { lines: 15, letters: 37 }, TIGHT = { lines: 26, letters: 64 }, MA
 const OVER_COVER = 0.8;
 // MOST_PAGES is how many pages a note fills at the size of ROOMY before its letters get smaller.
 const MOST_PAGES = 10;
-// lettersIn counts a letter as wide as it is high for the 2.5 others that take its room.
-const lettersIn = text => sum([...text], letter => /[\u3000-\u9fff\uac00-\ud7af\uff01-\uff60]/.test(letter) ? 2.5 : 1);
 const linesIn = (text, { letters }) => sum(text.split('\n').filter(Boolean), row => Math.ceil(lettersIn(row) / letters));
 const pagesAt = (text, { lines, letters }, { cover } = {}) => Math.max(1, Math.ceil(linesIn(text, { letters }) / (cover === 'on' ? Math.floor(lines * OVER_COVER) : lines)));
 const pagesFor = (text, look) => Math.max(Math.min(pagesAt(text, ROOMY, look), MOST_PAGES), pagesAt(text, TIGHT, look));
 
 // endsOf lists the places where a page of text may end, each with the lines before it and a cost:
 // how many lines longer or shorter a page may get to end somewhere better.
-function endsOf(text) {
-  const ends = [], rows = text.split('\n'), { language } = handOf(text);
+function endsOf(text, bookLanguage) {
+  const ends = [], rows = text.split('\n'), { language } = handOf(text, bookLanguage);
   let at = 0, lines = 0;
   for (const [i, row] of rows.entries()) {
     let letters = 0;
@@ -1754,9 +1897,9 @@ function endsOf(text) {
   return ends;
 }
 // pagesOf shares a note out over look.pages pages of about one length, or over as many as it needs.
-function pagesOf(text, look) {
+function pagesOf(text, look, bookLanguage) {
   text = inRows(text);
-  const ends = endsOf(text), pages = [];
+  const ends = endsOf(text, bookLanguage), pages = [];
   let start = { at: 0, lines: 0 };
   for (let left = Math.max(Number(look.pages) || pagesFor(text, look), pagesAt(text, TIGHT, look)); left > 1; left--) {
     const even = start.lines + (ends.at(-1).lines - start.lines) / left, off = end => Math.abs(end.lines - even) + end.cost;
@@ -1834,136 +1977,110 @@ function plateOf(cover) {
   };
 }
 
+// BESIDE is the room between a cover and the words at its right.
+const BESIDE = 40;
+
 // creditOf fits a title, its author and place in print, one under another, at the foot of plate and to
-// the right of it. tall is how far the last line stands below (x, y), where write begins, and over how
-// much stays free above the first.
+// the right of it. wide is how far all of it reaches, tall how far the last line stands below (x, y), where
+// write begins, and over how much stays free above the first.
 function creditOf(ctx, { title, author, place }, language, { width = 880, over = 0, plate = null } = {}) {
-  const [bold, italic, plain] = ['700', 'italic 400', '400'].map(weight => s => `${weight} ${s}px ${textFace(language)}`);
-  const indent = plate ? plate.width + 40 : 0, room = width - indent;
-  const names = fitText(ctx, title, language, { font: bold, width: room, height: plate ? 220 : 110, leading: 1.35, most: 40, least: 34 });
-  const under = [[author, italic, 1], [place, plain, 0.88]].filter(([line]) => line).map(([line, font, share]) => [line, font(fitLine(ctx, line, { font, width: room, most: names.size * share }))]);
+  const [bold, plain, slanted] = ['700', '400', 'italic 400'].map(weight => s => `${weight} ${s}px ${textFace(language)}`);
+  const indent = plate ? plate.width + BESIDE : 0, room = width - indent, box = { font: bold, width: room, height: plate ? 220 : 110, leading: 1.35, most: 40, least: 34 };
+  const names = fitAtSpaces(ctx, title, language, box) || fitText(ctx, title, language, { ...box, inPhrases: true });
+  // slanted is for an author without EASTERN letters.
+  const under = [[author, EASTERN.test(author) ? plain : slanted, 1], [place, plain, 0.88]].filter(([line]) => line)
+    .map(([line, font, share]) => [line, font(fitLine(ctx, line, { font, width: room, most: names.size * share, language }))]);
   const lines = [...names.lines.map(line => [line, bold(names.size)]), ...under], pitch = names.size * 1.35, deep = (lines.length - 1) * pitch;
-  const tall = Math.max(over + deep, plate ? plate.height - 30 : 0);
+  const tall = Math.max(over + deep, plate ? plate.height - 30 : 0), wide = indent + greatest(lines.map(([line, font]) => { ctx.font = font; return advanceOf(ctx, line, language); }));
   return {
-    tall,
+    wide, tall,
     write(x, y, random) {
       ctx.fillStyle = PRINT;
-      lines.forEach(([line, font], i) => { ctx.font = font; ctx.fillText(line, x + indent, y + tall - deep + i * pitch); });
+      lines.forEach(([line, font], i) => { ctx.font = font; printLine(ctx, line, x + indent, y + tall - deep + i * pitch, language); });
       plate?.paste(ctx, x, y + tall, random);
     },
   };
 }
 
-// quote draws a highlight as marked print on paper, with a note in the margin. place is where
-// in the book it stands.
-function quote({ books: [{ language }], words: { text, title, author, place, note: written }, look, random }, [cover]) {
-  const ctx = surface(WIDTH, HEIGHT);
-  const face = textFace(language), pen = PENS[look.pen], vertical = look.lines === 'down', plate = look.cover === 'on' ? plateOf(cover) : null;
+// REACH is how far the arrow of a note beside a passage leads from the one to the other.
+const REACH = 104;
 
-  if (vertical) {
-    const font = s => `600 ${s}px ${face}`, small = 36, top = SAFE.top + 26, foot = SAFE.bottom - 20;
-    const end = plate ? foot - plate.height - 30 : foot, tallest = Math.min(32, Math.floor((end - top) / small));
-    ctx.font = font(small);
-    // credit holds title, author and place in columns of at most tallest squares, down to end.
-    const credit = [];
-    for (const part of [title, author, place].filter(Boolean)) {
-      const own = verticalSigns(ctx, part), longer = [...(credit.at(-1) || []), { text: '', length: 0.6 }, ...own];
-      if (credit.length && lengthOf(longer) <= tallest) credit[credit.length - 1] = longer; else credit.push(...breakColumns(own, tallest));
-    }
-    const beside = Math.max((credit.length - 1) * small * 1.5, plate ? plate.width - small : 0);
+// quote draws a highlight as marked print on paper, with a note in the margin. place is where in the book it
+// stands. columns run from the right, and credit and note in lines from the left under them.
+function quote({ books: [book], words: { text, title, author, place, note: written }, look, random }, [cover]) {
+  const ctx = paper(), language = languageIn(text, book.printedIn), pen = PENS[look.pen], isDown = look.lines === 'down';
+  const plate = look.cover === 'on' ? plateOf(cover) : null, indent = plate ? plate.width + BESIDE : 0;
+  const font = s => `${isDown ? 600 : 700} ${s}px ${textFace(language)}`;
+  const note = fitNote(ctx, written, book.printedIn, { width: isDown ? 700 - indent : plate ? 796 - indent : 720 });
+  const credit = creditOf(ctx, { title, author, place }, book.printedIn, { over: note ? note.tall + 64 : 0, plate });
+  // height is the room over the note and credit, deep how much of it the passage takes, from top on.
+  const height = SAFE.bottom - SAFE.top - 20 - (isDown ? 94 : 86) - credit.tall, topOf = deep => SAFE.top + 20 + (height - deep) * 0.42;
 
-    const note = fitNote(ctx, written, { width: 760 - beside });
-    const height = 1130 - (note ? note.tall + 70 : 0), width = 850 - beside;
-    let size = 176, columns, rows = rowsOf(text, language);
-    for (; ; size -= 2) {
-      ctx.font = font(size);
-      columns = rows.flatMap(({ words, indent }) => breakColumns(verticalSigns(ctx, words), Math.floor(height / size), indent));
-      if (columns.length * size * 1.62 <= width && columns.every(column => lengthOf(column) * size <= height + size)) break;
-      if (size > 26) continue;
-      if (rows.length > 1) { rows = rowsOf(inOneLine(text), language); size = 178; continue; }
-      columns.length = Math.floor(width / (size * 1.62));
-      columns.at(-1).splice(-1, 1, { text: '…', length: 1 });
-      break;
-    }
-    const pitch = size * 1.62, right = WIDTH / 2 + (columns.length * pitch) / 2 - pitch / 2 + 20 + beside / 2;
-    paper(ctx, random, () => {
-      ctx.font = font(size);
-      for (let i = -3; i < 14 && columns.length; i++) drawColumn(ctx, columns[(i + 30) % columns.length], right - i * pitch + 20, top - 160 + (i % 2) * 90, size, language);
-    });
-    tilt(ctx, 0.012);
-    columns.forEach((column, i) => {
+  if (isDown) {
+    // most is the largest size. thick is the width of the pen, past how far it runs beyond a letter, and feet
+    // where it ends on each column.
+    const most = 190, { size, lines, indents } = fitText(ctx, text, language, { font, width: height - most * 0.16, height: 940, leading: 1.5, most, least: 26, ruler: columnRuler(language), inPhrases: true });
+    const pitch = size * 1.5, thick = size * 1.27, past = size * 0.16;
+    ctx.font = font(size);
+    const columns = lines.map(line => columnSigns(ctx, line, language)), feet = columns.map((column, i) => indents[i] + footOf(column, language) * size + past);
+    const deep = greatest(feet), top = topOf(deep);
+    // wide is the room of the columns, or of what stands under them. middles are those of the columns.
+    const wide = Math.max((columns.length - 1) * pitch + thick, credit.wide, note ? indent + 14 + note.wide + REACH + thick / 2 : 0);
+    const left = (WIDTH - wide) / 2, middles = columns.map((_, i) => left + wide - thick / 2 - i * pitch);
+    tilt(ctx, -0.014);
+    columns.forEach((_, i) => {
       ctx.save();
-      ctx.translate(right - i * pitch, top);
+      ctx.translate(middles[i], top);
       ctx.rotate(Math.PI / 2);
-      const hanging = STOPS.test(column.at(-1).text) || CLOSING.test(column.at(-1).text) ? 0.45 : 0, indent = column[0].text ? 0 : column[0].length;
-      markerStroke(ctx, (indent - 0.16) * size, 0, (lengthOf(column) - indent - hanging) * size + size * 0.32, size * 1.3, pen, random);
+      markerStroke(ctx, indents[i] - past, 0, feet[i] - indents[i] + past, thick, pen, random);
       ctx.restore();
     });
     ctx.font = font(size);
     ctx.fillStyle = PRINT;
-    columns.forEach((column, i) => drawColumn(ctx, column, right - i * pitch, top, size, language));
-    ctx.font = font(small);
-    // x is the middle of the first column of credit, beside the last of columns or further left for a wide note.
-    const x = Math.max(SAFE.left + 30 + beside, Math.min(right - columns.length * pitch + pitch * 0.12 - 10, SAFE.right - 100 - (note?.wide ?? 0)));
-    credit.forEach((column, i) => drawColumn(ctx, column, x - i * small * 1.5, end - lengthOf(column) * small, small, language));
+    columns.forEach((column, i) => drawColumn(ctx, column, middles[i], top + indents[i], size, language));
     if (note) {
-      const from = x + 60, y = foot - note.tall, out = from + note.widthOf(note.lines[0]);
-      const tip = [between(out + 20, right - Math.floor(columns.length / 2) * pitch, SAFE.right - 60), top + greatest(columns.map(lengthOf)) * size + 34];
-      writeNote(ctx, note, from, y, BALLPOINTS.blue, random);
-      drawArrow(ctx, [[Math.min(out + 18, SAFE.right - 70), y + note.pitch * 0.42], [tip[0] + 14, y + note.pitch * 0.3], tip], BALLPOINTS.blue);
+      // end is the last of middles that leaves note clear of the cover, and tip, under it, the end of the arrow.
+      const reach = note.first + REACH, end = Math.max(0, middles.findLastIndex(middle => middle - reach >= left + indent + 14));
+      const from = Math.min(middles[end] - reach, left + wide - note.wide), at = top + deep + 52, tip = [middles[end], top + feet[end] + 26];
+      writeNote(ctx, note, from, at, BALLPOINTS.blue, random);
+      drawArrow(ctx, [[from + note.first + 22, at + note.pitch * 0.62], [tip[0] - 12, at + note.pitch * 0.6], tip], BALLPOINTS.blue);
     }
-    plate?.paste(ctx, x + small / 2 - plate.width, foot, random);
-    ctx.restore();
+    credit.write(left, top + deep + 82, random);
   } else {
-    const font = s => `700 ${s}px ${face}`, note = fitNote(ctx, written, { width: plate ? 756 - plate.width : 720 });
-    const credit = creditOf(ctx, { title, author, place }, language, { over: note ? note.tall + 64 : 0, plate });
-    const height = SAFE.bottom - SAFE.top - 20 - 86 - credit.tall;
-    const { size, lines, indents, widthOf } = fitText(ctx, curled(text), language, { font, width: 900, height, leading: 1.42, most: 170, least: 30 });
-    const pitch = size * 1.42, left = SAFE.left + 26, top = SAFE.top + 20 + (height - lines.length * pitch) * 0.42;
-    paper(ctx, random, () => {
-      ctx.font = font(size);
-      for (let y = top - 6 * pitch, i = 0; y < HEIGHT + pitch; y += pitch, i++) ctx.fillText(lines[(i * 2 + 1) % lines.length], left + 50, y + size * 0.4);
-    });
+    const { size, lines, indents, widthOf } = fitText(ctx, curled(text), language, { font, width: 900, height, leading: 1.42, most: 170, least: 30, inPhrases: true });
+    const pitch = size * 1.42, left = SAFE.left + 26, deep = lines.length * pitch, top = topOf(deep);
     tilt(ctx, -0.022);
     lines.forEach((line, i) => markerStroke(ctx, left + indents[i] - size * 0.14, top + (i + 0.56) * pitch, widthOf(line) + size * 0.3, size * 1.2, pen, random));
     ctx.font = font(size);
     ctx.fillStyle = PRINT;
-    lines.forEach((line, i) => ctx.fillText(line, left + indents[i], top + (i + 0.56) * pitch + size * 0.33));
+    lines.forEach((line, i) => printLine(ctx, line, left + indents[i], top + (i + 0.56) * pitch + size * 0.33, language));
     if (note) {
-      const from = left + 900 - note.wide - 14, at = top + lines.length * pitch + 52;
+      // under is the furthest right that the arrow ends below the last line, clear the furthest left beside a cover.
+      const under = indents.at(-1) + widthOf(lines.at(-1)) - size * 0.35, clear = (plate ? plate.width : 0) + 32;
+      const from = left + REACH + Math.max(Math.min(900 - 14 - note.wide - REACH, under), clear), at = top + deep + 52;
       writeNote(ctx, note, from, at, BALLPOINTS.blue, random);
-      drawArrow(ctx, [[from - 22, at + note.pitch * 0.62], [from - 92, at + note.pitch * 0.6], [from - 104, at - 26]], BALLPOINTS.blue);
+      drawArrow(ctx, [[from - 22, at + note.pitch * 0.62], [from - REACH + 12, at + note.pitch * 0.6], [from - REACH, at - 26]], BALLPOINTS.blue);
     }
-    credit.write(left, top + lines.length * pitch + 74, random);
-    ctx.restore();
+    credit.write(left, top + deep + 74, random);
   }
+  ctx.restore();
   daylight(ctx, random);
   return ctx.canvas;
 }
 
-// byHand writes one of the parts of a note on the back of the title page, which shows through. size fits
-// all of parts, and number counts them.
-function byHand({ books: [{ language }], words: { text, title, author, place }, look, page, random }, [cover]) {
-  const ctx = surface(WIDTH, HEIGHT), font = s => `700 ${s}px ${textFace(language)}`, left = SAFE.left + 26;
-  const parts = pagesOf(text, look), ink = BALLPOINTS[look.ink];
-  const credit = creditOf(ctx, { title, author, place }, language, { width: parts.length > 1 ? 750 : 880, plate: look.cover === 'on' ? plateOf(cover) : null });
+// byHand writes one of the parts of a note by hand. size fits all of parts, and number counts them.
+function byHand({ books: [{ printedIn }], words: { text, title, author, place }, look, page, random }, [cover]) {
+  const ctx = paper(), left = SAFE.left + 26, parts = pagesOf(text, look, printedIn), ink = BALLPOINTS[look.ink];
+  const credit = creditOf(ctx, { title, author, place }, printedIn, { width: parts.length > 1 ? 750 : 880, plate: look.cover === 'on' ? plateOf(cover) : null });
   const box = { width: 900, height: SAFE.bottom - SAFE.top - 44 - 86 - credit.tall, whole: text };
-  const size = parts.reduce((most, part) => fitNote(ctx, part, { ...box, most })?.size ?? most, 118);
-  const notes = parts.map(part => fitNote(ctx, part, { ...box, most: size }));
+  const size = parts.reduce((most, part) => fitNote(ctx, part, printedIn, { ...box, most })?.size ?? most, 118);
+  const notes = parts.map(part => fitNote(ctx, part, printedIn, { ...box, most: size }));
   const tall = greatest(notes.map(note => note?.tall ?? 0)), top = SAFE.top + 44 + (box.height - tall) * 0.42;
-  const name = fitTitle(ctx, title, language, { font, width: 900, height: 620, leading: 1.2, most: 200, least: 60 });
-  paper(ctx, random, () => {
-    ctx.textAlign = 'center';
-    ctx.font = font(name.size);
-    name.lines.forEach((line, i) => ctx.fillText(line, WIDTH / 2, 330 + (i + 0.5) * name.size * 1.2));
-    ctx.font = font(fitLine(ctx, author || ' ', { font, width: 900, most: 74 }));
-    ctx.fillText(author, WIDTH / 2, 330 + name.lines.length * name.size * 1.2 + 130);
-  });
   tilt(ctx, -0.022);
   if (notes[page]) writeNote(ctx, notes[page], left, top, ink, random);
   credit.write(left, top + tall + 74, random);
   if (parts.length > 1) {
-    const number = fitNote(ctx, `${page + 1}/${parts.length}`, { width: 200, height: 90, most: 60, whole: text });
+    const number = fitNote(ctx, `${page + 1}/${parts.length}`, printedIn, { width: 200, height: 90, most: 60, whole: text });
     writeNote(ctx, number, left + 900 - number.wide, top + tall + 74 - number.pitch * 0.8, ink, random);
   }
   ctx.restore();
@@ -2130,6 +2247,8 @@ function theNumber({ words, look, random }, covers) {
 
 const SPINE_FACES = {
   east: [[600, FACES.mincho], [800, FACES.heading], [700, '"Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif'], [600, '"Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif']],
+  'zh-Hans': [[700, FACES.song], [900, FACES.song], [700, '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif'], [700, `"Kaiti SC", KaiTi, ${FACES.song}`]],
+  'zh-Hant': [[700, FACES.ming], [900, FACES.ming], [700, '"PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif'], [700, `"Kaiti TC", "DFKai-SB", ${FACES.ming}`]],
   west: [[700, FACES.credits], [400, 'Didot, "Bodoni 72", "Bodoni MT", Georgia, serif'], [700, 'Baskerville, "Times New Roman", serif'], [600, '"Gill Sans", "Gill Sans MT", sans-serif'], [700, '"Avenir Next Condensed", "Arial Narrow", sans-serif'], [700, FACES.book]],
 };
 
@@ -2146,12 +2265,12 @@ function edgeOf(cover, right) {
   return { colour: [0, 1, 2].map(middle), strip: tall.canvas };
 }
 
-// inTwo cuts a title of over 7 squares in two, AT_SPACES when neither part gets over 0.72 of it.
+// inTwo cuts a title of over 7 squares in two, atSpaces when neither part gets over 0.72 of it.
 function inTwo(title, language, squares) {
   const whole = squares(title);
-  for (const [parts, most] of [[title.split(AT_SPACES), whole * 0.72], [pieces(title, language), whole]]) {
+  for (const [parts, most] of [[atSpaces(title), whole * 0.72], [pieces(title, language), whole]]) {
     for (let long = whole / 2; whole > 7 && long < most; long += 0.5) {
-      const lines = breakLines(parts, long, squares);
+      const lines = breakLines(parts, long, squares).map(({ line }) => line);
       if (lines.length === 2 && greatest(lines.map(squares)) < most) return lines;
     }
   }
@@ -2161,8 +2280,7 @@ function inTwo(title, language, squares) {
 // spine draws the spine of a book that lies on its back, length by thick.
 // isRight puts its head on the right.
 function spine(book, cover, length, thick, random) {
-  const ctx = surface(length, thick), isRight = isBoundRight(book.language);
-  const east = isEast(book.language);
+  const ctx = surface(length, thick), language = book.printedIn, isRight = isBoundRight(language), east = isEast(language);
   const { colour, strip } = edgeOf(cover, isRight);
   ctx.fillStyle = css(colour);
   ctx.fillRect(0, 0, length, thick);
@@ -2176,7 +2294,7 @@ function spine(book, cover, length, thick, random) {
   const bold = coloursOf(cover, 6).filter(c => contrast(c, colour) > 4 && toLch(c)[0] > 0.4 && toLch(c)[1] > 0.09);
   const plain = contrast(colour, [255, 255, 255]) > 3 ? [255, 255, 255] : [22, 20, 18];
   const coloured = random() < 0.55, ink = css(bold.length && coloured ? bold[0] : plain);
-  const faces = SPINE_FACES[east ? 'east' : 'west'], [weight, face] = faces[Math.floor(random() * faces.length)];
+  const faces = SPINE_FACES[language] || SPINE_FACES[east ? 'east' : 'west'], [weight, face] = faces[Math.floor(random() * faces.length)];
   const [whole] = tidyTitle(book.title).split(': ');
   const parts = whole.match(/^(.{2,}?) ?[〜～―].{7,}[〜～―] ?(\d[\d.]*巻?)?$/);
   const title = parts ? join(parts[1], parts[2]) : whole;
@@ -2187,19 +2305,19 @@ function spine(book, cover, length, thick, random) {
     // ctx is turned here: thick runs across and length down.
     const font = s => `${weight} ${s}px ${face}`;
     ctx.font = font(100);
-    const squares = line => lengthOf(verticalSigns(ctx, line)), name = verticalSigns(ctx, author.replace(/\s/g, ''));
+    const squares = line => lengthOf(verticalSigns(ctx, line, language)), name = verticalSigns(ctx, author.replace(/\s/g, ''), language);
     const small = Math.min(between(Math.min(13, thick * 0.4), thick * 0.3, 27), length * 0.34 / (lengthOf(name) || 1)), room = length * 0.86 - (lengthOf(name) + 1) * small;
-    const best = [[title], inTwo(title, book.language, squares)].map((lines, i) => ({
-      columns: lines.map(line => verticalSigns(ctx, line)),
+    const best = [[title], inTwo(title, language, squares)].map((lines, i) => ({
+      columns: lines.map(line => verticalSigns(ctx, line, language)),
       size: Math.min(thick * (i ? 0.37 : 0.62), 76, room / Math.max(...lines.map(squares))),
     })).sort((a, b) => b.size - a.size)[0];
     ctx.fillStyle = ink;
     ctx.font = font(best.size);
     const pitch = best.size * 1.12;
-    best.columns.forEach((column, i) => drawColumn(ctx, column, thick / 2 + ((best.columns.length - 1) / 2 - i) * pitch, length * 0.045, best.size, book.language));
+    best.columns.forEach((column, i) => drawColumn(ctx, column, thick / 2 + ((best.columns.length - 1) / 2 - i) * pitch, length * 0.045, best.size, language));
     ctx.font = `600 ${small}px ${face}`;
     ctx.globalAlpha = 0.85;
-    drawColumn(ctx, name, thick / 2, length * 0.925 - lengthOf(name) * small, small, book.language);
+    drawColumn(ctx, name, thick / 2, length * 0.925 - lengthOf(name) * small, small, language);
     ctx.globalAlpha = 1;
     ctx.fillRect(thick / 2 - small * 0.5, length * 0.95, small, 3);
   } else {
@@ -2263,7 +2381,7 @@ function shelf(wall) {
 }
 
 // spineLength is the length of book in a pile as wide as long, less for a Japanese or Chinese one.
-const spineLength = (book, long, random) => long * (/^(?:ja|zh)/.test(book.language) ? 0.84 + random() * 0.08 : 0.92 + random() * 0.08);
+const spineLength = (book, long, random) => long * (isHan(book.printedIn) ? 0.84 + random() * 0.08 : 0.92 + random() * 0.08);
 
 // layDown draws placed, books that lie on the shelf from the lowest to the highest, with their shadow on
 // wall. x is the middle of a book, y its top and thick its height.
@@ -2402,7 +2520,7 @@ function topAuthors({ books, authors, words, look, random }, covers) {
   ctx.textAlign = 'left';
   for (const { name, language, room } of authors) {
     const text = words[`name-${name}`], time = words[`time-${name}`], own = !EASTERN.test(text) ? 'en' : isEast(language) ? language : languageOf('', text);
-    const font = s => own === 'en' ? `400 ${s}px ${FACES.thin}` : /^zh/.test(own) ? `700 ${s}px ${FACES.song}` : `600 ${s}px ${FACES.heading}`;
+    const font = s => own === 'en' ? `400 ${s}px ${FACES.thin}` : /^zh/.test(own) ? `700 ${s}px ${textFace(own)}` : `600 ${s}px ${FACES.heading}`;
     const timeFont = s => `500 ${s}px ${FACES.credits}`, leading = own === 'en' ? 1.06 : 1.18;
     // aside: in a low room the time stands beside the name.
     const aside = room.height < 92, large = aside ? between(20, Math.min(most, (room.height - 4) / leading) * 0.86, 24) : between(26, room.height * 0.2, 34);
@@ -2416,11 +2534,11 @@ function topAuthors({ books, authors, words, look, random }, covers) {
     most = fitted.size;
     small = Math.min(small, most);
     ctx.font = font(most);
-    const inRoom = fitted.lines.length > 1 && fitted.lines.every(line => ctx.measureText(line).width <= wide + 1);
-    const lines = inRoom ? fitted.lines : [shortened(ctx, inOneLine(text), wide + 1)];
+    const ruler = rulerOf(own), inRoom = fitted.lines.length > 1 && fitted.lines.every(line => ruler(ctx, line) <= wide + 1);
+    const lines = inRoom ? fitted.lines : [shortened(ctx, inOneLine(text), wide + 1, ruler)];
     let x = beside, y = room.top + (room.height - lines.length * most * leading - (aside ? 0 : small * 1.35)) / 2 - most * 0.18;
-    for (const line of lines) ctx.fillText(line, beside, y += most * leading);
-    if (aside) x += ctx.measureText(lines.at(-1)).width + 16; else y += most * 0.18 + small * 1.15;
+    for (const line of lines) printLine(ctx, line, beside, y += most * leading, own);
+    if (aside) x += ruler(ctx, lines.at(-1)) + 16; else y += most * 0.18 + small * 1.15;
     ctx.font = timeFont(small);
     ctx.fillText(time, x, y);
   }
@@ -2433,6 +2551,8 @@ function topAuthors({ books, authors, words, look, random }, covers) {
 const HANDS = {
   ja: '"Klee", "Klee One", "YuKyokasho", "Yu Kyokasho", "Hiragino Maru Gothic ProN", cursive',
   'zh-Hant': '"HanziPen TC", "HanziPen SC", "Hannotate TC", "Kaiti TC", KaiTi, cursive',
+  'zh-Hans': '"HanziPen SC", "HanziPen TC", "Hannotate SC", "Kaiti SC", KaiTi, cursive',
+  ko: '"Noteworthy", "Bradley Hand", "Nanum Pen Script", "Apple SD Gothic Neo", "Malgun Gothic", cursive',
   en: '"Noteworthy", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive',
 };
 
@@ -2540,12 +2660,12 @@ function progress({ books: [book], stops, words, look, random }, [cover]) {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   // foot is the first line of the title. ceiling and foot bound the room for the book.
-  const face = isEast(book.language) ? textFace(book.language) : FACES.book, heading = s => `900 ${s}px ${FACES.book}`, strong = s => `700 ${s}px ${face}`, plain = s => `500 ${s}px ${face}`;
-  const title = fitTitle(ctx, words.title, book.language, { font: strong, width: 900, height: 88, leading: 1.2, most: 48, least: 30 });
+  const face = textFace(book.printedIn), heading = s => `900 ${s}px ${FACES.book}`, strong = s => `700 ${s}px ${face}`, plain = s => `500 ${s}px ${face}`;
+  const title = fitTitle(ctx, words.title, book.printedIn, { font: strong, width: 900, height: 88, leading: 1.2, most: 48, least: 30 });
   const ceiling = 432, foot = SAFE.bottom - 98 - (title.lines.length - 1) * title.size * 1.2;
   ctx.textAlign = 'center';
   ctx.fillStyle = table(0.25, 0.7);
-  const print = (line, y, font, most) => { ctx.font = font(fitLine(ctx, line || ' ', { font, width: 900, most })); ctx.fillText(line, WIDTH / 2, y); };
+  const print = (line, y, font, most) => { ctx.font = font(fitLine(ctx, line || ' ', { font, width: 900, most, language: book.printedIn })); printLine(ctx, line, WIDTH / 2, y, book.printedIn); };
   print(words.status, SAFE.top + 88, heading, 130);
   title.lines.forEach((line, i) => print(line, foot + i * title.size * 1.2, strong, title.size));
   print(words.author, SAFE.bottom - 46, plain, 38);
@@ -2556,7 +2676,7 @@ function progress({ books: [book], stops, words, look, random }, [cover]) {
   // side is -1 for a book bound on the right, and mirrors the scene around cover and words. (dx, dy)
   // leads from the front cover to the back one, as far as thick, and (sx, sy) to the shadow of the front
   // one. floor is the lowest place for the front cover.
-  const side = isBoundRight(book.language) ? -1 : 1, thick = between(14, printedPages(book) * 0.15, 160);
+  const side = isBoundRight(book.printedIn) ? -1 : 1, thick = between(14, printedPages(book) * 0.15, 160);
   const dx = thick * 0.8, dy = thick * 0.6, sx = dx + thick * 0.36, sy = dy + thick * 0.72, floor = foot - 72 - sy;
   const zoom = Math.min(Math.min(596, 636 - dx) / cover.width, (floor - ceiling) / cover.height), width = cover.width * zoom, height = cover.height * zoom;
 
@@ -3028,20 +3148,20 @@ function oneMoreChapter({ books, words, look, latestAt, random }, covers) {
     ctx.fillStyle = '#ffffff';
     const from = left + 30 + w + 28, room = left + wide - 36 - from;
     const [title] = tidyTitle(book.title).split(': ');
-    ctx.font = `700 36px ${screenFace(book.language, title)}`;
+    ctx.font = `700 36px ${screenFace(book.printedIn, title)}`;
     ctx.fillText(shortened(ctx, title, room), from, top + 64);
-    ctx.font = `400 37px ${screenFace(book.language, text)}`;
+    ctx.font = `400 37px ${screenFace(book.printedIn, text)}`;
     ctx.fillText(shortened(ctx, text, room), from, top + 112);
   });
   grain(ctx, 0.1, random, 1.2);
   return ctx.canvas;
 }
 
-// shortened cuts text to width, with '…' at the end.
-function shortened(ctx, text, width) {
-  if (ctx.measureText(text).width <= width) return text;
+// shortened cuts text to width, with '…' at the end. ruler measures it.
+function shortened(ctx, text, width, ruler = rulerOf('')) {
+  if (ruler(ctx, text) <= width) return text;
   const signs = [...text];
-  while (signs.length && ctx.measureText(signs.join('') + '…').width > width) signs.pop();
+  while (signs.length && ruler(ctx, signs.join('') + '…') > width) signs.pop();
   return signs.join('').replace(UNENDED, '…');
 }
 
@@ -3169,12 +3289,15 @@ function plainCover(book) {
   ctx.fillStyle = css(fromLch([0.5, 0.11, hue]));
   ctx.fillRect(0, 0, 400, 600);
   ctx.fillStyle = css(fromLch([0.95, 0.03, hue]));
-  const face = textFace(book.language), font = s => `600 ${s}px ${face}`;
-  const title = fitTitle(ctx, tidyTitle(book.title), book.language, { font, width: 320, height: 330, leading: 1.25, most: 58, least: 20 });
+  const font = s => `600 ${s}px ${textFace(book.printedIn)}`;
+  const title = fitTitle(ctx, tidyTitle(book.title), book.printedIn, { font, width: 320, height: 330, leading: 1.25, most: 58, least: 20 });
   ctx.font = font(title.size);
-  title.lines.forEach((line, i) => ctx.fillText(line, 40, 60 + title.size + i * title.size * 1.25));
+  title.lines.forEach((line, i) => printLine(ctx, line, 40, 60 + title.size + i * title.size * 1.25, book.printedIn));
+  const author = book.author || '';
   ctx.font = font(24);
-  ctx.fillText(book.author || '', 40, 550, 320);
+  ctx.translate(40, 550);
+  ctx.scale(Math.min(1, 320 / advanceOf(ctx, author, book.printedIn)), 1);
+  printLine(ctx, author, 0, 0, book.printedIn);
   return ctx.canvas;
 }
 
@@ -3205,7 +3328,7 @@ function byAuthor(books) {
   const own = groupBy(books.filter(book => book.seconds).flatMap(book => book.authors.map(name => ({ name, book }))), ({ name }) => name);
   const shared = groupBy([...own], ([, credits]) => credits.map(({ book }) => book.number).join());
   return [...shared.values()].map(group => {
-    const names = group.map(([name]) => name), books = group[0][1].map(({ book }) => book), { language } = books.reduce((a, b) => b.seconds > a.seconds ? b : a);
+    const names = group.map(([name]) => name), books = group[0][1].map(({ book }) => book), { printedIn: language } = books.reduce((a, b) => b.seconds > a.seconds ? b : a);
     return { name: names.join(names.some(name => EASTERN.test(name)) ? '、' : ', '), language, books, seconds: sum(books, book => book.seconds) };
   }).sort((a, b) => b.seconds - a.seconds || (a.name < b.name ? -1 : 1));
 }
@@ -3283,7 +3406,7 @@ const STORIES = [
         ['date', 'Date', at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^(\w+) /, '$1, ')],
         ['clock', 'Clock', `${at.getUTCHours()}:${String(at.getUTCMinutes()).padStart(2, '0')}`],
         ['nights', 'Under the clock', `${count(nights.length, 'night')} past midnight ${when}`],
-        ...books.map((book, i) => [`message${i + 1}`, `Message from ${tidyTitle(book.title)}`, (NIGHT[book.language] || NIGHT.en)[i]]),
+        ...books.map((book, i) => [`message${i + 1}`, `Message from ${tidyTitle(book.title)}`, (NIGHT[book.printedIn] || NIGHT.en)[i]]),
       ];
     },
     look: () => [{ key: 'sky', label: 'Sky', value: 'midnight', colours: Object.fromEntries(Object.entries(SKIES).map(([name, [, colour]]) => [name, css(colour)])) }],
@@ -3324,13 +3447,13 @@ const STORIES = [
     ],
   },
   {
-    name: 'Note', about: 'A note of its own, by hand on the back of the title page. A long one takes several.', cover: 'off', draw: byHand,
-    parts: ({ text }, look) => pagesOf(text, look),
+    name: 'Note', about: 'A note of its own, by hand. A long one takes several.', cover: 'off', draw: byHand,
+    parts: ({ text }, look, { books: [book] }) => pagesOf(text, look, book.printedIn),
     subjects: books => books.flatMap(book => notesOf(book).map(note => {
       const text = inOneLine(note.text);
       return { key: note.at + text, name: `${tidyTitle(book.title)}: ${clipped(text, 40)}`, caption: clipped(text, 60), books: [book], note };
     })),
-    words: ({ books: [book], note }) => [['text', 'Note', inRows(note.text), 8], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['place', 'Location', placeOf(note, book.language)]],
+    words: ({ books: [book], note }) => [['text', 'Note', inRows(note.text), 8], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['place', 'Location', placeOf(note, book.printedIn)]],
     look({ note }, { text = inRows(note.text) }, { cover = this.cover }) {
       return [
         { key: 'ink', label: 'Ink', value: 'blue', colours: swatches(BALLPOINTS) },
@@ -3345,11 +3468,13 @@ const STORIES = [
       const text = inOneLine(highlight.text);
       return { key: highlight.at + text, name: `${tidyTitle(book.title)}: ${clipped(text, 40)}`, caption: clipped(text, 60), books: [book], highlight };
     })).sort((a, b) => Boolean(b.highlight.notes.length) - Boolean(a.highlight.notes.length)),
-    words: ({ books: [book], highlight }) => [['text', 'Passage', inRows(highlight.text), 4], ['note', 'Note in the margin', inRows(highlight.notes.join('\n')), 2], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['place', 'Location', placeOf(highlight, book.language)]],
-    look({ books: [book], highlight }) {
+    words: ({ books: [book], highlight }) => [['text', 'Passage', inRows(highlight.text), 4], ['note', 'Note in the margin', inRows(highlight.notes.join('\n')), 2], ['title', 'Title', tidyTitle(book.title)], ['author', 'Author', book.author], ['place', 'Location', placeOf(highlight, book.printedIn)]],
+    look({ books: [book], highlight }, { text = highlight.text }) {
+      // isPrintedDown is false for a passage in Simplified Chinese in any book.
+      const isPrintedDown = isBoundRight(book.printedIn) && writtenIn(text) !== 'zh-Hans';
       return [
         { key: 'pen', label: 'Pen', value: PENS[highlight.colour] ? highlight.colour : 'yellow', colours: swatches(PENS) },
-        { key: 'lines', label: 'Lines', value: /^(?:ja|zh)/.test(book.language) && EASTERN.test(highlight.text) ? 'down' : 'across', choices: /^(?:ja|zh)/.test(book.language) ? { down: 'Vertical', across: 'Horizontal' } : {} },
+        { key: 'lines', label: 'Lines', value: isPrintedDown && /[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? 'down' : 'across', choices: isPrintedDown ? { down: 'Vertical', across: 'Horizontal' } : {} },
         { key: 'cover', label: 'Cover', value: this.cover, choices: OFF_OR_ON },
       ];
     },
@@ -3775,8 +3900,8 @@ class Strip {
     this.follow();
   }
 
-  // follow draws and names the weeks between left and right, the edges of what scroller shows. It
-  // leaves a scroller of another width to hold.
+  // follow draws and names the weeks between left and right, the edges of what scroller shows, and leaves a
+  // scroller of another width to hold.
   follow() {
     const { width } = this.scroller.getBoundingClientRect(), { pitch } = this;
     if (width !== this.width) return;
@@ -3977,7 +4102,7 @@ class Picture {
   }
   // place is '2 of 3' for a page, and nothing for a picture of its own.
   get place() { const { length } = this.parts; return length > 1 ? `${this.page + 1} of ${length}` : ''; }
-  get parts() { return this.story.parts?.(...this.settled) || ['']; }
+  get parts() { return this.story.parts?.(...this.settled, this.subject) || ['']; }
   get name() { return join([this.story.name, this.subject.name].filter(Boolean).join(' - '), this.place); }
   get isChanged() { const { turn, changed, chosen } = this.first; return turn > 0 || Object.keys(changed).length + Object.keys(chosen).length > 0; }
   get hasCovers() { return this.subject.books.length > 0 && (this.first.chosen.cover ?? this.story.cover) !== 'off'; }
@@ -4084,7 +4209,7 @@ function cardOf(picture) {
     picture.card = make('figure', { className: 'card', picture },
       button({ className: 'frame', title: 'Open', onclick: () => edit(picture) }, make('img')),
       picture.box,
-      make('figcaption', { lang: story.together ? 'en' : subject.books[0].language }, make('span', { textContent: story.together ? story.name : subject.caption || subject.name }), make('small')));
+      make('figcaption', { lang: story.together ? 'en' : subject.books[0].printedIn }, make('span', { textContent: story.together ? story.name : subject.caption || subject.name }), make('small')));
     nearCards.observe(picture.card);
   }
   picture.box.ariaLabel = `Save ${picture.name}`;
@@ -4249,7 +4374,7 @@ function edit(picture) {
   if ($('editor').open) say('');
   showPlace();
   $('words').replaceChildren(...picture.words.map(([key, label, value, long]) => {
-    const field = make(long ? 'textarea' : 'input', { lang: story.together ? '' : subject.books[0].language, value: first.changed[key] ?? value, oninput: () => {
+    const field = make(long ? 'textarea' : 'input', { lang: story.together ? '' : subject.books[0].printedIn, value: first.changed[key] ?? value, oninput: () => {
       if (field.value === value) delete first.changed[key]; else first.changed[key] = field.value;
       change(300);
     } });
